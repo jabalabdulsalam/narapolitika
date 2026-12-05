@@ -1,13 +1,14 @@
 <?php
 
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Public\HomeController;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Livewire\Auth;
 use App\Livewire\Dashboard;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(HandleInertiaRequests::class)->group(function () {
-    Route::inertia('/', 'Home')->name('home');
+    Route::get('/', HomeController::class)->name('home');
 });
 
 Route::middleware('guest')->group(function () {

@@ -27,6 +27,9 @@
         "@tiptap/extension-youtube": "^3.35.1",
         "@tiptap/pm": "^3.35.1",
         "@tiptap/starter-kit": "^3.35.1",
+        "embla-carousel-autoplay": "^8.6.0",
+        "embla-carousel-react": "^8.6.0",
+        "lucide-react": "^1.87.0",
         "react": "^19.3.1",
         "react-dom": "^19.3.1"
     }

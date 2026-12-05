@@ -1,0 +1,39 @@
+<?php
+
+namespace App\DTOs\Public;
+
+use App\Models\Menu;
+
+final readonly class MenuItemData
+{
+    /**
+     * @param  list<MenuItemData>  $children
+     */
+    public function __construct(
+        public string $label,
+        public string $url,
+        public bool $external,
+        public array $children = [],
+    ) {}
+
+    /**
+     * Expects `category`, `page`, and `children` (with their targets) to be eager loaded.
+     */
+    public static function fromModel(Menu $menu): self
+    {
+        $url = match (true) {
+            $menu->category !== null => url('/category/'.$menu->category->slug),
+            $menu->page !== null => url('/'.$menu->page->slug),
+            default => (string) $menu->url,
+        };
+
+        return new self(
+            label: $menu->label,
+            url: $url,
+            external: str_starts_with($url, 'http') && ! str_starts_with($url, (string) config('app.url')),
+            children: $menu->relationLoaded('children')
+                ? $menu->children->map(fn (Menu $child): self => self::fromModel($child))->values()->all()
+                : [],
+        );
+    }
+}
