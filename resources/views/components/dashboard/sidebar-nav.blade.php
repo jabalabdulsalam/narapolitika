@@ -1,0 +1,44 @@
+@php
+    /** @var array<int, array{route: string, label: string, icon: string, admin?: bool}> $items */
+    $items = [
+        ['route' => 'dashboard.index', 'label' => 'Ringkasan', 'icon' => 'layout-dashboard'],
+        ['route' => 'dashboard.articles.index', 'label' => 'Artikel', 'icon' => 'newspaper'],
+        ['route' => 'dashboard.reviews.index', 'label' => 'Tinjauan', 'icon' => 'clipboard-check', 'admin' => true],
+        ['route' => 'dashboard.headlines.index', 'label' => 'Headline', 'icon' => 'star', 'admin' => true],
+        ['route' => 'dashboard.categories.index', 'label' => 'Kategori', 'icon' => 'folder', 'admin' => true],
+        ['route' => 'dashboard.tags.index', 'label' => 'Tag', 'icon' => 'tag', 'admin' => true],
+        ['route' => 'dashboard.media.index', 'label' => 'Media', 'icon' => 'image'],
+        ['route' => 'dashboard.pages.index', 'label' => 'Halaman', 'icon' => 'file-text', 'admin' => true],
+        ['route' => 'dashboard.editorial.index', 'label' => 'Redaksi', 'icon' => 'users-round', 'admin' => true],
+        ['route' => 'dashboard.homepage.index', 'label' => 'Beranda', 'icon' => 'house', 'admin' => true],
+        ['route' => 'dashboard.menus.index', 'label' => 'Menu', 'icon' => 'menu', 'admin' => true],
+        ['route' => 'dashboard.ads.index', 'label' => 'Iklan', 'icon' => 'megaphone', 'admin' => true],
+        ['route' => 'dashboard.messages.index', 'label' => 'Pesan', 'icon' => 'mail', 'admin' => true],
+        ['route' => 'dashboard.users.index', 'label' => 'Pengguna', 'icon' => 'users', 'admin' => true],
+        ['route' => 'dashboard.settings', 'label' => 'Pengaturan', 'icon' => 'sliders-horizontal', 'admin' => true],
+    ];
+
+    $isAdmin = auth()->user()->isAdmin();
+    $visible = array_filter($items, fn (array $item): bool => Route::has($item['route']) && ($isAdmin || empty($item['admin'])));
+@endphp
+
+<nav aria-label="Navigasi dasbor" class="flex flex-col gap-1">
+    @foreach ($visible as $item)
+        @php($section = Str::beforeLast($item['route'], '.'))
+        @php($active = request()->routeIs($item['route']) || ($section !== 'dashboard' && request()->routeIs($section.'.*')))
+        <a
+            href="{{ route($item['route']) }}"
+            wire:navigate
+            @if ($active) aria-current="page" @endif
+            x-bind:title="collapsed ? @js($item['label']) : null"
+            @class([
+                'flex h-9 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                'bg-accent text-accent-foreground' => $active,
+                'text-muted-foreground hover:bg-accent hover:text-accent-foreground' => ! $active,
+            ])
+        >
+            <x-ui.icon :name="$item['icon']" />
+            <span x-show="! collapsed" class="truncate">{{ $item['label'] }}</span>
+        </a>
+    @endforeach
+</nav>

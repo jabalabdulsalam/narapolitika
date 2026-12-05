@@ -5,13 +5,51 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="robots" content="noindex, nofollow">
         <title>{{ isset($title) ? $title.' - ' : '' }}Dasbor {{ config('app.name') }}</title>
+        <x-dashboard.theme-script />
         @vite(['resources/css/dashboard.css', 'resources/js/dashboard.js'])
         @livewireStyles
     </head>
-    <body class="min-h-screen bg-white text-zinc-900 antialiased">
-        <main class="mx-auto max-w-6xl p-6">
-            {{ $slot }}
-        </main>
+    <body class="min-h-screen antialiased">
+        <div x-data="{ collapsed: $persist(false).as('sidebar-collapsed') }" class="flex min-h-screen">
+            <aside
+                x-bind:class="collapsed ? 'w-16' : 'w-64'"
+                class="sticky top-0 hidden h-screen shrink-0 flex-col border-r bg-card transition-[width] duration-200 md:flex"
+            >
+                <div class="flex h-14 items-center border-b px-4">
+                    <a href="{{ route('dashboard.index') }}" wire:navigate class="truncate font-semibold" x-show="! collapsed">{{ config('app.name') }}</a>
+                </div>
+                <div class="flex-1 overflow-y-auto p-3">
+                    <x-dashboard.sidebar-nav />
+                </div>
+            </aside>
+
+            <x-ui.sheet name="sidebar" title="Navigasi" class="p-3 pt-14">
+                <div x-data="{ collapsed: false }">
+                    <x-dashboard.sidebar-nav />
+                </div>
+            </x-ui.sheet>
+
+            <div class="flex min-w-0 flex-1 flex-col">
+                <header class="sticky top-0 z-40 flex h-14 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur">
+                    <x-ui.button variant="ghost" size="icon" class="md:hidden" x-on:click="$dispatch('open-sheet', 'sidebar')" aria-label="Buka navigasi">
+                        <x-ui.icon name="menu" />
+                    </x-ui.button>
+                    <x-ui.button variant="ghost" size="icon" class="hidden md:inline-flex" x-on:click="collapsed = ! collapsed" x-bind:aria-label="collapsed ? 'Lebarkan sidebar' : 'Ciutkan sidebar'">
+                        <x-ui.icon name="panel-left" />
+                    </x-ui.button>
+                    <div class="h-4 w-px bg-border"></div>
+                    <x-ui.breadcrumb :items="$breadcrumbs ?? [['label' => $title ?? 'Dasbor']]" class="min-w-0 flex-1" />
+                    <x-dashboard.theme-toggle />
+                    <x-dashboard.user-menu />
+                </header>
+
+                <main class="flex-1 p-4 md:p-6">
+                    {{ $slot }}
+                </main>
+            </div>
+        </div>
+
+        <x-ui.toaster />
         @livewireScripts
     </body>
 </html>
