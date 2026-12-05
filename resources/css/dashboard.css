@@ -1,0 +1,6 @@
+@import 'tailwindcss' source(none);
+
+@source '../views/layouts/dashboard.blade.php';
+@source '../views/livewire';
+@source '../views/components';
+@source '../../app/Livewire';

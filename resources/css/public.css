@@ -1,0 +1,4 @@
+@import 'tailwindcss' source(none);
+
+@source '../js/public';
+@source '../views/public.blade.php';
