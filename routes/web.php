@@ -32,6 +32,7 @@ Route::get('/feed', [FeedController::class, 'rss'])->name('feed');
 Route::get('/sitemap.xml', [FeedController::class, 'sitemap'])->name('sitemap');
 Route::get('/news-sitemap.xml', [FeedController::class, 'newsSitemap'])->name('news-sitemap');
 Route::get('/robots.txt', [FeedController::class, 'robots'])->name('robots');
+Route::get('/llms.txt', [FeedController::class, 'llms'])->name('llms');
 
 Route::middleware('guest')->group(function () {
     Route::livewire('/login', Auth\Login::class)->name('login');

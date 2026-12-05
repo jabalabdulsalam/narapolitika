@@ -14,7 +14,7 @@ class PageService
      */
     public const RESERVED_SLUGS = [
         'news', 'category', 'tag', 'author', 'search', 'dashboard', 'login', 'logout',
-        'forgot-password', 'reset-password', 'feed', 'sitemap-xml', 'news-sitemap-xml', 'robots-txt',
+        'forgot-password', 'reset-password', 'feed', 'sitemap-xml', 'news-sitemap-xml', 'robots-txt', 'llms-txt',
         'storage', 'build', 'livewire', 'up', 'api',
     ];
 

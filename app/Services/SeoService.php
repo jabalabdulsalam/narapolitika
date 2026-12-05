@@ -20,7 +20,17 @@ class SeoService
 
     private ?SiteData $site = null;
 
-    public function __construct(private PublicLayoutService $layout) {}
+    /**
+     * Seeded static pages that describe the newsroom's editorial standards.
+     */
+    public const ETHICS_PAGE_SLUG = 'kode-etik';
+
+    public const PUBLISHING_PRINCIPLES_PAGE_SLUG = 'pedoman-media-siber';
+
+    public function __construct(
+        private PublicLayoutService $layout,
+        private PublicCacheService $cache,
+    ) {}
 
     public function home(): SeoData
     {
@@ -69,6 +79,10 @@ class SeoService
             'datePublished' => $article->published_at->toIso8601String(),
             'dateModified' => $article->updated_at->max($article->published_at)->toIso8601String(),
             'articleSection' => $article->category?->name,
+            'inLanguage' => 'id-ID',
+            'keywords' => $article->relationLoaded('tags') && $article->tags->isNotEmpty() ? $article->tags->pluck('name')->implode(', ') : null,
+            'wordCount' => $this->wordCount($article->content),
+            'isAccessibleForFree' => true,
             'author' => $author ? [
                 '@type' => 'Person',
                 'name' => $author->name,
@@ -267,7 +281,36 @@ class SeoService
             'url' => route('home'),
             'logo' => $site->logoUrl ? ['@type' => 'ImageObject', 'url' => $site->logoUrl] : null,
             'sameAs' => array_values(array_filter($site->socials)) ?: null,
+            ...$this->policyPages(),
         ]);
+    }
+
+    /**
+     * Links to the published ethics and cyber-media guideline pages, which AI answer engines read as trust signals.
+     *
+     * @return array<string, string>
+     */
+    private function policyPages(): array
+    {
+        return $this->cache->remember('seo:policy-pages', function (): array {
+            $slugs = Page::query()
+                ->where('is_published', true)
+                ->whereIn('slug', [self::ETHICS_PAGE_SLUG, self::PUBLISHING_PRINCIPLES_PAGE_SLUG])
+                ->pluck('slug')
+                ->all();
+
+            return array_filter([
+                'ethicsPolicy' => in_array(self::ETHICS_PAGE_SLUG, $slugs, true) ? route('pages.show', self::ETHICS_PAGE_SLUG) : null,
+                'publishingPrinciples' => in_array(self::PUBLISHING_PRINCIPLES_PAGE_SLUG, $slugs, true) ? route('pages.show', self::PUBLISHING_PRINCIPLES_PAGE_SLUG) : null,
+            ]);
+        });
+    }
+
+    private function wordCount(string $html): int
+    {
+        $text = trim(html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5));
+
+        return $text === '' ? 0 : count(preg_split('/\s+/u', $text) ?: []);
     }
 
     private function site(): SiteData

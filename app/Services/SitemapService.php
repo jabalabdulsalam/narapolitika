@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Page;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 
 /**
  * XML sitemaps, the Google News sitemap, the RSS feed, and robots.txt.
@@ -21,6 +22,8 @@ class SitemapService
     public const MAX_NEWS_URLS = 1000;
 
     public const FEED_ITEMS = 20;
+
+    public const LLMS_LATEST_ITEMS = 20;
 
     public function __construct(
         private PublicCacheService $cache,
@@ -84,6 +87,48 @@ class SitemapService
         ]));
     }
 
+    /**
+     * Markdown overview for AI answer engines, following the llms.txt proposal.
+     */
+    public function llms(): string
+    {
+        return $this->cache->remember('llms', function (): string {
+            $site = $this->layout->site();
+            $line = fn (string $title, string $url, ?string $note = null): string => '- ['.$this->markdownText($title).']('.$url.')'
+                .($note ? ': '.$this->markdownText(Str::limit(trim(html_entity_decode(strip_tags($note), ENT_QUOTES | ENT_HTML5)), 200)) : '');
+
+            $categories = Category::query()->active()->whereNull('parent_id')->orderBy('sort_order')->get(['name', 'slug', 'description'])
+                ->map(fn (Category $category): string => $line($category->name, route('categories.show', $category->slug), $category->description));
+            $pages = Page::query()->where('is_published', true)->orderBy('title')->get(['title', 'slug', 'template'])
+                ->map(fn (Page $page): string => $line($page->title, $this->pageUrl($page)));
+            $articles = Article::query()->published()->latest('published_at')->limit(self::LLMS_LATEST_ITEMS)->get(['title', 'slug', 'excerpt'])
+                ->map(fn (Article $article): string => $line($article->title, route('articles.show', $article->slug), $article->excerpt));
+
+            return implode("\n", array_filter([
+                '# '.$this->markdownText($site->name),
+                '',
+                '> '.$this->markdownText($site->tagline ?: "Portal berita {$site->name}."),
+                '',
+                'Situs berita berbahasa Indonesia. Setiap artikel mencantumkan penulis, tanggal terbit, dan kategori.',
+                '',
+                '## Kanal',
+                ...$categories,
+                '',
+                '## Tentang dan kebijakan redaksi',
+                ...$pages,
+                '',
+                '## Berita terbaru',
+                ...$articles,
+                '',
+                '## Optional',
+                $line('RSS', route('feed')),
+                $line('Sitemap', route('sitemap')),
+                $line('Google News sitemap', route('news-sitemap')),
+                '',
+            ], fn (?string $item): bool => $item !== null));
+        });
+    }
+
     public function robots(): string
     {
         return implode("\n", [
@@ -108,6 +153,11 @@ class SitemapService
     private function xml(string $view, array $data): string
     {
         return '<?xml version="1.0" encoding="UTF-8"?>'."\n".view($view, $data)->render();
+    }
+
+    private function markdownText(string $text): string
+    {
+        return str_replace(['[', ']', "\n", "\r"], ['(', ')', ' ', ' '], $text);
     }
 
     private function pageUrl(Page $page): string

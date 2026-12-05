@@ -25,6 +25,11 @@ class FeedController extends Controller
         return $this->xml($this->sitemaps->feed(), 'application/rss+xml; charset=UTF-8');
     }
 
+    public function llms(): Response
+    {
+        return response($this->sitemaps->llms(), 200, ['Content-Type' => 'text/markdown; charset=UTF-8']);
+    }
+
     public function robots(): Response
     {
         return response($this->sitemaps->robots(), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);

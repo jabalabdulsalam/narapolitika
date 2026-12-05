@@ -62,6 +62,21 @@ test('the RSS feed lists published articles only', function () {
         ->assertDontSee('Berita Terjadwal');
 });
 
+test('llms.txt summarizes channels, pages, and published articles only', function () {
+    Category::factory()->create(['name' => 'Olahraga', 'slug' => 'olahraga', 'parent_id' => null, 'is_active' => true]);
+    Page::factory()->create(['title' => 'Kode Etik', 'slug' => 'kode-etik', 'template' => PageTemplate::Default, 'is_published' => true]);
+    Article::factory()->published()->create(['title' => 'Berita [Terbit]', 'slug' => 'berita-terbit']);
+    Article::factory()->draft()->create(['title' => 'Berita Draft']);
+
+    $this->get('/llms.txt')
+        ->assertOk()
+        ->assertHeader('Content-Type', 'text/markdown; charset=UTF-8')
+        ->assertSee('- [Olahraga]('.route('categories.show', 'olahraga').')', false)
+        ->assertSee('- [Kode Etik]('.route('pages.show', 'kode-etik').')', false)
+        ->assertSee('- [Berita (Terbit)]('.route('articles.show', 'berita-terbit').')', false)
+        ->assertDontSee('Berita Draft');
+});
+
 test('robots.txt blocks private areas and points to both sitemaps', function () {
     $this->get('/robots.txt')
         ->assertOk()

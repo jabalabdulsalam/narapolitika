@@ -1,8 +1,11 @@
 <?php
 
+use App\Enums\PageTemplate;
 use App\Models\Article;
 use App\Models\Category;
+use App\Models\Page;
 use App\Models\Setting;
+use App\Models\Tag;
 use App\Models\User;
 use Database\Seeders\SettingSeeder;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -52,6 +55,25 @@ test('the article meta title and description override the defaults', function ()
         ->assertInertia(fn (Assert $page) => $page
             ->where('seo.title', 'Judul SEO - Kabar Nusantara')
             ->where('seo.description', 'Deskripsi SEO'));
+});
+
+test('the article JSON-LD carries language, keywords, word count, and the newsroom policy pages', function () {
+    Page::factory()->create(['slug' => 'kode-etik', 'template' => PageTemplate::Default, 'is_published' => true]);
+    Page::factory()->create(['slug' => 'pedoman-media-siber', 'template' => PageTemplate::Default, 'is_published' => false]);
+    $article = Article::factory()->published()->create(['slug' => 'berita-pemilu', 'content' => '<p>Satu dua <strong>tiga</strong> empat</p>']);
+    $article->tags()->attach([
+        Tag::factory()->create(['name' => 'Pemilu'])->id,
+        Tag::factory()->create(['name' => 'KPU'])->id,
+    ]);
+
+    $this->get(route('articles.show', 'berita-pemilu'))
+        ->assertOk()
+        ->assertSee('"inLanguage":"id-ID"', false)
+        ->assertSee('"wordCount":4', false)
+        ->assertSee('"isAccessibleForFree":true', false)
+        ->assertSee('Pemilu', false)
+        ->assertSee('"ethicsPolicy":"'.route('pages.show', 'kode-etik').'"', false)
+        ->assertDontSee('publishingPrinciples', false);
 });
 
 test('the home page describes the organization and the site search', function () {
