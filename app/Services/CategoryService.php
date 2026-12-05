@@ -8,7 +8,10 @@ use DomainException;
 
 class CategoryService
 {
-    public function __construct(private SlugGenerator $slugs) {}
+    public function __construct(
+        private SlugGenerator $slugs,
+        private SortOrder $sortOrder,
+    ) {}
 
     public function create(CategoryData $data): Category
     {
@@ -60,24 +63,9 @@ class CategoryService
             ->where('parent_id', $category->parent_id)
             ->orderBy('sort_order')
             ->orderBy('id')
-            ->get()
-            ->values();
+            ->get();
 
-        $index = $siblings->search(fn (Category $sibling): bool => $sibling->is($category));
-        $targetIndex = $index + ($direction < 0 ? -1 : 1);
-
-        if (! $siblings->has($targetIndex)) {
-            return;
-        }
-
-        $ordered = $siblings->all();
-        [$ordered[$index], $ordered[$targetIndex]] = [$ordered[$targetIndex], $ordered[$index]];
-
-        foreach ($ordered as $position => $sibling) {
-            if ($sibling->sort_order !== $position) {
-                $sibling->update(['sort_order' => $position]);
-            }
-        }
+        $this->sortOrder->move($siblings, $category, $direction);
     }
 
     /**
