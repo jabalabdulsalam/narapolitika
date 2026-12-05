@@ -81,6 +81,15 @@ test('users can log out', function () {
     $this->assertGuest();
 });
 
+test('dropdown items submit their form when given type submit and stay plain buttons otherwise', function () {
+    $this->blade('<x-ui.dropdown.item type="submit">Keluar</x-ui.dropdown.item>')
+        ->assertSee('type="submit"', false)
+        ->assertDontSee('type="button"', false);
+
+    $this->blade('<x-ui.dropdown.item>Profil</x-ui.dropdown.item>')
+        ->assertSee('type="button"', false);
+});
+
 test('there is no public registration route', function () {
     $this->get('/register')->assertNotFound();
 });

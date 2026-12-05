@@ -8,5 +8,5 @@
 @if ($href)
     <a href="{{ $href }}" role="menuitem" {{ $attributes->class($classes) }}>{{ $slot }}</a>
 @else
-    <button type="button" role="menuitem" {{ $attributes->merge(['type' => 'button'])->class($classes) }}>{{ $slot }}</button>
+    <button role="menuitem" {{ $attributes->merge(['type' => 'button'])->class($classes) }}>{{ $slot }}</button>
 @endif
