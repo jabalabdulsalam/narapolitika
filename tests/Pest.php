@@ -1,7 +1,11 @@
 <?php
 
+use App\Jobs\GenerateMediaVariants;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /*
@@ -50,7 +54,12 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * Keep the article seeder's image copies and WebP jobs out of the real public disk and queue, and offline.
+ */
+function fakeSeededMedia(): void
 {
-    // ..
+    Http::preventStrayRequests();
+    Queue::fake([GenerateMediaVariants::class]);
+    Storage::fake('public');
 }

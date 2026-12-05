@@ -18,6 +18,7 @@ dataset('admin pages', [
 ]);
 
 test('admins can open every admin page', function (string $url) {
+    fakeSeededMedia();
     $this->seed(DatabaseSeeder::class);
 
     $this->actingAs(User::factory()->admin()->create())->get($url)->assertOk();

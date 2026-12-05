@@ -10,11 +10,11 @@ use Illuminate\Database\Seeder;
 
 class MenuSeeder extends Seeder
 {
-    private const MAIN = ['berita', 'politik', 'daerah', 'ekonomi', 'hukum', 'olahraga', 'budaya'];
+    private const MAIN = ['berita', 'nasional', 'daerah', 'politik', 'hukum', 'kriminal', 'pendidikan', 'agama', 'opini'];
 
-    private const MORE = ['awards', 'opini'];
+    private const MORE = ['budaya', 'otomotif'];
 
-    private const SECONDARY = ['foto', 'video', 'infografis', 'umkm', 'puisi'];
+    private const SECONDARY = ['internasional', 'kampus', 'info-dayah', 'olahraga'];
 
     private const FOOTER_INFO = ['tentang-kami', 'redaksi', 'kode-etik', 'pedoman-media-siber'];
 

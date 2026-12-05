@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class UserSeeder extends Seeder
 {
@@ -21,7 +22,15 @@ class UserSeeder extends Seeder
             'email' => 'penulis@example.com',
         ]);
 
-        User::factory()->author()->count(5)->create();
+        foreach ((new WordPressExport)->authors() as $author) {
+            $username = Str::slug($author['login']);
+
+            User::factory()->author()->create([
+                'name' => $author['name'],
+                'username' => $username,
+                'email' => "{$username}@narapolitika.test",
+            ]);
+        }
 
         User::factory()->author()->inactive()->create([
             'name' => 'Penulis Nonaktif',

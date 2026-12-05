@@ -4,6 +4,7 @@ use App\Enums\ArticleStatus;
 use App\Enums\MenuLocation;
 use App\Enums\PageTemplate;
 use App\Enums\UserRole;
+use App\Jobs\GenerateMediaVariants;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\EditorialGroup;
@@ -12,8 +13,11 @@ use App\Models\Menu;
 use App\Models\Page;
 use App\Models\Setting;
 use App\Models\User;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
+    fakeSeededMedia();
     $this->seed();
 });
 
@@ -23,13 +27,43 @@ test('seeder creates an admin, active authors, and an inactive author', function
         ->and(User::where('is_active', false)->exists())->toBeTrue();
 });
 
-test('seeder creates articles in every status with at most five headlines', function () {
-    foreach (ArticleStatus::cases() as $status) {
-        expect(Article::where('status', $status)->exists())->toBeTrue("Missing {$status->value} article");
-    }
+test('seeder imports every titled WordPress post with its author, category, tags, views, and date', function () {
+    $article = Article::firstWhere('slug', 'bersih-bersih-60-warga-tanjung-priok-ikuti-program-padat-karya');
 
+    expect(Article::where('status', ArticleStatus::Published)->count())->toBe(162)
+        ->and($article->author->username)->toBe('narapolitika')
+        ->and($article->category->slug)->toBe('berita')
+        ->and($article->tags->pluck('slug')->all())->toEqualCanonicalizing(['dki-jakarta', 'tag-berita'])
+        ->and($article->views_count)->toBe(122)
+        ->and($article->published_at->toDateTimeString())->toBe('2019-03-16 08:10:58')
+        ->and($article->content)->toStartWith('<p>Jakarta - Kementerian Perhubungan')
+        ->and($article->featured_media_id)->toBeNull();
+});
+
+test('seeder copies featured images from the bundled uploads into the public disk and queues their WebP variants', function () {
+    $media = Article::firstWhere('slug', 'demi-xpander-mitsubishi-bakal-mengimpor-kembali-pajero-sport')->featuredMedia;
+    $source = database_path('seeders/data/uploads/2019/03/pajero-sport-dakar-min.jpg');
+
+    expect($media->path)->toBe('media/wp/2019/03/pajero-sport-dakar-min.jpg')
+        ->and($media->width)->toBe(getimagesize($source)[0])
+        ->and(Storage::disk('public')->get($media->path))->toBe(file_get_contents($source));
+
+    Queue::assertPushed(GenerateMediaVariants::class, fn (GenerateMediaVariants $job) => $job->media->is($media));
+});
+
+test('seeder makes the newest illustrated articles the five headlines', function () {
     expect(Article::where('is_headline', true)->count())->toBe(5)
-        ->and(Article::where('is_headline', true)->where('status', '!=', ArticleStatus::Published)->exists())->toBeFalse();
+        ->and(Article::where('is_headline', true)->whereNull('featured_media_id')->exists())->toBeFalse()
+        ->and(Article::where('is_headline', true)->min('published_at'))
+        ->toBeGreaterThanOrEqual(Article::where('is_headline', false)->whereNotNull('featured_media_id')->max('published_at'));
+});
+
+test('seeder files posts with only the fallback category under it and others under their specific category', function () {
+    $multiCategory = Article::has('categories')->with('categories')->first();
+
+    expect($multiCategory->category->slug)->not->toBe('berita')
+        ->and($multiCategory->categories->pluck('id'))->not->toContain($multiCategory->category_id)
+        ->and(Category::where('slug', 'uncategorized')->exists())->toBeFalse();
 });
 
 test('seeded published articles are publicly visible and scheduled ones are not', function () {
@@ -45,9 +79,8 @@ test('seeder creates every static page from the PRD with the right templates', f
         ->and(Page::firstWhere('slug', 'kontak')->template)->toBe(PageTemplate::Contact);
 });
 
-test('seeder creates sub categories, menus in every location, sections, editorial groups, and settings', function () {
-    expect(Category::firstWhere('slug', 'novel')->parent->slug)->toBe('budaya')
-        ->and(HomepageSection::count())->toBeGreaterThan(0)
+test('seeder creates menus in every location, sections, editorial groups, and settings', function () {
+    expect(HomepageSection::count())->toBeGreaterThan(0)
         ->and(EditorialGroup::pluck('name')->all())->toContain('Redaksi', 'Bisnis & Administrasi', 'Tim TV')
         ->and(Setting::firstWhere('key', 'site_name')->value)->toBe(config('app.name'));
 

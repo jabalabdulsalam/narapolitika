@@ -13,11 +13,11 @@ class HomepageSectionSeeder extends Seeder
     public function run(): void
     {
         $sections = [
-            ['awards', SectionLayout::Triple, 3],
+            ['nasional', SectionLayout::Triple, 3],
             ['daerah', SectionLayout::Feature, 5],
-            ['olahraga', SectionLayout::Triple, 3],
-            ['budaya', SectionLayout::Feature, 5],
-            ['infografis', SectionLayout::PortraitGrid, 4],
+            ['politik', SectionLayout::Triple, 3],
+            ['pendidikan', SectionLayout::Feature, 5],
+            ['opini', SectionLayout::PortraitGrid, 4],
         ];
 
         $categories = Category::all()->keyBy('slug');
