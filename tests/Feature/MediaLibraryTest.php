@@ -83,6 +83,13 @@ test('deleting media removes the original file and its variants', function () {
     Storage::disk('public')->assertMissing(['media/a.jpg', 'media/a-square.webp']);
 });
 
+test('the picker opens its dialog by name so the dialog component recognises the event', function () {
+    Livewire::actingAs(User::factory()->author()->create())
+        ->test(Picker::class)
+        ->call('open', 'logo')
+        ->assertDispatched('open-dialog', name: 'media-picker');
+});
+
 test('the picker cannot select another user\'s media', function () {
     Livewire::actingAs(User::factory()->author()->create())
         ->test(Picker::class)

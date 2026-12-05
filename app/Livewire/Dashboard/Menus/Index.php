@@ -56,7 +56,7 @@ class Index extends Component
 
         $this->reset('editingId', 'label', 'linkType', 'url', 'categoryId', 'pageId', 'parentId');
         $this->resetErrorBag();
-        $this->dispatch('open-dialog', 'menu-form');
+        $this->dispatch('open-dialog', name: 'menu-form');
     }
 
     public function edit(int $id): void
@@ -72,7 +72,7 @@ class Index extends Component
         $this->pageId = (string) $menu->page_id;
         $this->parentId = (string) $menu->parent_id;
         $this->resetErrorBag();
-        $this->dispatch('open-dialog', 'menu-form');
+        $this->dispatch('open-dialog', name: 'menu-form');
     }
 
     public function save(MenuService $menus): void
@@ -115,7 +115,7 @@ class Index extends Component
             return;
         }
 
-        $this->dispatch('close-dialog', 'menu-form');
+        $this->dispatch('close-dialog', name: 'menu-form');
         $this->dispatch('toast', message: 'Menu tersimpan.', type: 'success');
     }
 

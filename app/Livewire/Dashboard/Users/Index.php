@@ -62,7 +62,7 @@ class Index extends Component
 
         $this->reset('editingId', 'name', 'username', 'email', 'role', 'position', 'isActive', 'password');
         $this->resetErrorBag();
-        $this->dispatch('open-dialog', 'user-form');
+        $this->dispatch('open-dialog', name: 'user-form');
     }
 
     public function edit(int $id): void
@@ -79,7 +79,7 @@ class Index extends Component
         $this->isActive = $user->is_active;
         $this->password = '';
         $this->resetErrorBag();
-        $this->dispatch('open-dialog', 'user-form');
+        $this->dispatch('open-dialog', name: 'user-form');
     }
 
     public function save(UserService $users): void
@@ -111,7 +111,7 @@ class Index extends Component
             return;
         }
 
-        $this->dispatch('close-dialog', 'user-form');
+        $this->dispatch('close-dialog', name: 'user-form');
         $this->dispatch('toast', message: 'Pengguna tersimpan.', type: 'success');
     }
 

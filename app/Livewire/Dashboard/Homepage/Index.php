@@ -44,7 +44,7 @@ class Index extends Component
 
         $this->reset('editingId', 'title', 'categoryId', 'layout', 'itemLimit', 'isActive');
         $this->resetErrorBag();
-        $this->dispatch('open-dialog', 'section-form');
+        $this->dispatch('open-dialog', name: 'section-form');
     }
 
     public function edit(int $id): void
@@ -59,7 +59,7 @@ class Index extends Component
         $this->itemLimit = $section->item_limit;
         $this->isActive = $section->is_active;
         $this->resetErrorBag();
-        $this->dispatch('open-dialog', 'section-form');
+        $this->dispatch('open-dialog', name: 'section-form');
     }
 
     /**
@@ -100,7 +100,7 @@ class Index extends Component
 
         $section ? $homepage->updateSection($section, $data) : $homepage->createSection($data);
 
-        $this->dispatch('close-dialog', 'section-form');
+        $this->dispatch('close-dialog', name: 'section-form');
         $this->dispatch('toast', message: 'Section tersimpan.', type: 'success');
     }
 

@@ -68,7 +68,7 @@ class Index extends Component
         );
 
         $this->runTransition(fn (Article $article) => $workflow->reject($article, auth()->user(), $this->note), 'Artikel ditolak dan dikembalikan ke penulis.');
-        $this->dispatch('close-dialog', 'reject-article');
+        $this->dispatch('close-dialog', name: 'reject-article');
     }
 
     /**

@@ -29,7 +29,7 @@ class Picker extends Component
     {
         $this->target = $target;
         $this->resetPage('pickerPage');
-        $this->dispatch('open-dialog', 'media-picker');
+        $this->dispatch('open-dialog', name: 'media-picker');
     }
 
     public function updatedUpload(MediaService $mediaService): void
@@ -52,7 +52,7 @@ class Picker extends Component
         $this->authorize('view', $media);
 
         $this->dispatch('media-selected', id: $media->id, target: $this->target, url: $media->variantUrl('large'), alt: (string) $media->alt);
-        $this->dispatch('close-dialog', 'media-picker');
+        $this->dispatch('close-dialog', name: 'media-picker');
     }
 
     /**

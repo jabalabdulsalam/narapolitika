@@ -35,7 +35,7 @@ class Index extends Component
         $messages->markAsRead($message);
         $this->openId = $message->id;
 
-        $this->dispatch('open-dialog', 'message-detail');
+        $this->dispatch('open-dialog', name: 'message-detail');
     }
 
     public function delete(int $id, ContactMessageService $messages): void
@@ -46,7 +46,7 @@ class Index extends Component
         $messages->delete($message);
         $this->openId = null;
 
-        $this->dispatch('close-dialog', 'message-detail');
+        $this->dispatch('close-dialog', name: 'message-detail');
         $this->dispatch('toast', message: 'Pesan dihapus.', type: 'success');
     }
 

@@ -51,7 +51,7 @@ class Index extends Component
 
         $this->reset('editingId', 'name', 'position', 'mediaId', 'targetUrl', 'htmlCode', 'startsAt', 'endsAt', 'isActive');
         $this->resetErrorBag();
-        $this->dispatch('open-dialog', 'ad-form');
+        $this->dispatch('open-dialog', name: 'ad-form');
     }
 
     public function edit(int $id): void
@@ -69,7 +69,7 @@ class Index extends Component
         $this->endsAt = (string) $ad->ends_at?->format('Y-m-d\TH:i');
         $this->isActive = $ad->is_active;
         $this->resetErrorBag();
-        $this->dispatch('open-dialog', 'ad-form');
+        $this->dispatch('open-dialog', name: 'ad-form');
     }
 
     #[On('media-selected')]
@@ -78,7 +78,7 @@ class Index extends Component
         if ($target === 'ad') {
             $this->authorize('view', Media::findOrFail($id));
             $this->mediaId = $id;
-            $this->dispatch('open-dialog', 'ad-form');
+            $this->dispatch('open-dialog', name: 'ad-form');
         }
     }
 
@@ -125,7 +125,7 @@ class Index extends Component
 
         $ad ? $ads->update($ad, $data) : $ads->create($data);
 
-        $this->dispatch('close-dialog', 'ad-form');
+        $this->dispatch('close-dialog', name: 'ad-form');
         $this->dispatch('toast', message: 'Iklan tersimpan.', type: 'success');
     }
 

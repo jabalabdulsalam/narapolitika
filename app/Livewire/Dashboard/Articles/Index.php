@@ -97,7 +97,7 @@ class Index extends Component
 
         $skipped = count($this->selected) - $deleted;
         $this->selected = [];
-        $this->dispatch('close-dialog', 'delete-selected');
+        $this->dispatch('close-dialog', name: 'delete-selected');
 
         $this->dispatch('toast',
             message: $skipped > 0 ? "{$deleted} artikel dihapus, {$skipped} dilewati karena tidak dapat dihapus." : "{$deleted} artikel dihapus.",

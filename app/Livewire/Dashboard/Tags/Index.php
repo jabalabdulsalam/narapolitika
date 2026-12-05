@@ -49,7 +49,7 @@ class Index extends Component
 
         $this->reset('editingId', 'name', 'slug');
         $this->resetErrorBag();
-        $this->dispatch('open-dialog', 'tag-form');
+        $this->dispatch('open-dialog', name: 'tag-form');
     }
 
     public function edit(int $id): void
@@ -62,7 +62,7 @@ class Index extends Component
         $this->slug = $tag->slug;
         $this->resetErrorBag();
 
-        $this->dispatch('open-dialog', 'tag-form');
+        $this->dispatch('open-dialog', name: 'tag-form');
     }
 
     public function save(TagService $tags): void
@@ -89,7 +89,7 @@ class Index extends Component
         $data = TagData::fromArray($validated);
         $tag ? $tags->update($tag, $data) : $tags->create($data);
 
-        $this->dispatch('close-dialog', 'tag-form');
+        $this->dispatch('close-dialog', name: 'tag-form');
         $this->dispatch('toast', message: 'Tag tersimpan.', type: 'success');
     }
 

@@ -51,7 +51,7 @@ class Index extends Component
 
         $this->reset('editingGroupId', 'groupName');
         $this->resetErrorBag();
-        $this->dispatch('open-dialog', 'group-form');
+        $this->dispatch('open-dialog', name: 'group-form');
     }
 
     public function editGroup(int $id): void
@@ -62,7 +62,7 @@ class Index extends Component
         $this->editingGroupId = $group->id;
         $this->groupName = $group->name;
         $this->resetErrorBag();
-        $this->dispatch('open-dialog', 'group-form');
+        $this->dispatch('open-dialog', name: 'group-form');
     }
 
     public function saveGroup(EditorialService $editorial): void
@@ -74,7 +74,7 @@ class Index extends Component
 
         $group ? $editorial->renameGroup($group, $this->groupName) : $editorial->createGroup($this->groupName);
 
-        $this->dispatch('close-dialog', 'group-form');
+        $this->dispatch('close-dialog', name: 'group-form');
         $this->dispatch('toast', message: 'Grup tersimpan.', type: 'success');
     }
 
@@ -103,7 +103,7 @@ class Index extends Component
         $this->reset('editingMemberId', 'memberName', 'memberPosition', 'memberUserId', 'memberPhotoId');
         $this->memberGroupId = (string) $groupId;
         $this->resetErrorBag();
-        $this->dispatch('open-dialog', 'member-form');
+        $this->dispatch('open-dialog', name: 'member-form');
     }
 
     public function editMember(int $id): void
@@ -118,7 +118,7 @@ class Index extends Component
         $this->memberUserId = (string) $member->user_id;
         $this->memberPhotoId = $member->photo_id;
         $this->resetErrorBag();
-        $this->dispatch('open-dialog', 'member-form');
+        $this->dispatch('open-dialog', name: 'member-form');
     }
 
     /**
@@ -137,7 +137,7 @@ class Index extends Component
         if ($target === 'member-photo') {
             $this->authorize('view', Media::findOrFail($id));
             $this->memberPhotoId = $id;
-            $this->dispatch('open-dialog', 'member-form');
+            $this->dispatch('open-dialog', name: 'member-form');
         }
     }
 
@@ -170,7 +170,7 @@ class Index extends Component
 
         $member ? $editorial->updateMember($member, $data) : $editorial->createMember($data);
 
-        $this->dispatch('close-dialog', 'member-form');
+        $this->dispatch('close-dialog', name: 'member-form');
         $this->dispatch('toast', message: 'Anggota tersimpan.', type: 'success');
     }
 

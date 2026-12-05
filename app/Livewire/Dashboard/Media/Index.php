@@ -65,7 +65,7 @@ class Index extends Component
         $this->credit = (string) $media->credit;
         $this->resetErrorBag();
 
-        $this->dispatch('open-dialog', 'edit-media');
+        $this->dispatch('open-dialog', name: 'edit-media');
     }
 
     public function update(MediaService $mediaService): void
@@ -80,7 +80,7 @@ class Index extends Component
 
         $mediaService->update($media, MediaData::fromArray($validated));
 
-        $this->dispatch('close-dialog', 'edit-media');
+        $this->dispatch('close-dialog', name: 'edit-media');
         $this->dispatch('toast', message: 'Media diperbarui.', type: 'success');
     }
 

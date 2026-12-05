@@ -45,7 +45,7 @@ class Index extends Component
 
         $this->reset('editingId', 'name', 'slug', 'parentId', 'description', 'color', 'isActive');
         $this->resetErrorBag();
-        $this->dispatch('open-dialog', 'category-form');
+        $this->dispatch('open-dialog', name: 'category-form');
     }
 
     public function edit(int $id): void
@@ -62,7 +62,7 @@ class Index extends Component
         $this->isActive = $category->is_active;
         $this->resetErrorBag();
 
-        $this->dispatch('open-dialog', 'category-form');
+        $this->dispatch('open-dialog', name: 'category-form');
     }
 
     public function save(CategoryService $categories): void
@@ -98,7 +98,7 @@ class Index extends Component
             return;
         }
 
-        $this->dispatch('close-dialog', 'category-form');
+        $this->dispatch('close-dialog', name: 'category-form');
         $this->dispatch('toast', message: 'Kategori tersimpan.', type: 'success');
     }
 
