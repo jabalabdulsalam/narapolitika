@@ -1,3 +1,5 @@
+@use('App\Enums\ArticleStatus')
+
 <div class="grid gap-6" @if ($this->canAutosave) wire:poll.30s="autosave" @endif>
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -18,12 +20,37 @@
                     Pratinjau
                 </x-ui.button>
             @endif
-            <x-ui.button wire:click="save" wire:loading.attr="disabled" wire:target="save">
+            <x-ui.button :variant="$this->canAutosave ? 'outline' : 'default'" wire:click="save" wire:loading.attr="disabled" wire:target="save">
                 <x-ui.icon name="loader" class="animate-spin" wire:loading wire:target="save" />
                 {{ $this->canAutosave ? 'Simpan draf' : 'Simpan perubahan' }}
             </x-ui.button>
+            @if ($this->canAutosave)
+                @if (auth()->user()->isAdmin())
+                    <x-ui.button wire:click="publishNow" wire:confirm="Terbitkan artikel ini sekarang?" wire:loading.attr="disabled" wire:target="publishNow">
+                        <x-ui.icon name="circle-check" />
+                        Terbitkan
+                    </x-ui.button>
+                @else
+                    <x-ui.button wire:click="submit" wire:loading.attr="disabled" wire:target="submit">
+                        <x-ui.icon name="send" />
+                        Ajukan untuk ditinjau
+                    </x-ui.button>
+                @endif
+            @elseif ($article?->status === ArticleStatus::Pending && auth()->user()->isAdmin())
+                <x-ui.button :href="route('dashboard.reviews.index', ['article' => $article->id])" wire:navigate variant="secondary">
+                    <x-ui.icon name="clipboard-check" />
+                    Tinjau
+                </x-ui.button>
+            @endif
         </div>
     </div>
+
+    @if ($this->rejection)
+        <x-ui.alert variant="destructive" title="Artikel ditolak{{ $this->rejection->user ? ' oleh '.$this->rejection->user->name : '' }}">
+            <p class="whitespace-pre-line">{{ $this->rejection->note }}</p>
+            <p class="mt-1">Perbaiki lalu ajukan kembali.</p>
+        </x-ui.alert>
+    @endif
 
     <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div class="grid gap-6">

@@ -3,10 +3,12 @@
 namespace App\Livewire\Dashboard\Articles;
 
 use App\Enums\ArticleStatus;
+use App\Exceptions\InvalidArticleTransition;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\User;
 use App\Services\ArticleService;
+use App\Services\ArticleWorkflowService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -56,6 +58,30 @@ class Index extends Component
         $this->selected = array_values(array_diff($this->selected, [(string) $id]));
 
         $this->dispatch('toast', message: 'Artikel dihapus.', type: 'success');
+    }
+
+    public function submit(int $id, ArticleWorkflowService $workflow): void
+    {
+        $article = $this->query()->findOrFail($id);
+        $this->authorize('submit', $article);
+
+        $this->runTransition(fn () => $workflow->submit($article, auth()->user()), 'Artikel diajukan untuk ditinjau.');
+    }
+
+    public function unpublish(int $id, ArticleWorkflowService $workflow): void
+    {
+        $this->authorize('review', Article::class);
+        $article = $this->query()->findOrFail($id);
+
+        $this->runTransition(fn () => $workflow->unpublish($article, auth()->user()), 'Artikel ditarik ke draf.');
+    }
+
+    public function archive(int $id, ArticleWorkflowService $workflow): void
+    {
+        $this->authorize('review', Article::class);
+        $article = $this->query()->findOrFail($id);
+
+        $this->runTransition(fn () => $workflow->archive($article, auth()->user()), 'Artikel diarsipkan.');
     }
 
     public function deleteSelected(ArticleService $articles): void
@@ -118,6 +144,19 @@ class Index extends Component
         return view('livewire.dashboard.articles.index', [
             'statuses' => ArticleStatus::cases(),
         ]);
+    }
+
+    private function runTransition(callable $transition, string $message): void
+    {
+        try {
+            $transition();
+        } catch (InvalidArticleTransition $exception) {
+            $this->dispatch('toast', message: $exception->getMessage(), type: 'error');
+
+            return;
+        }
+
+        $this->dispatch('toast', message: $message, type: 'success');
     }
 
     /**

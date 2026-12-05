@@ -1,3 +1,6 @@
+@use('App\Enums\ArticleStatus')
+@use('App\Models\Article')
+
 <div class="grid gap-6">
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -98,6 +101,27 @@
                                     <x-ui.dropdown.item :href="route('dashboard.articles.edit', $article)" wire:navigate>
                                         <x-ui.icon name="pencil" /> Edit
                                     </x-ui.dropdown.item>
+                                @endcan
+                                @if (in_array($article->status, [ArticleStatus::Draft, ArticleStatus::Rejected], true))
+                                    @can('submit', $article)
+                                        <x-ui.dropdown.item wire:click="submit({{ $article->id }})">
+                                            <x-ui.icon name="send" /> Ajukan untuk ditinjau
+                                        </x-ui.dropdown.item>
+                                    @endcan
+                                @endif
+                                @can('review', Article::class)
+                                    @if ($article->status === ArticleStatus::Pending)
+                                        <x-ui.dropdown.item :href="route('dashboard.reviews.index', ['article' => $article->id])" wire:navigate>
+                                            <x-ui.icon name="clipboard-check" /> Tinjau
+                                        </x-ui.dropdown.item>
+                                    @elseif ($article->status === ArticleStatus::Published)
+                                        <x-ui.dropdown.item wire:click="unpublish({{ $article->id }})" wire:confirm="Tarik artikel ini dari situs dan kembalikan ke draf?">
+                                            <x-ui.icon name="undo" /> Tarik ke draf
+                                        </x-ui.dropdown.item>
+                                        <x-ui.dropdown.item wire:click="archive({{ $article->id }})" wire:confirm="Arsipkan artikel ini? Artikel tidak lagi tampil di situs.">
+                                            <x-ui.icon name="archive" /> Arsipkan
+                                        </x-ui.dropdown.item>
+                                    @endif
                                 @endcan
                                 @can('delete', $article)
                                     <x-ui.dropdown.separator />

@@ -3,12 +3,15 @@
 namespace App\Livewire\Dashboard\Articles;
 
 use App\Enums\ArticleStatus;
+use App\Exceptions\InvalidArticleTransition;
 use App\Livewire\Forms\ArticleForm;
 use App\Models\Article;
+use App\Models\ArticleStatusLog;
 use App\Models\Category;
 use App\Models\Media;
 use App\Models\Tag;
 use App\Services\ArticleService;
+use App\Services\ArticleWorkflowService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -72,6 +75,44 @@ class Form extends Component
         $this->dispatch('toast', message: 'Artikel tersimpan.', type: 'success');
     }
 
+    public function submit(ArticleService $articles, ArticleWorkflowService $workflow): void
+    {
+        $this->persist($articles);
+        $this->authorize('submit', $this->article);
+
+        try {
+            $workflow->submit($this->article, auth()->user());
+        } catch (InvalidArticleTransition $exception) {
+            $this->addError('form.content', $exception->getMessage());
+
+            return;
+        }
+
+        session()->flash('toast', ['message' => 'Artikel diajukan untuk ditinjau.', 'type' => 'success']);
+        $this->redirectRoute('dashboard.articles.index', navigate: true);
+    }
+
+    /**
+     * Admin shortcut for their own drafts: submit and approve in one step, both logged.
+     */
+    public function publishNow(ArticleService $articles, ArticleWorkflowService $workflow): void
+    {
+        $this->authorize('review', Article::class);
+        $this->persist($articles);
+
+        try {
+            $workflow->submit($this->article, auth()->user());
+            $workflow->publish($this->article, auth()->user());
+        } catch (InvalidArticleTransition $exception) {
+            $this->addError('form.content', $exception->getMessage());
+
+            return;
+        }
+
+        session()->flash('toast', ['message' => 'Artikel diterbitkan.', 'type' => 'success']);
+        $this->redirectRoute('dashboard.articles.index', navigate: true);
+    }
+
     /**
      * Silently save drafts on an interval; skipped when nothing changed or the form is not yet valid.
      */
@@ -125,6 +166,20 @@ class Form extends Component
     {
         return $this->article === null
             || in_array($this->article->status, [ArticleStatus::Draft, ArticleStatus::Rejected], true);
+    }
+
+    #[Computed]
+    public function rejection(): ?ArticleStatusLog
+    {
+        if ($this->article?->status !== ArticleStatus::Rejected) {
+            return null;
+        }
+
+        return $this->article->statusLogs()
+            ->where('to_status', ArticleStatus::Rejected)
+            ->with('user:id,name')
+            ->latest('id')
+            ->first();
     }
 
     #[Computed]
