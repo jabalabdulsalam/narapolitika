@@ -2,8 +2,16 @@ import { router } from '@inertiajs/react';
 import { Search } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 
-export default function SearchForm({ action, id, autoFocus = false, onSubmitted }: { action: string; id: string; autoFocus?: boolean; onSubmitted?: () => void }) {
-    const [query, setQuery] = useState('');
+interface Props {
+    action: string;
+    id: string;
+    autoFocus?: boolean;
+    initialQuery?: string;
+    onSubmitted?: () => void;
+}
+
+export default function SearchForm({ action, id, autoFocus = false, initialQuery = '', onSubmitted }: Props) {
+    const [query, setQuery] = useState(initialQuery);
 
     function submit(event: FormEvent) {
         event.preventDefault();

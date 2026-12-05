@@ -50,8 +50,8 @@ class PublicLayoutService
             publisher: (array) $this->settings->get('publisher', []),
             today: now()->translatedFormat('l, d F Y'),
             year: now()->year,
-            homeUrl: url('/'),
-            searchUrl: url('/search'),
+            homeUrl: route('home'),
+            searchUrl: route('search'),
             feedUrl: url('/feed'),
         );
     }
@@ -65,8 +65,8 @@ class PublicLayoutService
             ->whereNull('parent_id')
             ->with([
                 'category:id,slug',
-                'page:id,slug',
-                'children' => fn ($query) => $query->with(['category:id,slug', 'page:id,slug'])->orderBy('sort_order')->orderBy('id'),
+                'page:id,slug,template',
+                'children' => fn ($query) => $query->with(['category:id,slug', 'page:id,slug,template'])->orderBy('sort_order')->orderBy('id'),
             ])
             ->orderBy('sort_order')
             ->orderBy('id')

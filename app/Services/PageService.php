@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\DTOs\PageData;
+use App\Enums\PageTemplate;
 use App\Models\Page;
 use DomainException;
 
@@ -21,6 +22,19 @@ class PageService
         private ContentSanitizer $sanitizer,
         private SlugGenerator $slugs,
     ) {}
+
+    public function findPublished(string $slug): ?Page
+    {
+        return Page::query()->where('is_published', true)->where('slug', $slug)->first();
+    }
+
+    /**
+     * The published page that supplies the text for a special template (Redaksi or Kontak).
+     */
+    public function findPublishedByTemplate(PageTemplate $template): ?Page
+    {
+        return Page::query()->where('is_published', true)->where('template', $template)->oldest('id')->first();
+    }
 
     public function create(PageData $data): Page
     {

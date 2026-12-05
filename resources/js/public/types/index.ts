@@ -88,3 +88,61 @@ export interface SharedProps {
     layout: LayoutData;
     [key: string]: unknown;
 }
+
+export interface PaginationLink {
+    label: string;
+    url: string | null;
+    active: boolean;
+}
+
+export interface ArticleList {
+    items: ArticleCard[];
+    currentPage: number;
+    lastPage: number;
+    total: number;
+    links: PaginationLink[];
+}
+
+export interface TagLink {
+    name: string;
+    url: string;
+}
+
+export interface Author {
+    name: string;
+    url: string;
+    avatarUrl: string | null;
+    position: string | null;
+    bio: string | null;
+    socials: Partial<Record<'website' | 'facebook' | 'x' | 'instagram' | 'linkedin', string>>;
+    articleCount: number | null;
+}
+
+export interface ArticleDetail {
+    id: number;
+    title: string;
+    url: string;
+    excerpt: string | null;
+    content: string;
+    category: CategoryLink | null;
+    breadcrumb: CategoryLink[];
+    tags: TagLink[];
+    author: Author | null;
+    image: ImageData | null;
+    imageCaption: string | null;
+    imageCredit: string | null;
+    publishedAt: string;
+    publishedLabel: string;
+}
+
+export interface PageContent {
+    title: string;
+    content: string;
+    updatedLabel: string;
+    metaDescription: string | null;
+}
+
+export interface EditorialGroup {
+    name: string;
+    members: { name: string; position: string; photoUrl: string | null; authorUrl: string | null }[];
+}

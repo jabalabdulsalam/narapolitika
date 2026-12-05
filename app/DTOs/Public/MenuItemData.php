@@ -2,6 +2,7 @@
 
 namespace App\DTOs\Public;
 
+use App\Enums\PageTemplate;
 use App\Models\Menu;
 
 final readonly class MenuItemData
@@ -22,8 +23,12 @@ final readonly class MenuItemData
     public static function fromModel(Menu $menu): self
     {
         $url = match (true) {
-            $menu->category !== null => url('/category/'.$menu->category->slug),
-            $menu->page !== null => url('/'.$menu->page->slug),
+            $menu->category !== null => route('categories.show', $menu->category->slug),
+            $menu->page !== null => match ($menu->page->template) {
+                PageTemplate::Redaksi => route('pages.redaksi'),
+                PageTemplate::Contact => route('pages.contact'),
+                PageTemplate::Default => route('pages.show', $menu->page->slug),
+            },
             default => (string) $menu->url,
         };
 

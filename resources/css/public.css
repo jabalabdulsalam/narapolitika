@@ -28,3 +28,37 @@
 @utility container-site {
     @apply mx-auto w-full max-w-site px-4;
 }
+
+@layer components {
+    .article-body {
+        @apply font-serif leading-relaxed text-ink;
+
+        & > * + * { @apply mt-5; }
+        & h2 { @apply mt-8 font-sans text-2xl font-bold; }
+        & h3 { @apply mt-6 font-sans text-xl font-bold; }
+        & h4 { @apply mt-6 font-sans text-lg font-bold; }
+        & a { @apply text-primary underline underline-offset-2; }
+        & ul { @apply list-disc pl-6; }
+        & ol { @apply list-decimal pl-6; }
+        & li + li { @apply mt-1.5; }
+        & blockquote { @apply border-l-4 border-primary bg-white py-3 pr-4 pl-5 italic; }
+        & figure { @apply grid gap-2; }
+        & figure img { @apply h-auto w-full rounded-lg; }
+        & figcaption { @apply font-sans text-sm text-muted; }
+        & div[data-youtube-video] iframe { @apply aspect-video h-auto w-full rounded-lg; }
+        & hr { @apply my-8 border-line; }
+        & pre { @apply overflow-x-auto rounded-lg bg-white p-4 font-mono text-sm; }
+    }
+
+    .page-body {
+        @apply leading-relaxed;
+
+        & > * + * { @apply mt-4; }
+        & h2 { @apply mt-8 text-xl font-bold; }
+        & h3 { @apply mt-6 text-lg font-bold; }
+        & a { @apply text-primary underline underline-offset-2; }
+        & ul { @apply list-disc pl-6; }
+        & ol { @apply list-decimal pl-6; }
+        & img { @apply h-auto max-w-full rounded-lg; }
+    }
+}

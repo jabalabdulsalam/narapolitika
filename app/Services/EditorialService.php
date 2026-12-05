@@ -3,12 +3,30 @@
 namespace App\Services;
 
 use App\DTOs\EditorialMemberData;
+use App\DTOs\Public\EditorialGroupData;
 use App\Models\EditorialGroup;
 use App\Models\EditorialMember;
 
 class EditorialService
 {
     public function __construct(private SortOrder $sortOrder) {}
+
+    /**
+     * Groups with members, in display order, for the public Redaksi page. Empty groups are skipped.
+     *
+     * @return list<EditorialGroupData>
+     */
+    public function publicGroups(): array
+    {
+        return EditorialGroup::query()
+            ->whereHas('members')
+            ->with(['members' => fn ($query) => $query->with(['user:id,username', 'photo'])->orderBy('sort_order')->orderBy('id')])
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (EditorialGroup $group): EditorialGroupData => EditorialGroupData::fromModel($group))
+            ->all();
+    }
 
     public function createGroup(string $name): EditorialGroup
     {

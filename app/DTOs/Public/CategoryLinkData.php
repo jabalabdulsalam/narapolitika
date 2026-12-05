@@ -16,7 +16,7 @@ final readonly class CategoryLinkData
     {
         return new self(
             name: $category->name,
-            url: url('/category/'.$category->slug),
+            url: route('categories.show', $category->slug),
             color: $category->color,
         );
     }

@@ -3,8 +3,13 @@
 namespace App\Services;
 
 use App\DTOs\Public\ArticleCardData;
+use App\DTOs\Public\ArticleListData;
 use App\Models\Article;
 use App\Models\Category;
+use App\Models\SlugRedirect;
+use App\Models\Tag;
+use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
@@ -14,6 +19,10 @@ use Illuminate\Support\Collection;
 class PublicArticleService
 {
     public const TRENDING_DAYS = 7;
+
+    public const PER_PAGE = 20;
+
+    public const RELATED_COUNT = 8;
 
     /**
      * @return Builder<Article>
@@ -95,6 +104,112 @@ class PublicArticleService
                 ->latest('published_at')
                 ->limit($limit)
                 ->get()
+        );
+    }
+
+    /**
+     * The published article for a slug, loaded for the detail page.
+     */
+    public function findBySlug(string $slug): ?Article
+    {
+        return Article::query()
+            ->published()
+            ->where('slug', $slug)
+            ->with(['category.parent', 'tags', 'author.avatar', 'featuredMedia'])
+            ->first();
+    }
+
+    /**
+     * Current URL slug for an old slug, if the article is still published.
+     */
+    public function redirectSlugFor(string $oldSlug): ?string
+    {
+        return SlugRedirect::query()
+            ->where('old_slug', $oldSlug)
+            ->whereHas('article', fn (Builder $query) => $query->published())
+            ->with('article:id,slug')
+            ->first()
+            ?->article
+            ->slug;
+    }
+
+    /**
+     * "Bacaan Lainnya": articles sharing a tag first, then from the same category.
+     *
+     * @return list<ArticleCardData>
+     */
+    public function related(Article $article, int $limit = self::RELATED_COUNT): array
+    {
+        $tagIds = $article->tags->modelKeys();
+
+        $byTag = $tagIds === [] ? collect() : $this->query()
+            ->whereKeyNot($article->id)
+            ->whereHas('tags', fn (Builder $query) => $query->whereKey($tagIds))
+            ->latest('published_at')
+            ->limit($limit)
+            ->get();
+
+        $byCategory = $byTag->count() >= $limit ? collect() : $this->query()
+            ->whereKeyNot([$article->id, ...$byTag->modelKeys()])
+            ->where('category_id', $article->category_id)
+            ->latest('published_at')
+            ->limit($limit - $byTag->count())
+            ->get();
+
+        return $this->cards($byTag->concat($byCategory));
+    }
+
+    public function paginateCategory(Category $category, int $page): ArticleListData
+    {
+        return $this->paginate($this->inCategories($this->query(), $this->categoryTreeIds($category)), $page);
+    }
+
+    public function paginateTag(Tag $tag, int $page): ArticleListData
+    {
+        return $this->paginate($this->query()->whereHas('tags', fn (Builder $query) => $query->whereKey($tag->id)), $page);
+    }
+
+    public function paginateAuthor(User $author, int $page): ArticleListData
+    {
+        return $this->paginate($this->query()->where('author_id', $author->id), $page);
+    }
+
+    /**
+     * Archive of all articles, optionally limited to one month.
+     */
+    public function paginateArchive(?CarbonInterface $month, int $page): ArticleListData
+    {
+        return $this->paginate(
+            $this->query()->when($month, fn (Builder $query) => $query->whereBetween('published_at', [$month->copy()->startOfMonth(), $month->copy()->endOfMonth()])),
+            $page,
+        );
+    }
+
+    /**
+     * Months that have published articles, newest first, as Y-m strings.
+     *
+     * @return list<string>
+     */
+    public function archiveMonths(int $limit = 24): array
+    {
+        return Article::query()
+            ->published()
+            ->latest('published_at')
+            ->pluck('published_at')
+            ->map(fn (CarbonInterface $date): string => $date->format('Y-m'))
+            ->unique()
+            ->take($limit)
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @param  Builder<Article>  $query
+     */
+    public function paginate(Builder $query, int $page, int $perPage = self::PER_PAGE): ArticleListData
+    {
+        return ArticleListData::fromPaginator(
+            $query->latest('published_at')->paginate($perPage, page: max(1, $page))->withQueryString()
         );
     }
 

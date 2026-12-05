@@ -1,7 +1,14 @@
 <?php
 
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Public\ArticleController;
+use App\Http\Controllers\Public\AuthorController;
+use App\Http\Controllers\Public\CategoryController;
+use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\PageController;
+use App\Http\Controllers\Public\SearchController;
+use App\Http\Controllers\Public\TagController;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Livewire\Auth;
 use App\Livewire\Dashboard;
@@ -9,6 +16,15 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware(HandleInertiaRequests::class)->group(function () {
     Route::get('/', HomeController::class)->name('home');
+    Route::get('/news', [ArticleController::class, 'index'])->name('articles.index');
+    Route::get('/news/{slug}', [ArticleController::class, 'show'])->name('articles.show');
+    Route::get('/category/{slug}', CategoryController::class)->name('categories.show');
+    Route::get('/tag/{slug}', TagController::class)->name('tags.show');
+    Route::get('/author/{username}', AuthorController::class)->name('authors.show');
+    Route::get('/search', SearchController::class)->middleware('throttle:search')->name('search');
+    Route::get('/redaksi', [PageController::class, 'redaksi'])->name('pages.redaksi');
+    Route::get('/kontak', [PageController::class, 'contact'])->name('pages.contact');
+    Route::post('/kontak', ContactController::class)->middleware('throttle:contact')->name('contact.store');
 });
 
 Route::middleware('guest')->group(function () {
@@ -47,3 +63,9 @@ Route::middleware(['auth', 'active'])->prefix('dashboard')->name('dashboard.')->
         Route::livewire('/settings', Dashboard\Settings\Index::class)->name('settings');
     });
 });
+
+// Must stay last: catches every remaining single-segment URL.
+Route::get('/{slug}', [PageController::class, 'show'])
+    ->middleware(HandleInertiaRequests::class)
+    ->where('slug', '[a-z0-9-]+')
+    ->name('pages.show');
