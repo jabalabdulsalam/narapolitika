@@ -5,6 +5,7 @@ use App\Http\Controllers\Public\ArticleController;
 use App\Http\Controllers\Public\AuthorController;
 use App\Http\Controllers\Public\CategoryController;
 use App\Http\Controllers\Public\ContactController;
+use App\Http\Controllers\Public\FeedController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\Public\SearchController;
@@ -26,6 +27,11 @@ Route::middleware(HandleInertiaRequests::class)->group(function () {
     Route::get('/kontak', [PageController::class, 'contact'])->name('pages.contact');
     Route::post('/kontak', ContactController::class)->middleware('throttle:contact')->name('contact.store');
 });
+
+Route::get('/feed', [FeedController::class, 'rss'])->name('feed');
+Route::get('/sitemap.xml', [FeedController::class, 'sitemap'])->name('sitemap');
+Route::get('/news-sitemap.xml', [FeedController::class, 'newsSitemap'])->name('news-sitemap');
+Route::get('/robots.txt', [FeedController::class, 'robots'])->name('robots');
 
 Route::middleware('guest')->group(function () {
     Route::livewire('/login', Auth\Login::class)->name('login');

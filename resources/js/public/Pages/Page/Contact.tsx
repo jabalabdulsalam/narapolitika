@@ -1,4 +1,4 @@
-import { Form, Head, usePage } from '@inertiajs/react';
+import { Form, usePage } from '@inertiajs/react';
 import { CircleCheck, Mail, MapPin, Phone } from 'lucide-react';
 import type { ReactNode } from 'react';
 import ContentWithSidebar from '@/Components/layout/ContentWithSidebar';
@@ -19,7 +19,6 @@ export default function Contact({ page, action }: { page: PageContent | null; ac
 
     return (
         <>
-            <Head title={page?.title ?? 'Kontak'} />
             <ContentWithSidebar>
                 <PageHeading title={page?.title ?? 'Kontak'} />
                 {page?.content && <div className="page-body" dangerouslySetInnerHTML={{ __html: page.content }} />}

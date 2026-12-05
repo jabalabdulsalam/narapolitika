@@ -84,8 +84,22 @@ export interface HomeData {
     sections: HomeSection[];
 }
 
+export interface SeoData {
+    title: string;
+    description: string;
+    canonical: string;
+    siteName: string;
+    type: 'website' | 'article' | 'profile';
+    image: string | null;
+    robots: string | null;
+    publishedTime: string | null;
+    modifiedTime: string | null;
+    jsonLd: Record<string, unknown>[];
+}
+
 export interface SharedProps {
     layout: LayoutData;
+    seo?: SeoData | null;
     [key: string]: unknown;
 }
 

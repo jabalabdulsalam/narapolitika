@@ -1,12 +1,11 @@
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import type { ComponentType } from 'react';
 
-const appName = import.meta.env.VITE_APP_NAME ?? 'Portal Berita';
-
 createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    // The server sends the complete title (page name and site name from settings).
+    title: (title) => title,
     resolve: async (name) => {
         const page = await resolvePageComponent(
             `./Pages/${name}.tsx`,
@@ -16,7 +15,13 @@ createInertiaApp({
         return page.default;
     },
     setup({ el, App, props }) {
-        if (el) {
+        if (!el) {
+            return;
+        }
+
+        if (el.dataset.serverRendered === 'true') {
+            hydrateRoot(el, <App {...props} />);
+        } else {
             createRoot(el).render(<App {...props} />);
         }
     },

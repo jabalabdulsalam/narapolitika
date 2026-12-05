@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Public;
 use App\DTOs\Public\ArticleDetailData;
 use App\Http\Controllers\Controller;
 use App\Services\PublicArticleService;
+use App\Services\SeoService;
 use App\Services\ViewCounterService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ class ArticleController extends Controller
     /**
      * "Kabar Terkini" archive with an optional month filter (?bulan=2026-11).
      */
-    public function index(Request $request, PublicArticleService $articles): Response
+    public function index(Request $request, PublicArticleService $articles, SeoService $seo): Response
     {
         $month = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', (string) $request->query('bulan')) === 1
             ? Carbon::createFromFormat('Y-m-d', $request->query('bulan').'-01')
@@ -30,10 +31,11 @@ class ArticleController extends Controller
                 'label' => Carbon::createFromFormat('Y-m-d', $value.'-01')->translatedFormat('F Y'),
             ])->all(),
             'selectedMonth' => $month?->format('Y-m'),
+            'seo' => $seo->archive($month?->translatedFormat('F Y'), $request->integer('page', 1)),
         ]);
     }
 
-    public function show(Request $request, string $slug, PublicArticleService $articles, ViewCounterService $views): Response|RedirectResponse
+    public function show(Request $request, string $slug, PublicArticleService $articles, ViewCounterService $views, SeoService $seo): Response|RedirectResponse
     {
         $article = $articles->findBySlug($slug);
 
@@ -49,6 +51,7 @@ class ArticleController extends Controller
         return Inertia::render('Article/Show', [
             'article' => ArticleDetailData::fromModel($article),
             'related' => $articles->related($article),
+            'seo' => $seo->article($article),
         ]);
     }
 }

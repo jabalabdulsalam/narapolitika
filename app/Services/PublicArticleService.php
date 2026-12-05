@@ -150,7 +150,7 @@ class PublicArticleService
             ->get();
 
         $byCategory = $byTag->count() >= $limit ? collect() : $this->query()
-            ->whereKeyNot([$article->id, ...$byTag->modelKeys()])
+            ->whereKeyNot([$article->id, ...$byTag->pluck('id')->all()])
             ->where('category_id', $article->category_id)
             ->latest('published_at')
             ->limit($limit - $byTag->count())

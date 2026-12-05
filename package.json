@@ -3,7 +3,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "tsc --noEmit && vite build",
+        "build": "tsc --noEmit && vite build && vite build --ssr",
         "dev": "vite",
         "types": "tsc --noEmit"
     },

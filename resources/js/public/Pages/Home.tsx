@@ -1,4 +1,4 @@
-import { Head, usePage } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import ContentWithSidebar from '@/Components/layout/ContentWithSidebar';
 import CategorySection from '@/Components/home/CategorySection';
@@ -16,7 +16,6 @@ export default function Home({ home }: { home: HomeData }) {
 
     return (
         <>
-            <Head title={layout.site.tagline ?? 'Beranda'} />
             <h1 className="sr-only">{layout.site.name}</h1>
             <div className="grid gap-10">
                 <ContentWithSidebar

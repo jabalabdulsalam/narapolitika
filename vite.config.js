@@ -12,6 +12,7 @@ export default defineConfig({
                 'resources/css/dashboard.css',
                 'resources/js/dashboard.js',
             ],
+            ssr: 'resources/js/public/ssr.tsx',
             refresh: true,
         }),
         react(),

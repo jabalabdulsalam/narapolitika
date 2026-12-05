@@ -1,4 +1,4 @@
-import { Head, usePage } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import ArticleListItem from '@/Components/article/ArticleListItem';
 import SearchForm from '@/Components/layout/SearchForm';
@@ -19,7 +19,6 @@ export default function Error({ status, latest }: { status: number; latest: Arti
 
     return (
         <>
-            <Head title={message.title} />
             <div className="mx-auto grid max-w-3xl gap-10 py-6">
                 <section className="grid justify-items-center gap-4 text-center">
                     <p className="text-6xl font-extrabold text-primary">{status}</p>

@@ -21,12 +21,18 @@ class HomepageService
     public function __construct(
         private SortOrder $sortOrder,
         private PublicArticleService $articles,
+        private PublicCacheService $cache,
     ) {}
 
     /**
      * Everything the public home page shows, in PRD order. Slider and Berita Terkini never repeat an article.
      */
     public function homeData(): HomeData
+    {
+        return $this->cache->remember('home', fn (): HomeData => $this->buildHomeData());
+    }
+
+    private function buildHomeData(): HomeData
     {
         $headlines = $this->articles->headlines();
         $latestNews = $this->articles->latest(self::LATEST_NEWS_COUNT, $this->ids($headlines));

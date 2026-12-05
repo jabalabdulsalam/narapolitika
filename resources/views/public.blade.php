@@ -23,8 +23,13 @@
         </style>
         @viteReactRefresh
         @vite(['resources/css/public.css', 'resources/js/public/app.tsx', "resources/js/public/Pages/{$page['component']}.tsx"])
+        <link rel="alternate" type="application/rss+xml" title="{{ $settings->get('site_name', config('app.name')) }}" href="{{ route('feed') }}">
         <x-inertia::head>
-            <title>{{ $settings->get('site_name', config('app.name')) }}</title>
+            @if ($seo = $page['props']['seo'] ?? null)
+                @include('partials.seo', ['seo' => $seo])
+            @else
+                <title>{{ $settings->get('site_name', config('app.name')) }}</title>
+            @endif
         </x-inertia::head>
     </head>
     <body class="antialiased">

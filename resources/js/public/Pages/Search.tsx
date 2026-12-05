@@ -1,4 +1,4 @@
-import { Head, usePage } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import ArticleList from '@/Components/article/ArticleList';
 import ContentWithSidebar from '@/Components/layout/ContentWithSidebar';
@@ -12,7 +12,6 @@ export default function Search({ query, articles }: { query: string; articles: A
 
     return (
         <>
-            <Head title={query ? `Hasil pencarian "${query}"` : 'Pencarian'} />
             <ContentWithSidebar>
                 <PageHeading title={query ? `Hasil pencarian "${query}"` : 'Pencarian'}>
                     {query && <p className="text-muted">{articles.total} berita ditemukan.</p>}

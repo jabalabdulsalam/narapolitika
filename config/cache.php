@@ -1,5 +1,13 @@
 <?php
 
+use App\DTOs\Public\AdSlotData;
+use App\DTOs\Public\ArticleCardData;
+use App\DTOs\Public\CategoryLinkData;
+use App\DTOs\Public\HomeData;
+use App\DTOs\Public\HomeSectionData;
+use App\DTOs\Public\ImageData;
+use App\DTOs\Public\MenuItemData;
+use App\Enums\SectionLayout;
 use Illuminate\Support\Str;
 
 return [
@@ -131,6 +139,15 @@ return [
     |
     */
 
-    'serializable_classes' => false,
+    'serializable_classes' => [
+        AdSlotData::class,
+        ArticleCardData::class,
+        CategoryLinkData::class,
+        HomeData::class,
+        HomeSectionData::class,
+        ImageData::class,
+        MenuItemData::class,
+        SectionLayout::class,
+    ],
 
 ];

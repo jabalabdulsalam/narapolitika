@@ -1,4 +1,3 @@
-import { Head } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import ContentWithSidebar from '@/Components/layout/ContentWithSidebar';
 import PageHeading from '@/Components/ui/PageHeading';
@@ -8,7 +7,6 @@ import type { PageContent } from '@/types';
 export default function Default({ page }: { page: PageContent }) {
     return (
         <>
-            <Head title={page.title} />
             <ContentWithSidebar>
                 <article className="grid gap-6">
                     <PageHeading title={page.title}>

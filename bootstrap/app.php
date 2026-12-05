@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Services\PublicArticleService;
+use App\Services\SeoService;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -22,6 +24,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => EnsureUserHasRole::class,
             'active' => EnsureUserIsActive::class,
         ]);
+
+        $middleware->web(append: [AddSecurityHeaders::class]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('dashboard.index'));
@@ -46,6 +50,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->render('Error', [
                     'status' => $status,
                     'latest' => rescue(fn () => app(PublicArticleService::class)->latest(6), [], report: false),
+                    'seo' => rescue(fn () => app(SeoService::class)->error($status), null, report: false),
                 ])
                 ->usingMiddleware(HandleInertiaRequests::class)
                 ->withSharedData();

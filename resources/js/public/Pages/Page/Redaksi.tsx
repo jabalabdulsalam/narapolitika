@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { User } from 'lucide-react';
 import type { ReactNode } from 'react';
 import ContentWithSidebar from '@/Components/layout/ContentWithSidebar';
@@ -18,7 +18,6 @@ export default function Redaksi({ page, publisher, groups }: Props) {
 
     return (
         <>
-            <Head title={title} />
             <ContentWithSidebar>
                 <PageHeading title={title} />
 

@@ -1,4 +1,3 @@
-import { Head } from '@inertiajs/react';
 import { Globe, User } from 'lucide-react';
 import type { ReactNode } from 'react';
 import ArticleList from '@/Components/article/ArticleList';
@@ -12,7 +11,6 @@ const socialLabels: Record<string, string> = { website: 'Situs pribadi', faceboo
 export default function Show({ author, articles }: { author: Author; articles: ArticleListData }) {
     return (
         <>
-            <Head title={author.name} />
             <ContentWithSidebar>
                 <header className="flex flex-col gap-5 rounded-lg bg-white p-6 sm:flex-row sm:items-start">
                     {author.avatarUrl ? (

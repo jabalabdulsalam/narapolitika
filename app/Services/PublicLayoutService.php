@@ -22,17 +22,18 @@ class PublicLayoutService
     public function __construct(
         private SettingService $settings,
         private PublicArticleService $articles,
+        private PublicCacheService $cache,
     ) {}
 
     public function layoutData(): LayoutData
     {
         return new LayoutData(
             site: $this->site(),
-            menus: $this->menus(),
-            headerAd: $this->ad(AdPosition::Header),
-            sidebarAd: $this->ad(AdPosition::Sidebar),
-            trending: $this->articles->trending(self::SIDEBAR_TRENDING_COUNT),
-            latest: $this->articles->latest(self::SIDEBAR_LATEST_COUNT),
+            menus: $this->cache->remember('menus', fn (): array => $this->menus()),
+            headerAd: $this->cache->remember('ad:header', fn (): ?AdSlotData => $this->ad(AdPosition::Header)),
+            sidebarAd: $this->cache->remember('ad:sidebar', fn (): ?AdSlotData => $this->ad(AdPosition::Sidebar)),
+            trending: $this->cache->remember('sidebar:trending', fn (): array => $this->articles->trending(self::SIDEBAR_TRENDING_COUNT)),
+            latest: $this->cache->remember('sidebar:latest', fn (): array => $this->articles->latest(self::SIDEBAR_LATEST_COUNT)),
         );
     }
 
@@ -52,7 +53,7 @@ class PublicLayoutService
             year: now()->year,
             homeUrl: route('home'),
             searchUrl: route('search'),
-            feedUrl: url('/feed'),
+            feedUrl: route('feed'),
         );
     }
 

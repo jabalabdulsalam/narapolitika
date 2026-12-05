@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import ArticleImage from '@/Components/article/ArticleImage';
@@ -30,7 +30,6 @@ export default function Show({ article, related }: { article: ArticleDetail; rel
 
     return (
         <>
-            <Head title={article.title} />
             <ContentWithSidebar>
                 <article className="grid gap-6">
                     <header className="grid gap-4">

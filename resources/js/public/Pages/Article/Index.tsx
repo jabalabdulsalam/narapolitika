@@ -1,4 +1,4 @@
-import { Head, router } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import ArticleList from '@/Components/article/ArticleList';
 import ContentWithSidebar from '@/Components/layout/ContentWithSidebar';
@@ -19,7 +19,6 @@ export default function Index({ articles, months, selectedMonth }: Props) {
 
     return (
         <>
-            <Head title="Kabar Terkini" />
             <ContentWithSidebar>
                 <div className="flex flex-wrap items-end justify-between gap-4">
                     <PageHeading title="Kabar Terkini" />
