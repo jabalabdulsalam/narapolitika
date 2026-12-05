@@ -17,7 +17,7 @@ function Dropdown({ label, items, active }: { label: string; items: MenuItem[]; 
             <button
                 type="button"
                 aria-haspopup="true"
-                className={`flex h-11 items-center gap-1 px-2.5 text-[15px] font-semibold whitespace-nowrap hover:text-primary ${active ? 'text-primary' : 'text-ink'}`}
+                className={`flex h-11 items-center gap-1 px-2.5 text-[17px] font-bold whitespace-nowrap hover:text-primary ${active ? 'text-primary' : 'text-ink'}`}
             >
                 {label}
                 <ChevronDown className="size-4 text-muted" aria-hidden />
@@ -35,10 +35,20 @@ function Dropdown({ label, items, active }: { label: string; items: MenuItem[]; 
     );
 }
 
+function SecondaryLink({ item }: { item: MenuItem }) {
+    return (
+        <li>
+            <SmartLink href={item.url} external={item.external} className="flex h-9 items-center px-2.5 text-[15px] font-semibold whitespace-nowrap text-muted hover:text-primary">
+                {item.label}
+            </SmartLink>
+        </li>
+    );
+}
+
 /**
- * Desktop navigation: main menu (overflow goes to "Lainnya") and a lighter second row.
+ * Desktop navigation: main menu (overflow goes to "Lainnya") and a lighter second row with extra links on the right.
  */
-export default function MainNav({ main, secondary }: { main: MenuItem[]; secondary: MenuItem[] }) {
+export default function MainNav({ main, secondary, extra }: { main: MenuItem[]; secondary: MenuItem[]; extra: MenuItem[] }) {
     const { url } = usePage();
     const visible = main.slice(0, VISIBLE_ITEMS);
     const overflow = main.slice(VISIBLE_ITEMS);
@@ -54,7 +64,7 @@ export default function MainNav({ main, secondary }: { main: MenuItem[]; seconda
                             <SmartLink
                                 href={item.url}
                                 external={item.external}
-                                className={`flex h-11 items-center px-2.5 text-[15px] font-semibold whitespace-nowrap hover:text-primary ${isActive(url, item) ? 'text-primary' : 'text-ink'}`}
+                                className={`flex h-11 items-center px-2.5 text-[17px] font-bold whitespace-nowrap hover:text-primary ${isActive(url, item) ? 'text-primary' : 'text-ink'}`}
                             >
                                 {item.label}
                             </SmartLink>
@@ -63,16 +73,19 @@ export default function MainNav({ main, secondary }: { main: MenuItem[]; seconda
                 )}
                 {overflow.length > 0 && <Dropdown label="Lainnya" items={overflow.flatMap((item) => [item, ...item.children])} active={false} />}
             </ul>
-            {secondary.length > 0 && (
-                <ul className="-mx-2.5 flex flex-wrap items-center border-t border-line">
-                    {secondary.map((item) => (
-                        <li key={item.url + item.label}>
-                            <SmartLink href={item.url} external={item.external} className="flex h-9 items-center px-2.5 text-sm text-muted whitespace-nowrap hover:text-primary">
-                                {item.label}
-                            </SmartLink>
-                        </li>
-                    ))}
-                </ul>
+            {secondary.length + extra.length > 0 && (
+                <div className="-mx-2.5 flex items-center justify-between gap-4 pb-1">
+                    <ul className="flex flex-wrap items-center gap-x-3">
+                        {secondary.map((item) => (
+                            <SecondaryLink key={item.url + item.label} item={item} />
+                        ))}
+                    </ul>
+                    <ul className="flex flex-wrap items-center justify-end gap-x-3">
+                        {extra.map((item) => (
+                            <SecondaryLink key={item.url + item.label} item={item} />
+                        ))}
+                    </ul>
+                </div>
             )}
         </nav>
     );

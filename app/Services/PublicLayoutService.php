@@ -30,7 +30,6 @@ class PublicLayoutService
         return new LayoutData(
             site: $this->site(),
             menus: $this->cache->remember('menus', fn (): array => $this->menus()),
-            headerAd: $this->cache->remember('ad:header', fn (): ?AdSlotData => $this->ad(AdPosition::Header)),
             sidebarAd: $this->cache->remember('ad:sidebar', fn (): ?AdSlotData => $this->ad(AdPosition::Sidebar)),
             trending: $this->cache->remember('sidebar:trending', fn (): array => $this->articles->trending(self::SIDEBAR_TRENDING_COUNT)),
             latest: $this->cache->remember('sidebar:latest', fn (): array => $this->articles->latest(self::SIDEBAR_LATEST_COUNT)),

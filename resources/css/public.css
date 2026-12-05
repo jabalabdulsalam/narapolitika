@@ -13,6 +13,11 @@
     --color-accent: #f59e0b;
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
     --container-site: 1140px;
+    --animate-ticker: ticker 40s linear infinite;
+
+    @keyframes ticker {
+        to { transform: translateX(-50%); }
+    }
 }
 
 @layer base {

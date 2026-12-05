@@ -58,7 +58,6 @@ export interface Site {
 export interface LayoutData {
     site: Site;
     menus: Record<MenuLocation, MenuItem[]>;
-    headerAd: AdSlot | null;
     sidebarAd: AdSlot | null;
     trending: ArticleCard[];
     latest: ArticleCard[];

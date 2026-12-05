@@ -15,7 +15,6 @@ final readonly class LayoutData
     public function __construct(
         public SiteData $site,
         public array $menus,
-        public ?AdSlotData $headerAd,
         public ?AdSlotData $sidebarAd,
         public array $trending,
         public array $latest,

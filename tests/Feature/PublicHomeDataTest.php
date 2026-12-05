@@ -119,7 +119,7 @@ test('the layout shares settings, menus with children, and only ads within their
         ->where('layout.menus.main.0.label', 'Budaya')
         ->where('layout.menus.main.0.children.0.label', 'Novel')
         ->where('layout.sidebarAd.name', 'Berjalan')
-        ->where('layout.headerAd', null));
+        ->missing('layout.headerAd'));
 });
 
 test('the root view applies the primary color and font from settings', function () {
