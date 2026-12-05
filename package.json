@@ -23,6 +23,10 @@
     },
     "dependencies": {
         "@inertiajs/react": "^3.11.0",
+        "@tiptap/core": "^3.35.1",
+        "@tiptap/extension-youtube": "^3.35.1",
+        "@tiptap/pm": "^3.35.1",
+        "@tiptap/starter-kit": "^3.35.1",
         "react": "^19.3.1",
         "react-dom": "^19.3.1"
     }

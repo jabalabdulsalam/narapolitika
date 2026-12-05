@@ -1,0 +1,196 @@
+<?php
+
+namespace App\Livewire\Dashboard\Articles;
+
+use App\Enums\ArticleStatus;
+use App\Livewire\Forms\ArticleForm;
+use App\Models\Article;
+use App\Models\Category;
+use App\Models\Media;
+use App\Models\Tag;
+use App\Services\ArticleService;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
+use Livewire\Attributes\Renderless;
+use Livewire\Component;
+
+#[Layout('layouts.dashboard')]
+class Form extends Component
+{
+    public ArticleForm $form;
+
+    #[Locked]
+    public ?Article $article = null;
+
+    public bool $slugEdited = false;
+
+    #[Locked]
+    public string $savedHash = '';
+
+    public function mount(?Article $article = null): void
+    {
+        if ($article?->exists) {
+            $this->authorize('update', $article);
+            $this->article = $article;
+            $this->form->fillFromArticle($article->load(['categories:id', 'tags:id,name']));
+            $this->slugEdited = true;
+        } else {
+            $this->authorize('create', Article::class);
+        }
+
+        $this->savedHash = $this->formHash();
+    }
+
+    public function updatedForm(mixed $value, string $key): void
+    {
+        if ($key === 'slug') {
+            $this->slugEdited = $value !== '';
+        }
+
+        if ($key === 'title' && ! $this->slugEdited && ! $this->slugLocked) {
+            $this->form->slug = Str::slug($this->form->title);
+        }
+    }
+
+    public function save(ArticleService $articles): void
+    {
+        $this->persist($articles);
+
+        if ($this->article->wasRecentlyCreated) {
+            session()->flash('toast', ['message' => 'Draf tersimpan.', 'type' => 'success']);
+            $this->redirectRoute('dashboard.articles.edit', $this->article, navigate: true);
+
+            return;
+        }
+
+        $this->dispatch('toast', message: 'Artikel tersimpan.', type: 'success');
+    }
+
+    /**
+     * Silently save drafts on an interval; skipped when nothing changed or the form is not yet valid.
+     */
+    #[Renderless]
+    public function autosave(ArticleService $articles): void
+    {
+        if (! $this->canAutosave || $this->formHash() === $this->savedHash) {
+            return;
+        }
+
+        try {
+            $isNew = $this->article === null;
+            $this->persist($articles);
+        } catch (ValidationException) {
+            $this->resetErrorBag();
+
+            return;
+        }
+
+        if ($isNew) {
+            $this->js('history.replaceState(history.state, "", '.json_encode(route('dashboard.articles.edit', $this->article)).')');
+        }
+
+        $this->dispatch('autosaved', time: now()->format('H:i'));
+    }
+
+    #[On('media-selected')]
+    public function selectMedia(int $id, string $target, string $url = '', string $alt = ''): void
+    {
+        if ($target !== 'featured') {
+            return;
+        }
+
+        $this->authorize('view', Media::findOrFail($id));
+        $this->form->featuredMediaId = $id;
+    }
+
+    public function removeFeaturedMedia(): void
+    {
+        $this->form->featuredMediaId = null;
+    }
+
+    #[Computed]
+    public function slugLocked(): bool
+    {
+        return $this->article !== null && app(ArticleService::class)->isSlugLocked($this->article, auth()->user());
+    }
+
+    #[Computed]
+    public function canAutosave(): bool
+    {
+        return $this->article === null
+            || in_array($this->article->status, [ArticleStatus::Draft, ArticleStatus::Rejected], true);
+    }
+
+    #[Computed]
+    public function featuredMedia(): ?Media
+    {
+        return $this->form->featuredMediaId ? Media::find($this->form->featuredMediaId) : null;
+    }
+
+    /**
+     * Categories ordered as a tree, with sub-categories indented below their parent.
+     *
+     * @return Collection<int, array{id: int, label: string}>
+     */
+    #[Computed]
+    public function categoryOptions(): Collection
+    {
+        $categories = Category::query()->orderBy('sort_order')->orderBy('name')->get(['id', 'parent_id', 'name']);
+        $byParent = $categories->groupBy(fn (Category $category): string => (string) $category->parent_id);
+
+        $flatten = function (string $parentId, int $depth) use (&$flatten, $byParent): Collection {
+            return collect($byParent->get($parentId, []))->flatMap(fn (Category $category): array => [
+                ['id' => $category->id, 'label' => str_repeat('— ', $depth).$category->name],
+                ...$flatten((string) $category->id, $depth + 1),
+            ]);
+        };
+
+        return $flatten('', 0);
+    }
+
+    /**
+     * @return Collection<int, string>
+     */
+    #[Computed]
+    public function tagSuggestions(): Collection
+    {
+        return Tag::query()->orderBy('name')->limit(500)->pluck('name');
+    }
+
+    public function render(): View
+    {
+        return view('livewire.dashboard.articles.form')
+            ->title($this->article ? 'Edit artikel' : 'Tulis artikel');
+    }
+
+    private function persist(ArticleService $articles): void
+    {
+        if ($this->article) {
+            $this->authorize('update', $this->article);
+        } else {
+            $this->authorize('create', Article::class);
+        }
+
+        $this->form->validate();
+        $data = $this->form->toData();
+
+        $this->article = $this->article
+            ? $articles->update($this->article, $data, auth()->user())
+            : $articles->create($data, auth()->user());
+
+        $this->form->slug = $this->article->slug;
+        $this->slugEdited = true;
+        $this->savedHash = $this->formHash();
+    }
+
+    private function formHash(): string
+    {
+        return md5(serialize($this->form->all()));
+    }
+}

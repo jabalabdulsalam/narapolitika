@@ -20,4 +20,16 @@ Route::post('/logout', LogoutController::class)->middleware('auth')->name('logou
 
 Route::middleware(['auth', 'active'])->prefix('dashboard')->name('dashboard.')->group(function () {
     Route::livewire('/', Dashboard\Index::class)->name('index');
+
+    Route::livewire('/articles', Dashboard\Articles\Index::class)->name('articles.index');
+    Route::livewire('/articles/create', Dashboard\Articles\Form::class)->name('articles.create');
+    Route::livewire('/articles/{article}/edit', Dashboard\Articles\Form::class)->name('articles.edit');
+    Route::livewire('/articles/{article}/preview', Dashboard\Articles\Preview::class)->name('articles.preview');
+
+    Route::livewire('/media', Dashboard\Media\Index::class)->name('media.index');
+
+    Route::middleware('role:admin')->group(function () {
+        Route::livewire('/categories', Dashboard\Categories\Index::class)->name('categories.index');
+        Route::livewire('/tags', Dashboard\Tags\Index::class)->name('tags.index');
+    });
 });

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 #[Fillable(['user_id', 'disk', 'path', 'variants', 'mime', 'size', 'width', 'height', 'alt', 'credit'])]
 class Media extends Model
@@ -33,5 +34,20 @@ class Media extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function url(): string
+    {
+        return Storage::disk($this->disk)->url($this->path);
+    }
+
+    /**
+     * URL of a generated WebP variant, falling back to the original while variants are still queued.
+     */
+    public function variantUrl(string $variant): string
+    {
+        $path = $this->variants[$variant] ?? null;
+
+        return $path ? Storage::disk($this->disk)->url($path) : $this->url();
     }
 }

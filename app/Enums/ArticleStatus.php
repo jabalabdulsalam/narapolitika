@@ -22,4 +22,17 @@ enum ArticleStatus: string
             self::Archived => 'Diarsipkan',
         };
     }
+
+    /**
+     * Variant of the dashboard badge component for this status.
+     */
+    public function badgeVariant(): string
+    {
+        return match ($this) {
+            self::Published => 'success',
+            self::Rejected => 'destructive',
+            self::Pending, self::Scheduled => 'default',
+            self::Draft, self::Archived => 'secondary',
+        };
+    }
 }

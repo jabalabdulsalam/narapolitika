@@ -1,0 +1,93 @@
+<?php
+
+use App\Livewire\Dashboard\Media\Index;
+use App\Livewire\Dashboard\Media\Picker;
+use App\Models\Media;
+use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+
+beforeEach(function () {
+    Storage::fake('public');
+});
+
+test('uploading an image stores it under a random name and generates WebP variants', function () {
+    $author = User::factory()->author()->create();
+
+    Livewire::actingAs($author)
+        ->test(Index::class)
+        ->set('uploads', [UploadedFile::fake()->image('foto-saya.jpg', 1600, 900)])
+        ->assertHasNoErrors();
+
+    $media = Media::sole();
+
+    expect($media)
+        ->user_id->toBe($author->id)
+        ->width->toBe(1600)
+        ->height->toBe(900)
+        ->path->not->toContain('foto-saya')
+        ->and(array_keys($media->variants))->toEqualCanonicalizing(['large', 'landscape', 'square', 'portrait']);
+
+    Storage::disk('public')->assertExists([$media->path, ...array_values($media->variants)]);
+    [$width, $height] = getimagesizefromstring(Storage::disk('public')->get($media->variants['landscape']));
+    expect([$width, $height])->toBe([640, 444]);
+});
+
+test('uploads reject SVG files and files larger than 4 MB', function (UploadedFile $file) {
+    Livewire::actingAs(User::factory()->author()->create())
+        ->test(Index::class)
+        ->set('uploads', [$file])
+        ->assertHasErrors('uploads.0');
+
+    expect(Media::count())->toBe(0);
+})->with([
+    'svg' => fn () => UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"></svg>'),
+    'too large' => fn () => UploadedFile::fake()->image('besar.jpg')->size(4097),
+]);
+
+test('authors only see their own media', function () {
+    $author = User::factory()->author()->create();
+    $own = Media::factory()->for($author)->create(['alt' => 'Milik saya']);
+    Media::factory()->create(['alt' => 'Milik orang lain']);
+
+    Livewire::actingAs($author)
+        ->test(Index::class)
+        ->assertSee('Milik saya')
+        ->assertDontSee('Milik orang lain');
+});
+
+test('an author cannot edit or delete another user\'s media', function (string $method) {
+    $foreign = Media::factory()->create();
+
+    Livewire::actingAs(User::factory()->author()->create())
+        ->test(Index::class)
+        ->call($method, $foreign->id)
+        ->assertNotFound();
+
+    expect($foreign->fresh())->not->toBeNull();
+})->with(['edit', 'delete']);
+
+test('deleting media removes the original file and its variants', function () {
+    $author = User::factory()->author()->create();
+    $media = Media::factory()->for($author)->create([
+        'path' => 'media/a.jpg',
+        'variants' => ['square' => 'media/a-square.webp'],
+    ]);
+    Storage::disk('public')->put('media/a.jpg', 'x');
+    Storage::disk('public')->put('media/a-square.webp', 'x');
+
+    Livewire::actingAs($author)->test(Index::class)->call('delete', $media->id);
+
+    expect(Media::count())->toBe(0);
+    Storage::disk('public')->assertMissing(['media/a.jpg', 'media/a-square.webp']);
+});
+
+test('the picker cannot select another user\'s media', function () {
+    Livewire::actingAs(User::factory()->author()->create())
+        ->test(Picker::class)
+        ->call('open', 'featured')
+        ->call('select', Media::factory()->create()->id)
+        ->assertNotFound()
+        ->assertNotDispatched('media-selected');
+});
