@@ -1,19 +1,12 @@
 import { createInertiaApp } from '@inertiajs/react';
-import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot, hydrateRoot } from 'react-dom/client';
-import type { ComponentType } from 'react';
+import { resolveThemePage } from './theme';
+import type { SharedProps } from '@/types';
 
 createInertiaApp({
     // The server sends the complete title (page name and site name from settings).
     title: (title) => title,
-    resolve: async (name) => {
-        const page = await resolvePageComponent(
-            `./Pages/${name}.tsx`,
-            import.meta.glob<{ default: ComponentType }>('./Pages/**/*.tsx'),
-        );
-
-        return page.default;
-    },
+    resolve: (name, page) => resolveThemePage(name, (page?.props as Partial<SharedProps> | undefined)?.theme?.slug),
     setup({ el, App, props }) {
         if (!el) {
             return;

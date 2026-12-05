@@ -44,7 +44,6 @@ export interface Site {
     name: string;
     tagline: string | null;
     logoUrl: string | null;
-    primaryColor: string;
     contact: Partial<Record<'address' | 'editorial_email' | 'editorial_phone' | 'marketing_email' | 'marketing_phone', string | null>>;
     socials: Partial<Record<'facebook' | 'x' | 'instagram' | 'youtube' | 'tiktok' | 'google_news' | 'whatsapp_channel', string | null>>;
     publisher: Partial<Record<'company_name' | 'legal_info' | 'address', string | null>>;
@@ -96,8 +95,16 @@ export interface SeoData {
     jsonLd: Record<string, unknown>[];
 }
 
+export type ThemeOptionValue = string | boolean;
+
+export interface ActiveTheme {
+    slug: string;
+    options: Record<string, ThemeOptionValue>;
+}
+
 export interface SharedProps {
     layout: LayoutData;
+    theme: ActiveTheme;
     seo?: SeoData | null;
     [key: string]: unknown;
 }

@@ -14,8 +14,8 @@ class SettingSeeder extends Seeder
             'site_tagline' => 'Portal berita terkini',
             'logo_media_id' => null,
             'favicon_media_id' => null,
-            'primary_color' => '#c8102e',
-            'font_family' => 'Inter',
+            'theme' => 'default',
+            'theme_options' => [],
             'contact' => [
                 'address' => 'Jl. Contoh No. 1, Kota Contoh 12345',
                 'editorial_email' => 'redaksi@example.com',

@@ -1,6 +1,8 @@
 <?php
 
 use App\Jobs\GenerateMediaVariants;
+use App\Services\SettingService;
+use App\Services\ThemeService;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -62,4 +64,15 @@ function fakeSeededMedia(): void
     Http::preventStrayRequests();
     Queue::fake([GenerateMediaVariants::class]);
     Storage::fake('public');
+}
+
+/**
+ * Swap the real themes for the ones in tests/Fixtures/themes ("default" and "magazine").
+ */
+function useFixtureThemes(): ThemeService
+{
+    $themes = new ThemeService(app(SettingService::class), base_path('tests/Fixtures/themes'));
+    app()->instance(ThemeService::class, $themes);
+
+    return $themes;
 }

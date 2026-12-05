@@ -15,6 +15,7 @@
         ['route' => 'dashboard.ads.index', 'label' => 'Iklan', 'icon' => 'megaphone', 'admin' => true],
         ['route' => 'dashboard.messages.index', 'label' => 'Pesan', 'icon' => 'mail', 'admin' => true],
         ['route' => 'dashboard.users.index', 'label' => 'Pengguna', 'icon' => 'users', 'admin' => true],
+        ['route' => 'dashboard.appearance', 'label' => 'Tampilan', 'icon' => 'palette', 'admin' => true],
         ['route' => 'dashboard.settings', 'label' => 'Pengaturan', 'icon' => 'sliders-horizontal', 'admin' => true],
     ];
 

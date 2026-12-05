@@ -15,5 +15,5 @@
             "@/*": ["./resources/js/public/*"]
         }
     },
-    "include": ["resources/js/public/**/*.ts", "resources/js/public/**/*.tsx"]
+    "include": ["resources/js/public/**/*.ts", "resources/js/public/**/*.tsx", "resources/js/themes/**/*.ts", "resources/js/themes/**/*.tsx"]
 }

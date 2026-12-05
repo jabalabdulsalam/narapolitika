@@ -12,11 +12,6 @@ class SettingService
     private const CACHE_KEY = 'settings';
 
     /**
-     * Fonts the public site can load.
-     */
-    public const FONT_FAMILIES = ['Inter', 'Roboto', 'Open Sans', 'Lato', 'Poppins', 'Merriweather', 'Source Serif 4'];
-
-    /**
      * @return array<string, mixed>
      */
     public function all(): array
@@ -36,6 +31,13 @@ class SettingService
                 Setting::updateOrCreate(['key' => $key], ['value' => $value]);
             }
         });
+
+        Cache::forget(self::CACHE_KEY);
+    }
+
+    public function put(string $key, mixed $value): void
+    {
+        Setting::updateOrCreate(['key' => $key], ['value' => $value]);
 
         Cache::forget(self::CACHE_KEY);
     }

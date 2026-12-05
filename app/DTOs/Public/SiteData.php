@@ -13,7 +13,6 @@ final readonly class SiteData
         public string $name,
         public ?string $tagline,
         public ?string $logoUrl,
-        public string $primaryColor,
         public array $contact,
         public array $socials,
         public array $publisher,

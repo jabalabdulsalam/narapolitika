@@ -14,31 +14,26 @@ beforeEach(function () {
 
 test('admins can update settings and the cached values refresh', function () {
     $settings = app(SettingService::class);
-    expect($settings->get('primary_color'))->toBe('#c8102e');
 
     Livewire::actingAs($this->admin)
         ->test(Index::class)
         ->set('siteName', 'Portal Contoh')
-        ->set('primaryColor', '#1D4ED8')
         ->set('socials.facebook', '')
         ->set('contact.editorial_email', 'meja@example.com')
         ->call('save')
         ->assertHasNoErrors();
 
     expect($settings->get('site_name'))->toBe('Portal Contoh')
-        ->and($settings->get('primary_color'))->toBe('#1d4ed8')
         ->and($settings->get('socials.facebook'))->toBeNull()
         ->and($settings->get('contact.editorial_email'))->toBe('meja@example.com');
 });
 
-test('settings reject an invalid color, font, and social link', function () {
+test('settings reject a non-http social link', function () {
     Livewire::actingAs($this->admin)
         ->test(Index::class)
-        ->set('primaryColor', 'merah')
-        ->set('fontFamily', 'Comic Sans')
         ->set('socials.x', 'javascript:alert(1)')
         ->call('save')
-        ->assertHasErrors(['primaryColor', 'fontFamily', 'socials.x']);
+        ->assertHasErrors(['socials.x']);
 });
 
 test('settings reject keys outside the known fields', function () {

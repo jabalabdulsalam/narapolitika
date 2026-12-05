@@ -75,7 +75,7 @@ return [
 
         'paths' => [
 
-            resource_path('js/public/Pages'),
+            resource_path('js/themes/default/Pages'),
 
         ],
 

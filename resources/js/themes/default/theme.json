@@ -1,0 +1,19 @@
+{
+    "name": "Default",
+    "description": "Tema bawaan: header dengan pencarian lebar, ticker berita, dan sidebar.",
+    "version": "1.0.0",
+    "options": [
+        { "key": "primary_color", "label": "Warna utama", "type": "color", "default": "#c8102e", "css": "--color-primary" },
+        { "key": "accent_color", "label": "Warna aksen", "type": "color", "default": "#f59e0b", "css": "--color-accent" },
+        { "key": "page_color", "label": "Warna latar halaman", "type": "color", "default": "#f2f2f2", "css": "--color-page" },
+        { "key": "font_family", "label": "Font", "type": "font", "default": "Inter", "css": "--font-sans" },
+        { "key": "show_ticker", "label": "Tampilkan ticker berita terkini", "type": "boolean", "default": true },
+        {
+            "key": "sidebar_position",
+            "label": "Posisi sidebar",
+            "type": "select",
+            "default": "right",
+            "choices": { "right": "Kanan", "left": "Kiri" }
+        }
+    ]
+}

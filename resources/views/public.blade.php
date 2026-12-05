@@ -1,7 +1,8 @@
 @inject('settings', 'App\Services\SettingService')
+@inject('themes', 'App\Services\ThemeService')
 @php
-    $font = in_array($settings->get('font_family'), App\Services\SettingService::FONT_FAMILIES, true) ? $settings->get('font_family') : 'Inter';
-    $primaryColor = preg_match('/^#[0-9a-f]{6}$/i', (string) $settings->get('primary_color')) ? $settings->get('primary_color') : '#c8102e';
+    $theme = $themes->active();
+    $fonts = $themes->fonts($theme);
     $faviconId = $settings->get('favicon_media_id');
     $favicon = $faviconId ? App\Models\Media::find($faviconId) : null;
 @endphp
@@ -13,16 +14,19 @@
         @if ($favicon)
             <link rel="icon" href="{{ $favicon->url() }}" type="{{ $favicon->mime }}">
         @endif
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link rel="stylesheet" href="https://fonts.bunny.net/css?family={{ Str::slug($font) }}:400,500,600,700&display=swap">
+        @if ($fonts)
+            <link rel="preconnect" href="https://fonts.bunny.net">
+            <link rel="stylesheet" href="https://fonts.bunny.net/css?family={{ collect($fonts)->map(fn (string $font) => Str::slug($font).':400,500,600,700')->implode('|') }}&display=swap">
+        @endif
         <style>
             :root {
-                --color-primary: {{ $primaryColor }};
-                --font-sans: '{{ $font }}', ui-sans-serif, system-ui, sans-serif;
+                @foreach ($themes->cssVariables($theme) as $variable => $value)
+                    {{ $variable }}: {!! $value !!};
+                @endforeach
             }
         </style>
         @viteReactRefresh
-        @vite(['resources/css/public.css', 'resources/js/public/app.tsx', "resources/js/public/Pages/{$page['component']}.tsx"])
+        @vite([$themes->styleEntry($theme), 'resources/js/public/app.tsx', $themes->pageEntry($theme, $page['component'])])
         <link rel="alternate" type="application/rss+xml" title="{{ $settings->get('site_name', config('app.name')) }}" href="{{ route('feed') }}">
         <x-inertia::head>
             @if ($seo = $page['props']['seo'] ?? null)

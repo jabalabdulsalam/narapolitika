@@ -115,15 +115,8 @@ test('the layout shares settings, menus with children, and only ads within their
     Ad::factory()->create(['position' => 'sidebar', 'name' => 'Berjalan', 'html_code' => '<b>baru</b>', 'is_active' => true, 'starts_at' => now()->subDay(), 'ends_at' => now()->addDay()]);
 
     $this->get(route('home'))->assertInertia(fn (Assert $page) => $page
-        ->where('layout.site.primaryColor', '#c8102e')
         ->where('layout.menus.main.0.label', 'Budaya')
         ->where('layout.menus.main.0.children.0.label', 'Novel')
         ->where('layout.sidebarAd.name', 'Berjalan')
         ->missing('layout.headerAd'));
-});
-
-test('the root view applies the primary color and font from settings', function () {
-    $this->get(route('home'))
-        ->assertSee('--color-primary: #c8102e;', false)
-        ->assertSee("--font-sans: 'Inter'", false);
 });

@@ -1,0 +1,12 @@
+{
+    "name": "Magazine",
+    "description": "Fixture theme that overrides only the home page.",
+    "version": "2.0.0",
+    "options": [
+        { "key": "primary_color", "label": "Warna utama", "type": "color", "default": "#1d4ed8", "css": "--color-primary" },
+        { "key": "heading_font", "label": "Font judul", "type": "font", "default": "Merriweather", "css": "--font-heading" },
+        { "key": "show_ticker", "label": "Tampilkan ticker", "type": "boolean", "default": true },
+        { "key": "sidebar_position", "label": "Posisi sidebar", "type": "select", "default": "right", "choices": { "right": "Kanan", "left": "Kiri" } },
+        { "key": "footer_note", "label": "Catatan footer", "type": "text", "default": "", "css": "--footer-note" }
+    ]
+}

@@ -50,10 +50,6 @@ class Index extends Component
 
     public ?int $faviconMediaId = null;
 
-    public string $primaryColor = '#c8102e';
-
-    public string $fontFamily = 'Inter';
-
     /** @var array<string, string> */
     public array $contact = [];
 
@@ -71,8 +67,6 @@ class Index extends Component
         $this->siteTagline = (string) $settings->get('site_tagline');
         $this->logoMediaId = $settings->get('logo_media_id');
         $this->faviconMediaId = $settings->get('favicon_media_id');
-        $this->primaryColor = (string) $settings->get('primary_color', '#c8102e');
-        $this->fontFamily = (string) $settings->get('font_family', 'Inter');
         $this->contact = $this->valuesFor(self::CONTACT_FIELDS, $settings->get('contact', []));
         $this->socials = $this->valuesFor(self::SOCIAL_FIELDS, $settings->get('socials', []));
         $this->publisher = $this->valuesFor(self::PUBLISHER_FIELDS, $settings->get('publisher', []));
@@ -98,8 +92,6 @@ class Index extends Component
             'siteTagline' => ['nullable', 'string', 'max:150'],
             'logoMediaId' => ['nullable', 'integer', Rule::exists('media', 'id')],
             'faviconMediaId' => ['nullable', 'integer', Rule::exists('media', 'id')],
-            'primaryColor' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
-            'fontFamily' => ['required', Rule::in(SettingService::FONT_FAMILIES)],
             'contact' => ['array:'.implode(',', array_keys(self::CONTACT_FIELDS))],
             'contact.address' => ['nullable', 'string', 'max:255'],
             'contact.editorial_email' => ['nullable', 'email', 'max:255'],
@@ -113,8 +105,6 @@ class Index extends Component
         ], attributes: [
             'siteName' => 'nama situs',
             'siteTagline' => 'slogan',
-            'primaryColor' => 'warna utama',
-            'fontFamily' => 'font',
             'contact.editorial_email' => 'email redaksi',
             'contact.marketing_email' => 'email marketing',
             'socials.*' => 'tautan',
@@ -125,8 +115,6 @@ class Index extends Component
             'site_tagline' => $validated['siteTagline'],
             'logo_media_id' => $validated['logoMediaId'],
             'favicon_media_id' => $validated['faviconMediaId'],
-            'primary_color' => strtolower($validated['primaryColor']),
-            'font_family' => $validated['fontFamily'],
             'contact' => $this->nullIfBlank($validated['contact'] ?? []),
             'socials' => $this->nullIfBlank($validated['socials'] ?? []),
             'publisher' => $this->nullIfBlank($validated['publisher'] ?? []),
@@ -149,7 +137,7 @@ class Index extends Component
 
     public function render(): View
     {
-        return view('livewire.dashboard.settings.index', ['fonts' => SettingService::FONT_FAMILIES]);
+        return view('livewire.dashboard.settings.index');
     }
 
     /**

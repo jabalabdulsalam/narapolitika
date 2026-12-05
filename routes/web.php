@@ -67,6 +67,7 @@ Route::middleware(['auth', 'active'])->prefix('dashboard')->name('dashboard.')->
         Route::livewire('/ads', Dashboard\Ads\Index::class)->name('ads.index');
         Route::livewire('/messages', Dashboard\Messages\Index::class)->name('messages.index');
         Route::livewire('/users', Dashboard\Users\Index::class)->name('users.index');
+        Route::livewire('/appearance', Dashboard\Appearance\Index::class)->name('appearance');
         Route::livewire('/settings', Dashboard\Settings\Index::class)->name('settings');
     });
 });

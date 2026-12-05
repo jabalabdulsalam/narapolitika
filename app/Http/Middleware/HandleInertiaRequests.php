@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Services\PublicLayoutService;
+use App\Services\ThemeService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -24,7 +25,8 @@ class HandleInertiaRequests extends Middleware
      */
     public function version(Request $request): ?string
     {
-        return parent::version($request);
+        // Switching themes swaps every page component, so open tabs must do a full reload.
+        return parent::version($request).':'.app(ThemeService::class)->active()->slug;
     }
 
     /**
@@ -39,6 +41,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'layout' => fn () => app(PublicLayoutService::class)->layoutData(),
+            'theme' => fn () => app(ThemeService::class)->activeForPublic(),
         ];
     }
 }

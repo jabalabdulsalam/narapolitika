@@ -14,6 +14,7 @@ dataset('admin pages', [
     'ads' => fn () => route('dashboard.ads.index'),
     'messages' => fn () => route('dashboard.messages.index'),
     'users' => fn () => route('dashboard.users.index'),
+    'appearance' => fn () => route('dashboard.appearance'),
     'settings' => fn () => route('dashboard.settings'),
 ]);
 

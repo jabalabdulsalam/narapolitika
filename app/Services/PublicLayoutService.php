@@ -44,7 +44,6 @@ class PublicLayoutService
             name: (string) $this->settings->get('site_name', config('app.name')),
             tagline: $this->settings->get('site_tagline'),
             logoUrl: $logoId ? Media::find($logoId)?->url() : null,
-            primaryColor: (string) $this->settings->get('primary_color', '#c8102e'),
             contact: (array) $this->settings->get('contact', []),
             socials: (array) $this->settings->get('socials', []),
             publisher: (array) $this->settings->get('publisher', []),

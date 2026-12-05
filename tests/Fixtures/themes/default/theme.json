@@ -1,0 +1,7 @@
+{
+    "name": "Default",
+    "options": [
+        { "key": "primary_color", "label": "Warna utama", "type": "color", "default": "#c8102e", "css": "--color-primary" },
+        { "key": "font_family", "label": "Font", "type": "font", "default": "Inter", "css": "--font-sans" }
+    ]
+}

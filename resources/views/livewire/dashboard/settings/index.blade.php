@@ -42,23 +42,6 @@
                     </div>
                 </div>
             @endforeach
-            <div class="grid gap-2">
-                <x-ui.label for="primary-color">Warna utama</x-ui.label>
-                <div class="flex gap-2">
-                    <input type="color" x-bind:value="$wire.primaryColor" x-on:input="$wire.primaryColor = $event.target.value" class="h-9 w-12 cursor-pointer rounded-md border bg-transparent p-1" aria-label="Pilih warna utama">
-                    <x-ui.input id="primary-color" wire:model="primaryColor" :invalid="$errors->has('primaryColor')" />
-                </div>
-                <x-ui.field-error for="primaryColor" />
-            </div>
-            <div class="grid gap-2">
-                <x-ui.label for="font-family">Font</x-ui.label>
-                <x-ui.select id="font-family" wire:model="fontFamily" :invalid="$errors->has('fontFamily')">
-                    @foreach ($fonts as $font)
-                        <option value="{{ $font }}">{{ $font }}</option>
-                    @endforeach
-                </x-ui.select>
-                <x-ui.field-error for="fontFamily" />
-            </div>
         </x-ui.card.content>
     </x-ui.card>
 
