@@ -34,6 +34,8 @@ class Index extends Component
 
     public bool $isActive = true;
 
+    public bool $isOpenToContributors = false;
+
     public function mount(): void
     {
         $this->authorize('viewAny', Category::class);
@@ -43,7 +45,7 @@ class Index extends Component
     {
         $this->authorize('create', Category::class);
 
-        $this->reset('editingId', 'name', 'slug', 'parentId', 'description', 'color', 'isActive');
+        $this->reset('editingId', 'name', 'slug', 'parentId', 'description', 'color', 'isActive', 'isOpenToContributors');
         $this->resetErrorBag();
         $this->dispatch('open-dialog', name: 'category-form');
     }
@@ -60,6 +62,7 @@ class Index extends Component
         $this->description = (string) $category->description;
         $this->color = (string) $category->color;
         $this->isActive = $category->is_active;
+        $this->isOpenToContributors = $category->is_open_to_contributors;
         $this->resetErrorBag();
 
         $this->dispatch('open-dialog', name: 'category-form');
@@ -77,6 +80,7 @@ class Index extends Component
             'description' => ['nullable', 'string', 'max:500'],
             'color' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'isActive' => ['boolean'],
+            'isOpenToContributors' => ['boolean'],
         ], attributes: [
             'name' => 'nama',
             'parentId' => 'induk',
@@ -88,6 +92,7 @@ class Index extends Component
             ...$validated,
             'parent_id' => $validated['parentId'],
             'is_active' => $validated['isActive'],
+            'is_open_to_contributors' => $validated['isOpenToContributors'],
         ]);
 
         try {

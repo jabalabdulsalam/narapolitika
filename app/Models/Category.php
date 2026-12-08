@@ -70,4 +70,13 @@ class Category extends Model
     {
         $query->where('is_active', true);
     }
+
+    /**
+     * @param  Builder<Category>  $query
+     */
+    #[Scope]
+    protected function openToContributors(Builder $query): void
+    {
+        $query->where('is_open_to_contributors', true);
+    }
 }

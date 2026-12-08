@@ -5,7 +5,9 @@ namespace App\Services;
 use App\DTOs\ArticleData;
 use App\Enums\ArticleStatus;
 use App\Models\Article;
+use App\Models\Category;
 use App\Models\User;
+use DomainException;
 use Illuminate\Support\Facades\DB;
 
 class ArticleService
@@ -18,6 +20,8 @@ class ArticleService
 
     public function create(ArticleData $data, User $author): Article
     {
+        $this->ensureCategoriesAllowed($data, $author);
+
         return DB::transaction(function () use ($data, $author): Article {
             $article = Article::create([
                 ...$this->attributes($data),
@@ -37,6 +41,8 @@ class ArticleService
      */
     public function update(Article $article, ArticleData $data, User $actor): Article
     {
+        $this->ensureCategoriesAllowed($data, $article->author);
+
         return DB::transaction(function () use ($article, $data, $actor): Article {
             $attributes = $this->attributes($data);
 
@@ -66,6 +72,22 @@ class ArticleService
     public function isSlugLocked(Article $article, User $actor): bool
     {
         return $this->hasBeenPublished($article) && ! $actor->isEditorialStaff();
+    }
+
+    /**
+     * The rule follows the article's writer, so an editor cannot move a contributor piece out of its rubric.
+     */
+    private function ensureCategoriesAllowed(ArticleData $data, User $writer): void
+    {
+        if (! $writer->isContributor()) {
+            return;
+        }
+
+        $categoryIds = array_unique([$data->categoryId, ...$data->additionalCategoryIds]);
+
+        if (Category::query()->whereKey($categoryIds)->openToContributors()->count() !== count($categoryIds)) {
+            throw new DomainException('Kontributor hanya dapat menulis di rubrik yang dibuka untuk kontributor.');
+        }
     }
 
     private function hasBeenPublished(Article $article): bool

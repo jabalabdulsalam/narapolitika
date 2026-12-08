@@ -4,6 +4,7 @@ namespace App\Livewire\Forms;
 
 use App\DTOs\ArticleData;
 use App\Models\Article;
+use App\Models\User;
 use Illuminate\Validation\Rule;
 use Livewire\Form;
 
@@ -36,19 +37,32 @@ class ArticleForm extends Form
     public string $metaDescription = '';
 
     /**
+     * The article's writer; contributors are limited to categories open to them.
+     */
+    protected ?User $writer = null;
+
+    public function forWriter(User $writer): static
+    {
+        $this->writer = $writer;
+
+        return $this;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     protected function rules(): array
     {
         $user = auth()->user();
+        $category = Rule::exists('categories', 'id')->when($this->writer?->isContributor(), fn ($rule) => $rule->where('is_open_to_contributors', true));
 
         return [
             'title' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:200', 'alpha_dash:ascii'],
             'content' => ['nullable', 'string', 'max:500000'],
-            'categoryId' => ['required', 'integer', Rule::exists('categories', 'id')],
+            'categoryId' => ['required', 'integer', $category],
             'additionalCategoryIds' => ['array'],
-            'additionalCategoryIds.*' => ['integer', Rule::exists('categories', 'id')],
+            'additionalCategoryIds.*' => ['integer', $category],
             'tags' => ['array', 'max:15'],
             'tags.*' => ['string', 'max:50'],
             'excerpt' => ['nullable', 'string', 'max:500'],

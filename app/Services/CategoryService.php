@@ -79,6 +79,7 @@ class CategoryService
             'description' => $data->description,
             'color' => $data->color,
             'is_active' => $data->isActive,
+            'is_open_to_contributors' => $data->isOpenToContributors,
         ];
     }
 

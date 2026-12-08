@@ -43,6 +43,9 @@
                             <td>{{ $category->articles_count }}</td>
                             <td>
                                 <x-ui.badge :variant="$category->is_active ? 'success' : 'secondary'">{{ $category->is_active ? 'Aktif' : 'Nonaktif' }}</x-ui.badge>
+                                @if ($category->is_open_to_contributors)
+                                    <x-ui.badge variant="outline">Kontributor</x-ui.badge>
+                                @endif
                             </td>
                             <td>
                                 <div class="flex justify-end gap-1">
@@ -107,6 +110,10 @@
             <x-ui.label>
                 <x-ui.switch wire:model="isActive" />
                 Aktif
+            </x-ui.label>
+            <x-ui.label>
+                <x-ui.switch wire:model="isOpenToContributors" />
+                Terbuka untuk kontributor
             </x-ui.label>
             <div class="flex justify-end gap-2">
                 <x-ui.button variant="outline" x-on:click="$dispatch('close-dialog', 'category-form')">Batal</x-ui.button>

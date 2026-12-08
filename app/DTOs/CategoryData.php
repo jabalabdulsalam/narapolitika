@@ -11,6 +11,7 @@ final readonly class CategoryData
         public ?string $description = null,
         public ?string $color = null,
         public bool $isActive = true,
+        public bool $isOpenToContributors = false,
     ) {}
 
     /**
@@ -25,6 +26,7 @@ final readonly class CategoryData
             description: filled($d['description'] ?? null) ? $d['description'] : null,
             color: filled($d['color'] ?? null) ? $d['color'] : null,
             isActive: (bool) ($d['is_active'] ?? true),
+            isOpenToContributors: (bool) ($d['is_open_to_contributors'] ?? false),
         );
     }
 }

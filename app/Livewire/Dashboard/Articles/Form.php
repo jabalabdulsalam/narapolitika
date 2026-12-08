@@ -10,6 +10,7 @@ use App\Models\ArticleStatusLog;
 use App\Models\Category;
 use App\Models\Media;
 use App\Models\Tag;
+use App\Models\User;
 use App\Services\ArticleService;
 use App\Services\ArticleWorkflowService;
 use Illuminate\Contracts\View\View;
@@ -188,14 +189,26 @@ class Form extends Component
         return $this->form->featuredMediaId ? Media::find($this->form->featuredMediaId) : null;
     }
 
+    #[Computed]
+    public function writer(): User
+    {
+        return $this->article?->author ?? auth()->user();
+    }
+
     /**
      * Categories ordered as a tree, with sub-categories indented below their parent.
+     * Contributors get a flat list of the categories open to them.
      *
      * @return Collection<int, array{id: int, label: string}>
      */
     #[Computed]
     public function categoryOptions(): Collection
     {
+        if ($this->writer->isContributor()) {
+            return Category::query()->openToContributors()->orderBy('sort_order')->orderBy('name')->get(['id', 'name'])
+                ->map(fn (Category $category): array => ['id' => $category->id, 'label' => $category->name]);
+        }
+
         $categories = Category::query()->orderBy('sort_order')->orderBy('name')->get(['id', 'parent_id', 'name']);
         $byParent = $categories->groupBy(fn (Category $category): string => (string) $category->parent_id);
 
@@ -232,7 +245,7 @@ class Form extends Component
             $this->authorize('create', Article::class);
         }
 
-        $this->form->validate();
+        $this->form->forWriter($this->writer)->validate();
         $data = $this->form->toData();
 
         $this->article = $this->article
