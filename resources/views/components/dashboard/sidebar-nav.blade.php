@@ -23,6 +23,7 @@
     $visible = array_filter($items, fn (array $item): bool => Route::has($item['route'])
         && (empty($item['admin']) || $user->isAdmin())
         && (empty($item['staff']) || $user->isEditorialStaff()));
+    $badges = ['dashboard.users.index' => $user->isAdmin() ? App\Models\User::query()->awaitingApproval()->count() : 0];
 @endphp
 
 <nav aria-label="Navigasi dasbor" class="flex flex-col gap-1">
@@ -42,6 +43,9 @@
         >
             <x-ui.icon :name="$item['icon']" />
             <span x-show="! collapsed" class="truncate">{{ $item['label'] }}</span>
+            @if (($badges[$item['route']] ?? 0) > 0)
+                <span x-show="! collapsed" class="ml-auto rounded-full bg-primary px-1.5 text-xs text-primary-foreground" aria-label="{{ $badges[$item['route']] }} menunggu persetujuan">{{ $badges[$item['route']] }}</span>
+            @endif
         </a>
     @endforeach
 </nav>

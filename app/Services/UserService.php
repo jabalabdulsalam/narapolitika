@@ -6,7 +6,10 @@ use App\DTOs\ProfileData;
 use App\DTOs\UserData;
 use App\Enums\UserRole;
 use App\Models\User;
+use App\Notifications\ContributorApplicationRejected;
+use App\Notifications\ContributorApproved;
 use DomainException;
+use Illuminate\Support\Facades\Notification;
 
 class UserService
 {
@@ -16,10 +19,38 @@ class UserService
             throw new DomainException('Kata sandi wajib diisi untuk pengguna baru.');
         }
 
-        return User::create([
+        $user = new User([
             ...$this->attributes($data),
             'password' => $data->password,
         ]);
+
+        // Admin-created accounts skip email verification and approval.
+        $user->forceFill(['email_verified_at' => now(), 'approved_at' => now()])->save();
+
+        return $user;
+    }
+
+    public function approve(User $user): void
+    {
+        if (! $user->hasVerifiedEmail()) {
+            throw new DomainException('Email pendaftar belum diverifikasi.');
+        }
+
+        $user->forceFill(['approved_at' => now()])->save();
+        $user->notify(new ContributorApproved);
+    }
+
+    /**
+     * Applicants have no articles yet, so a rejected application is removed entirely.
+     */
+    public function rejectApplication(User $user): void
+    {
+        if ($user->isApproved()) {
+            throw new DomainException('Akun yang sudah disetujui tidak dapat ditolak sebagai pendaftaran.');
+        }
+
+        Notification::route('mail', $user->email)->notify(new ContributorApplicationRejected($user->name));
+        $user->delete();
     }
 
     /**

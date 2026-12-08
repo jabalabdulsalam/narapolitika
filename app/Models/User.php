@@ -4,8 +4,11 @@ namespace App\Models;
 
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,7 +17,7 @@ use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'username', 'email', 'password', 'role', 'avatar_id', 'bio', 'position', 'socials', 'is_active'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -52,6 +55,39 @@ class User extends Authenticatable
     public function isApproved(): bool
     {
         return $this->approved_at !== null;
+    }
+
+    /**
+     * Why this account may not use the dashboard, or null when it may.
+     */
+    public function dashboardAccessDenial(): ?string
+    {
+        return match (true) {
+            ! $this->is_active => 'Akun Anda telah dinonaktifkan. Hubungi admin.',
+            ! $this->hasVerifiedEmail() => 'Email Anda belum diverifikasi. Cek kotak masuk Anda atau kirim ulang tautan verifikasi.',
+            ! $this->isApproved() => 'Akun Anda sedang menunggu persetujuan admin.',
+            default => null,
+        };
+    }
+
+    /**
+     * Applicants who verified their email and wait for an admin.
+     *
+     * @param  Builder<User>  $query
+     */
+    #[Scope]
+    protected function awaitingApproval(Builder $query): void
+    {
+        $query->whereNull('approved_at')->whereNotNull('email_verified_at');
+    }
+
+    /**
+     * @param  Builder<User>  $query
+     */
+    #[Scope]
+    protected function unverifiedApplicants(Builder $query): void
+    {
+        $query->whereNull('approved_at')->whereNull('email_verified_at');
     }
 
     /**

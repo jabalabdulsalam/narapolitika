@@ -9,6 +9,9 @@
                 <x-ui.label for="email">Email</x-ui.label>
                 <x-ui.input id="email" type="email" wire:model="email" autocomplete="email" autofocus required :invalid="$errors->has('email')" />
                 <x-ui.field-error for="email" />
+                @if ($unverified && Route::has('contributors.verification.resend-form'))
+                    <a href="{{ route('contributors.verification.resend-form') }}" class="text-sm underline underline-offset-4">Kirim ulang tautan verifikasi</a>
+                @endif
             </div>
             <div class="grid gap-2">
                 <div class="flex items-center justify-between">

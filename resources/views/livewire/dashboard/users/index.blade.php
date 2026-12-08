@@ -2,7 +2,7 @@
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-semibold tracking-tight">Pengguna</h1>
-            <p class="text-muted-foreground">Akun admin dan penulis. Akun nonaktif tidak bisa masuk.</p>
+            <p class="text-muted-foreground">Akun redaksi, wartawan, dan kontributor. Akun nonaktif atau belum disetujui tidak bisa masuk.</p>
         </div>
         <x-ui.button wire:click="create">
             <x-ui.icon name="plus" />
@@ -10,9 +10,16 @@
         </x-ui.button>
     </div>
 
-    <div class="relative max-w-sm">
-        <x-ui.icon name="search" class="absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground" />
-        <x-ui.input type="search" wire:model.live.debounce.400ms="search" placeholder="Cari nama, username, atau email…" class="pl-9" aria-label="Cari pengguna" />
+    <div class="flex flex-wrap items-center gap-3">
+        <div class="relative w-full max-w-sm">
+            <x-ui.icon name="search" class="absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground" />
+            <x-ui.input type="search" wire:model.live.debounce.400ms="search" placeholder="Cari nama, username, atau email…" class="pl-9" aria-label="Cari pengguna" />
+        </div>
+        <x-ui.select wire:model.live="status" class="w-auto" aria-label="Filter status akun">
+            <option value="">Semua akun</option>
+            <option value="pending">Menunggu persetujuan</option>
+            <option value="unverified">Belum verifikasi email</option>
+        </x-ui.select>
     </div>
 
     <x-ui.table>
@@ -36,9 +43,25 @@
                     <td class="text-muted-foreground">{{ $user->email }}</td>
                     <td><x-ui.badge :variant="$user->isAdmin() ? 'default' : 'outline'">{{ $user->role->label() }}</x-ui.badge></td>
                     <td>{{ $user->articles_count }}</td>
-                    <td><x-ui.badge :variant="$user->is_active ? 'success' : 'secondary'">{{ $user->is_active ? 'Aktif' : 'Nonaktif' }}</x-ui.badge></td>
+                    <td>
+                        @if (! $user->isApproved())
+                            <x-ui.badge variant="outline">{{ $user->hasVerifiedEmail() ? 'Menunggu persetujuan' : 'Belum verifikasi email' }}</x-ui.badge>
+                        @else
+                            <x-ui.badge :variant="$user->is_active ? 'success' : 'secondary'">{{ $user->is_active ? 'Aktif' : 'Nonaktif' }}</x-ui.badge>
+                        @endif
+                    </td>
                     <td>
                         <div class="flex justify-end gap-1">
+                            @if (! $user->isApproved())
+                                @if ($user->hasVerifiedEmail())
+                                    <x-ui.button variant="ghost" size="icon" class="size-8" wire:click="approve({{ $user->id }})" aria-label="Setujui {{ $user->name }}" title="Setujui">
+                                        <x-ui.icon name="check" />
+                                    </x-ui.button>
+                                @endif
+                                <x-ui.button variant="ghost" size="icon" class="size-8 text-destructive" wire:click="rejectApplication({{ $user->id }})" wire:confirm="Tolak pendaftaran {{ $user->name }}? Akunnya akan dihapus." aria-label="Tolak pendaftaran {{ $user->name }}" title="Tolak pendaftaran">
+                                    <x-ui.icon name="x" />
+                                </x-ui.button>
+                            @endif
                             <x-ui.button variant="ghost" size="icon" class="size-8" wire:click="edit({{ $user->id }})" aria-label="Edit {{ $user->name }}">
                                 <x-ui.icon name="pencil" />
                             </x-ui.button>

@@ -29,6 +29,12 @@ class Index extends Component
     #[Url(except: '')]
     public string $search = '';
 
+    /**
+     * '' for every account, 'pending' for verified applicants, 'unverified' for applicants without a verified email.
+     */
+    #[Url(except: '')]
+    public string $status = '';
+
     #[Locked]
     public ?int $editingId = null;
 
@@ -54,6 +60,43 @@ class Index extends Component
     public function updatedSearch(): void
     {
         $this->resetPage();
+    }
+
+    public function updatedStatus(): void
+    {
+        $this->resetPage();
+    }
+
+    public function approve(int $id, UserService $users): void
+    {
+        $user = User::findOrFail($id);
+        $this->authorize('update', $user);
+
+        try {
+            $users->approve($user);
+        } catch (DomainException $exception) {
+            $this->dispatch('toast', message: $exception->getMessage(), type: 'error');
+
+            return;
+        }
+
+        $this->dispatch('toast', message: "Akun {$user->name} disetujui.", type: 'success');
+    }
+
+    public function rejectApplication(int $id, UserService $users): void
+    {
+        $user = User::findOrFail($id);
+        $this->authorize('update', $user);
+
+        try {
+            $users->rejectApplication($user);
+        } catch (DomainException $exception) {
+            $this->dispatch('toast', message: $exception->getMessage(), type: 'error');
+
+            return;
+        }
+
+        $this->dispatch('toast', message: 'Pendaftaran ditolak dan akun dihapus.', type: 'success');
     }
 
     public function create(): void
@@ -139,6 +182,8 @@ class Index extends Component
     {
         return User::query()
             ->withCount('articles')
+            ->when($this->status === 'pending', fn (Builder $query) => $query->awaitingApproval())
+            ->when($this->status === 'unverified', fn (Builder $query) => $query->unverifiedApplicants())
             ->when($this->search !== '', fn (Builder $query) => $query->where(fn (Builder $query) => $query
                 ->where('name', 'like', '%'.$this->search.'%')
                 ->orWhere('username', 'like', '%'.$this->search.'%')

@@ -28,19 +28,26 @@ class Login extends Component
 
     public bool $remember = false;
 
+    /**
+     * Set after a correct password on an unverified account, to offer a new verification link.
+     */
+    public bool $unverified = false;
+
     public function login(): void
     {
         $this->validate();
         $this->ensureIsNotRateLimited();
 
-        $inactive = false;
+        $denial = null;
+        $this->unverified = false;
 
         $authenticated = Auth::attemptWhen(
             ['email' => $this->email, 'password' => $this->password],
-            function (User $user) use (&$inactive): bool {
-                $inactive = ! $user->is_active;
+            function (User $user) use (&$denial): bool {
+                $denial = $user->dashboardAccessDenial();
+                $this->unverified = $denial !== null && $user->is_active && ! $user->hasVerifiedEmail();
 
-                return $user->is_active;
+                return $denial === null;
             },
             $this->remember,
         );
@@ -49,7 +56,7 @@ class Login extends Component
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'email' => $inactive ? 'Akun Anda telah dinonaktifkan. Hubungi admin.' : __('auth.failed'),
+                'email' => $denial ?? __('auth.failed'),
             ]);
         }
 

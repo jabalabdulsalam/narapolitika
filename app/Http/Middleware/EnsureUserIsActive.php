@@ -10,19 +10,21 @@ use Symfony\Component\HttpFoundation\Response;
 class EnsureUserIsActive
 {
     /**
-     * Log out users who were deactivated while their session was still open.
+     * Log out users who lost dashboard access (deactivated, unverified, or unapproved) while their session was still open.
      *
      * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user() && ! $request->user()->is_active) {
+        $denial = $request->user()?->dashboardAccessDenial();
+
+        if ($denial !== null) {
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
             return redirect()->route('login')->withErrors([
-                'email' => 'Akun Anda telah dinonaktifkan. Hubungi admin.',
+                'email' => $denial,
             ]);
         }
 
