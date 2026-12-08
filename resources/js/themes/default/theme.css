@@ -42,6 +42,8 @@
         & > * + * { @apply mt-5; }
         & h2 { @apply mt-8 font-sans text-2xl font-bold; }
         & h3 { @apply mt-6 font-sans text-xl font-bold; }
+        /* Keep table-of-contents targets clear of the sticky site header. */
+        & :is(h2, h3) { @apply scroll-mt-24; }
         & h4 { @apply mt-6 font-sans text-lg font-bold; }
         & a { @apply text-primary underline underline-offset-2; }
         & ul { @apply list-disc pl-6; }
@@ -54,6 +56,9 @@
         & div[data-youtube-video] iframe { @apply aspect-video h-auto w-full rounded-lg; }
         & hr { @apply my-8 border-line; }
         & pre { @apply overflow-x-auto rounded-lg bg-white p-4 font-mono text-sm; }
+        & .read-also { @apply border-l-4 border-primary bg-white py-3 pr-4 pl-5 font-sans font-bold; }
+        & .read-also span { @apply mr-1 text-muted; }
+        & .read-also a { @apply no-underline hover:underline; }
     }
 
     .page-body {
@@ -66,5 +71,11 @@
         & ul { @apply list-disc pl-6; }
         & ol { @apply list-decimal pl-6; }
         & img { @apply h-auto max-w-full rounded-lg; }
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
     }
 }

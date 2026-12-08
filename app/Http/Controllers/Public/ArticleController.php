@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Public;
 
 use App\DTOs\Public\ArticleDetailData;
 use App\Http\Controllers\Controller;
+use App\Services\ArticleContentRenderer;
 use App\Services\PublicArticleService;
 use App\Services\SeoService;
 use App\Services\ViewCounterService;
@@ -35,7 +36,7 @@ class ArticleController extends Controller
         ]);
     }
 
-    public function show(Request $request, string $slug, PublicArticleService $articles, ViewCounterService $views, SeoService $seo): Response|RedirectResponse
+    public function show(Request $request, string $slug, PublicArticleService $articles, ArticleContentRenderer $renderer, ViewCounterService $views, SeoService $seo): Response|RedirectResponse
     {
         $article = $articles->findBySlug($slug);
 
@@ -49,8 +50,8 @@ class ArticleController extends Controller
         $views->record($article, $request->session(), $request->userAgent());
 
         return Inertia::render('Article/Show', [
-            'article' => ArticleDetailData::fromModel($article),
-            'related' => $articles->related($article),
+            'article' => ArticleDetailData::fromModel($article, $body = $renderer->render($article->content)),
+            'related' => $articles->related($article, excludeIds: $body->readAlsoIds),
             'seo' => $seo->article($article),
         ]);
     }

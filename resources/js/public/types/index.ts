@@ -139,6 +139,12 @@ export interface Author {
     roleLabel: string | null;
 }
 
+export interface TocEntry {
+    id: string;
+    text: string;
+    level: number;
+}
+
 export interface ArticleDetail {
     id: number;
     title: string;
@@ -154,6 +160,7 @@ export interface ArticleDetail {
     imageCredit: string | null;
     publishedAt: string;
     publishedLabel: string;
+    toc: TocEntry[];
 }
 
 export interface PageContent {

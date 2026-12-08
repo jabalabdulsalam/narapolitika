@@ -136,21 +136,24 @@ class PublicArticleService
     /**
      * "Bacaan Lainnya": articles sharing a tag first, then from the same category.
      *
+     * @param  list<int>  $excludeIds  Articles already linked in the body, e.g. "Baca Juga" blocks.
      * @return list<ArticleCardData>
      */
-    public function related(Article $article, int $limit = self::RELATED_COUNT): array
+    public function related(Article $article, int $limit = self::RELATED_COUNT, array $excludeIds = []): array
     {
+        $excluded = [$article->id, ...$excludeIds];
+
         $tagIds = $article->tags->modelKeys();
 
         $byTag = $tagIds === [] ? collect() : $this->query()
-            ->whereKeyNot($article->id)
+            ->whereKeyNot($excluded)
             ->whereHas('tags', fn (Builder $query) => $query->whereKey($tagIds))
             ->latest('published_at')
             ->limit($limit)
             ->get();
 
         $byCategory = $byTag->count() >= $limit ? collect() : $this->query()
-            ->whereKeyNot([$article->id, ...$byTag->pluck('id')->all()])
+            ->whereKeyNot([...$excluded, ...$byTag->pluck('id')->all()])
             ->where('category_id', $article->category_id)
             ->latest('published_at')
             ->limit($limit - $byTag->count())

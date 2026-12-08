@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import ArticleImage from '../../Components/article/ArticleImage';
 import FontSizeControl, { fontSizeClasses, type FontSize } from '../../Components/article/FontSizeControl';
 import ShareButtons from '../../Components/article/ShareButtons';
+import TableOfContents from '../../Components/article/TableOfContents';
 import ContentWithSidebar from '../../Components/layout/ContentWithSidebar';
 import SectionTitle from '../../Components/ui/SectionTitle';
 import PublicLayout from '../../Layouts/PublicLayout';
@@ -82,6 +83,8 @@ export default function Show({ article, related }: { article: ArticleDetail; rel
                             )}
                         </figure>
                     )}
+
+                    {article.toc.length > 0 && <TableOfContents entries={article.toc} />}
 
                     {/* Content is sanitized on the server before it is stored. */}
                     <div className={`article-body ${fontSizeClasses[fontSize]}`} dangerouslySetInnerHTML={{ __html: article.content }} />

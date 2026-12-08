@@ -118,3 +118,21 @@ test('search is rate limited', function () {
 
     $this->get(route('search', ['q' => 'x']))->assertTooManyRequests();
 });
+
+test('the article page sends the table of contents and leaves read-also articles out of related', function () {
+    $tag = Tag::factory()->create();
+    $linked = Article::factory()->published()->create();
+    $other = Article::factory()->published()->create();
+    $linked->tags()->attach($tag);
+    $other->tags()->attach($tag);
+    $article = Article::factory()->published()->create([
+        'content' => "<h2>Satu</h2><p>a</p><h2>Dua</h2><aside data-article-id=\"{$linked->id}\"></aside>",
+    ]);
+    $article->tags()->attach($tag);
+
+    $this->get(route('articles.show', $article->slug))->assertInertia(fn (Assert $page) => $page
+        ->has('article.toc', 2)
+        ->where('article.toc.0.id', 'satu')
+        ->where('related', fn ($related): bool => collect($related)->pluck('id')->doesntContain($linked->id)
+            && collect($related)->pluck('id')->contains($other->id)));
+});
