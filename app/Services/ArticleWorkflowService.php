@@ -39,7 +39,7 @@ class ArticleWorkflowService
      */
     public function publish(Article $article, User $actor, ?CarbonInterface $at = null): void
     {
-        $this->ensureAdmin($actor);
+        $this->ensureReviewer($actor);
 
         // Scheduled articles go live only through the scheduler.
         if ($article->status !== ArticleStatus::Pending) {
@@ -57,7 +57,7 @@ class ArticleWorkflowService
 
     public function reject(Article $article, User $actor, string $note): void
     {
-        $this->ensureAdmin($actor);
+        $this->ensureReviewer($actor);
 
         if (blank($note)) {
             throw InvalidArticleTransition::because('Penolakan wajib disertai catatan.');
@@ -71,14 +71,14 @@ class ArticleWorkflowService
      */
     public function unpublish(Article $article, User $actor): void
     {
-        $this->ensureAdmin($actor);
+        $this->ensureReviewer($actor);
 
         $this->transition($article, ArticleStatus::Draft, $actor, attributes: ['is_headline' => false, 'headline_order' => null]);
     }
 
     public function archive(Article $article, User $actor): void
     {
-        $this->ensureAdmin($actor);
+        $this->ensureReviewer($actor);
 
         $this->transition($article, ArticleStatus::Archived, $actor, attributes: ['is_headline' => false, 'headline_order' => null]);
     }
@@ -138,10 +138,10 @@ class ArticleWorkflowService
         $article->refresh();
     }
 
-    private function ensureAdmin(User $actor): void
+    private function ensureReviewer(User $actor): void
     {
-        if (! $actor->isAdmin()) {
-            throw InvalidArticleTransition::because('Hanya admin yang dapat menerbitkan, menjadwalkan, menolak, atau menarik artikel.');
+        if (! $actor->isEditorialStaff()) {
+            throw InvalidArticleTransition::because('Hanya redaksi (admin atau editor) yang dapat menerbitkan, menjadwalkan, menolak, atau menarik artikel.');
         }
     }
 }

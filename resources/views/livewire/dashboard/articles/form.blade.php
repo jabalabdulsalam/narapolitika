@@ -25,7 +25,7 @@
                 {{ $this->canAutosave ? 'Simpan draf' : 'Simpan perubahan' }}
             </x-ui.button>
             @if ($this->canAutosave)
-                @if (auth()->user()->isAdmin())
+                @if (auth()->user()->can('review', App\Models\Article::class))
                     <x-ui.button wire:click="publishNow" wire:confirm="Terbitkan artikel ini sekarang?" wire:loading.attr="disabled" wire:target="publishNow">
                         <x-ui.icon name="circle-check" />
                         Terbitkan
@@ -36,7 +36,7 @@
                         Ajukan untuk ditinjau
                     </x-ui.button>
                 @endif
-            @elseif ($article?->status === ArticleStatus::Pending && auth()->user()->isAdmin())
+            @elseif ($article?->status === ArticleStatus::Pending && auth()->user()->can('review', App\Models\Article::class))
                 <x-ui.button :href="route('dashboard.reviews.index', ['article' => $article->id])" wire:navigate variant="secondary">
                     <x-ui.icon name="clipboard-check" />
                     Tinjau

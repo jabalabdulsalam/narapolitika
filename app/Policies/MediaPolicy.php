@@ -34,6 +34,6 @@ class MediaPolicy
 
     private function ownsOrAdmin(User $user, Media $media): bool
     {
-        return $user->isAdmin() || $media->user()->is($user);
+        return $user->isEditorialStaff() || $media->user()->is($user);
     }
 }

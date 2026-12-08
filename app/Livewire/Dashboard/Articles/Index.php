@@ -116,7 +116,7 @@ class Index extends Component
             ->when($this->search !== '', fn (Builder $query) => $query->where('title', 'like', '%'.$this->search.'%'))
             ->when(ArticleStatus::tryFrom($this->status), fn (Builder $query, ArticleStatus $status) => $query->where('status', $status))
             ->when($this->categoryId !== '', fn (Builder $query) => $query->where('category_id', (int) $this->categoryId))
-            ->when($this->authorId !== '' && auth()->user()->isAdmin(), fn (Builder $query) => $query->where('author_id', (int) $this->authorId))
+            ->when($this->authorId !== '' && auth()->user()->isEditorialStaff(), fn (Builder $query) => $query->where('author_id', (int) $this->authorId))
             ->latest('updated_at')
             ->paginate(15);
     }
@@ -136,7 +136,7 @@ class Index extends Component
     #[Computed]
     public function authors(): Collection
     {
-        return auth()->user()->isAdmin() ? User::query()->orderBy('name')->get(['id', 'name']) : collect();
+        return auth()->user()->isEditorialStaff() ? User::query()->orderBy('name')->get(['id', 'name']) : collect();
     }
 
     public function render(): View
@@ -168,6 +168,6 @@ class Index extends Component
     {
         $user = auth()->user();
 
-        return Article::query()->unless($user->isAdmin(), fn (Builder $query) => $query->where('author_id', $user->id));
+        return Article::query()->unless($user->isEditorialStaff(), fn (Builder $query) => $query->where('author_id', $user->id));
     }
 }

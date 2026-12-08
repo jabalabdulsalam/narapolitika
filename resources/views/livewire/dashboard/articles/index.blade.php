@@ -5,7 +5,7 @@
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-semibold tracking-tight">Artikel</h1>
-            <p class="text-muted-foreground">{{ auth()->user()->isAdmin() ? 'Semua artikel di situs.' : 'Artikel yang Anda tulis.' }}</p>
+            <p class="text-muted-foreground">{{ auth()->user()->isEditorialStaff() ? 'Semua artikel di situs.' : 'Artikel yang Anda tulis.' }}</p>
         </div>
         <x-ui.button :href="route('dashboard.articles.create')" wire:navigate>
             <x-ui.icon name="plus" />
@@ -30,7 +30,7 @@
                 <option value="{{ $category->id }}">{{ $category->name }}</option>
             @endforeach
         </x-ui.select>
-        @if (auth()->user()->isAdmin())
+        @if (auth()->user()->isEditorialStaff())
             <x-ui.select wire:model.live="authorId" class="w-auto" aria-label="Filter penulis">
                 <option value="">Semua penulis</option>
                 @foreach ($this->authors as $author)
@@ -62,7 +62,7 @@
                     <th class="w-10"><span class="sr-only">Pilih</span></th>
                     <th>Judul</th>
                     <th>Kategori</th>
-                    @if (auth()->user()->isAdmin())
+                    @if (auth()->user()->isEditorialStaff())
                         <th>Penulis</th>
                     @endif
                     <th>Status</th>
@@ -82,7 +82,7 @@
                             @endcan
                         </td>
                         <td class="text-muted-foreground">{{ $article->category?->name }}</td>
-                        @if (auth()->user()->isAdmin())
+                        @if (auth()->user()->isEditorialStaff())
                             <td class="text-muted-foreground">{{ $article->author?->name }}</td>
                         @endif
                         <td><x-ui.badge :variant="$article->status->badgeVariant()">{{ $article->status->label() }}</x-ui.badge></td>

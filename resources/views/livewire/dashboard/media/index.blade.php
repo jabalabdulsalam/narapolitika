@@ -26,7 +26,7 @@
                         <div class="min-w-0 text-xs">
                             <p class="truncate font-medium">{{ $media->alt ?: 'Tanpa teks alternatif' }}</p>
                             <p class="truncate text-muted-foreground">{{ $media->width }}×{{ $media->height }} · {{ Number::fileSize($media->size) }}</p>
-                            @if (auth()->user()->isAdmin())
+                            @if (auth()->user()->isEditorialStaff())
                                 <p class="truncate text-muted-foreground">{{ $media->user?->name }}</p>
                             @endif
                         </div>

@@ -55,7 +55,7 @@ class ArticleForm extends Form
             'featuredMediaId' => [
                 'nullable',
                 'integer',
-                Rule::exists('media', 'id')->when(! $user->isAdmin(), fn ($rule) => $rule->where('user_id', $user->id)),
+                Rule::exists('media', 'id')->when(! $user->isEditorialStaff(), fn ($rule) => $rule->where('user_id', $user->id)),
             ],
             'imageCaption' => ['nullable', 'string', 'max:255'],
             'imageCredit' => ['nullable', 'string', 'max:255'],

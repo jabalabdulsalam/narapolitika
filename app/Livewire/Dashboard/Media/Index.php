@@ -117,6 +117,6 @@ class Index extends Component
     {
         $user = auth()->user();
 
-        return Media::query()->unless($user->isAdmin(), fn (Builder $query) => $query->where('user_id', $user->id));
+        return Media::query()->unless($user->isEditorialStaff(), fn (Builder $query) => $query->where('user_id', $user->id));
     }
 }

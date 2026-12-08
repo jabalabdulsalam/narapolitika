@@ -1,10 +1,10 @@
 @php
-    /** @var array<int, array{route: string, label: string, icon: string, admin?: bool}> $items */
+    /** @var array<int, array{route: string, label: string, icon: string, admin?: bool, staff?: bool}> $items */
     $items = [
         ['route' => 'dashboard.index', 'label' => 'Ringkasan', 'icon' => 'layout-dashboard'],
         ['route' => 'dashboard.articles.index', 'label' => 'Artikel', 'icon' => 'newspaper'],
-        ['route' => 'dashboard.reviews.index', 'label' => 'Tinjauan', 'icon' => 'clipboard-check', 'admin' => true],
-        ['route' => 'dashboard.headlines.index', 'label' => 'Headline', 'icon' => 'star', 'admin' => true],
+        ['route' => 'dashboard.reviews.index', 'label' => 'Tinjauan', 'icon' => 'clipboard-check', 'staff' => true],
+        ['route' => 'dashboard.headlines.index', 'label' => 'Headline', 'icon' => 'star', 'staff' => true],
         ['route' => 'dashboard.categories.index', 'label' => 'Kategori', 'icon' => 'folder', 'admin' => true],
         ['route' => 'dashboard.tags.index', 'label' => 'Tag', 'icon' => 'tag', 'admin' => true],
         ['route' => 'dashboard.media.index', 'label' => 'Media', 'icon' => 'image'],
@@ -19,8 +19,10 @@
         ['route' => 'dashboard.settings', 'label' => 'Pengaturan', 'icon' => 'sliders-horizontal', 'admin' => true],
     ];
 
-    $isAdmin = auth()->user()->isAdmin();
-    $visible = array_filter($items, fn (array $item): bool => Route::has($item['route']) && ($isAdmin || empty($item['admin'])));
+    $user = auth()->user();
+    $visible = array_filter($items, fn (array $item): bool => Route::has($item['route'])
+        && (empty($item['admin']) || $user->isAdmin())
+        && (empty($item['staff']) || $user->isEditorialStaff()));
 @endphp
 
 <nav aria-label="Navigasi dasbor" class="flex flex-col gap-1">

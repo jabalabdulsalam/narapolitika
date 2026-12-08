@@ -30,8 +30,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::define('manage-settings', fn (User $user): bool => $user->isAdmin());
-        Gate::define('manage-headlines', fn (User $user): bool => $user->isAdmin());
-        Gate::define('view-all-statistics', fn (User $user): bool => $user->isAdmin());
+        Gate::define('manage-headlines', fn (User $user): bool => $user->isEditorialStaff());
+        Gate::define('view-all-statistics', fn (User $user): bool => $user->isEditorialStaff());
 
         RateLimiter::for('search', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
         RateLimiter::for('contact', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));

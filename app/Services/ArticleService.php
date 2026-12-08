@@ -65,7 +65,7 @@ class ArticleService
 
     public function isSlugLocked(Article $article, User $actor): bool
     {
-        return $this->hasBeenPublished($article) && ! $actor->isAdmin();
+        return $this->hasBeenPublished($article) && ! $actor->isEditorialStaff();
     }
 
     private function hasBeenPublished(Article $article): bool

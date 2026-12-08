@@ -71,7 +71,7 @@ class Index extends Component
             'name' => ['required', 'string', 'max:100'],
             'position' => ['nullable', 'string', 'max:100'],
             'bio' => ['nullable', 'string', 'max:1000'],
-            'avatarId' => ['nullable', 'integer', Rule::exists('media', 'id')->when(! $user->isAdmin(), fn ($rule) => $rule->where('user_id', $user->id))],
+            'avatarId' => ['nullable', 'integer', Rule::exists('media', 'id')->when(! $user->isEditorialStaff(), fn ($rule) => $rule->where('user_id', $user->id))],
             'socials' => ['array:'.implode(',', array_keys(self::SOCIAL_FIELDS))],
             'socials.*' => ['nullable', 'url:https,http', 'max:255'],
         ], attributes: [

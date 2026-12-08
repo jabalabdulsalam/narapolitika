@@ -53,9 +53,12 @@ Route::middleware(['auth', 'active'])->prefix('dashboard')->name('dashboard.')->
     Route::livewire('/media', Dashboard\Media\Index::class)->name('media.index');
     Route::livewire('/profile', Dashboard\Profile\Index::class)->name('profile');
 
-    Route::middleware('role:admin')->group(function () {
+    Route::middleware('role:admin,editor')->group(function () {
         Route::livewire('/reviews', Dashboard\Reviews\Index::class)->name('reviews.index');
         Route::livewire('/headlines', Dashboard\Headlines\Index::class)->name('headlines.index');
+    });
+
+    Route::middleware('role:admin')->group(function () {
         Route::livewire('/categories', Dashboard\Categories\Index::class)->name('categories.index');
         Route::livewire('/tags', Dashboard\Tags\Index::class)->name('tags.index');
         Route::livewire('/pages', Dashboard\Pages\Index::class)->name('pages.index');

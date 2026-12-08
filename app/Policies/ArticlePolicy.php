@@ -21,7 +21,7 @@ class ArticlePolicy
 
     public function view(User $user, Article $article): bool
     {
-        return $user->isAdmin() || $this->owns($user, $article);
+        return $user->isEditorialStaff() || $this->owns($user, $article);
     }
 
     public function create(User $user): bool
@@ -29,9 +29,12 @@ class ArticlePolicy
         return true;
     }
 
+    /**
+     * Admins and editors may edit any article, including one under review.
+     */
     public function update(User $user, Article $article): Response
     {
-        return $this->authorCanModify($user, $article);
+        return $user->isEditorialStaff() ? Response::allow() : $this->authorCanModify($user, $article);
     }
 
     public function delete(User $user, Article $article): Response
@@ -49,7 +52,7 @@ class ArticlePolicy
      */
     public function review(User $user): bool
     {
-        return $user->isAdmin();
+        return $user->isEditorialStaff();
     }
 
     public function restore(User $user, Article $article): bool
