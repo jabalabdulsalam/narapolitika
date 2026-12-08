@@ -205,6 +205,20 @@ class SeoService
         );
     }
 
+    /**
+     * Contributor registration pages; the follow-up pages after sign-up are not indexed.
+     */
+    public function contributor(string $title, string $url, bool $indexable = true): SeoData
+    {
+        return new SeoData(
+            title: $this->title($title),
+            description: $this->describe("Kirim opini Anda sebagai kontributor {$this->site()->name}."),
+            canonical: $url,
+            siteName: $this->site()->name,
+            robots: $indexable ? null : 'noindex, follow',
+        );
+    }
+
     public function error(int $status): SeoData
     {
         $title = match ($status) {

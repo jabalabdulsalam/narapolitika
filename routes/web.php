@@ -5,6 +5,7 @@ use App\Http\Controllers\Public\ArticleController;
 use App\Http\Controllers\Public\AuthorController;
 use App\Http\Controllers\Public\CategoryController;
 use App\Http\Controllers\Public\ContactController;
+use App\Http\Controllers\Public\ContributorRegistrationController;
 use App\Http\Controllers\Public\FeedController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\PageController;
@@ -26,6 +27,18 @@ Route::middleware(HandleInertiaRequests::class)->group(function () {
     Route::get('/redaksi', [PageController::class, 'redaksi'])->name('pages.redaksi');
     Route::get('/kontak', [PageController::class, 'contact'])->name('pages.contact');
     Route::post('/kontak', ContactController::class)->middleware('throttle:contact')->name('contact.store');
+
+    Route::controller(ContributorRegistrationController::class)->prefix('daftar-kontributor')->name('contributors.')->group(function () {
+        Route::get('/', 'create')->middleware('guest')->name('register');
+        Route::post('/', 'store')->middleware(['guest', 'throttle:contributor-registration'])->name('store');
+        Route::get('/terkirim', 'registered')->name('verification.resend-form');
+        Route::post('/kirim-ulang', 'resend')->middleware('throttle:verification-resend')->name('verification.resend');
+    });
+
+    // Named like Laravel's default so the built-in VerifyEmail notification links here.
+    Route::get('/daftar-kontributor/verifikasi/{id}/{hash}', [ContributorRegistrationController::class, 'verify'])
+        ->middleware(['signed', 'throttle:6,1'])
+        ->name('verification.verify');
 });
 
 Route::get('/feed', [FeedController::class, 'rss'])->name('feed');
