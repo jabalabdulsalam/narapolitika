@@ -45,3 +45,15 @@ test('content without headings or asides passes through intact', function () {
 
     expect(app(ArticleContentRenderer::class)->render($html)->html)->toBe($html);
 });
+
+test('internal links stored with nofollow before the change are followed on the public page', function () {
+    $body = app(ArticleContentRenderer::class)->render('<p><a href="/news/lama" rel="noopener noreferrer nofollow">lama</a></p>');
+
+    expect($body->html)->toBe('<p><a href="/news/lama">lama</a></p>');
+});
+
+test('content with headings and media survives the DOM round trip', function () {
+    $media = '<figure><img src="/storage/a.webp" alt="x"><figcaption>Foto &amp; teks</figcaption></figure><div data-youtube-video=""><iframe src="https://www.youtube-nocookie.com/embed/abcdefg?start=5&amp;rel=0" width="640" height="480" allowfullscreen="true"></iframe></div>';
+
+    expect(app(ArticleContentRenderer::class)->render('<h2>Satu</h2>'.$media)->html)->toBe('<h2 id="satu">Satu</h2>'.$media);
+});

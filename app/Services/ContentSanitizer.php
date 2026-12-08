@@ -11,15 +11,11 @@ class ContentSanitizer
 {
     private const YOUTUBE_EMBED_PATTERN = '#^https://(www\.)?youtube(-nocookie)?\.com/embed/[A-Za-z0-9_-]{6,20}(\?[A-Za-z0-9_=&;-]*)?$#';
 
-    private const EXTERNAL_LINK_REL = 'noopener noreferrer nofollow';
-
     private HtmlSanitizer $sanitizer;
 
-    private ?string $appHost;
-
-    public function __construct()
+    public function __construct(private LinkRelNormalizer $links = new LinkRelNormalizer)
     {
-        $appHost = $this->appHost = parse_url((string) config('app.url'), PHP_URL_HOST) ?: null;
+        $appHost = parse_url((string) config('app.url'), PHP_URL_HOST);
 
         $config = (new HtmlSanitizerConfig)
             ->allowElement('p')
@@ -123,14 +119,7 @@ class ContentSanitizer
 
         $document = HtmlFragment::parse($html);
 
-        foreach ($document->querySelectorAll('a') as $link) {
-            if ($this->isInternal((string) $link->getAttribute('href'))) {
-                $link->removeAttribute('rel');
-                $link->removeAttribute('target');
-            } else {
-                $link->setAttribute('rel', self::EXTERNAL_LINK_REL);
-            }
-        }
+        $this->links->normalize($document);
 
         foreach ($document->querySelectorAll('aside') as $aside) {
             /** @var Element $aside */
@@ -144,16 +133,5 @@ class ContentSanitizer
         }
 
         return HtmlFragment::toHtml($document);
-    }
-
-    private function isInternal(string $href): bool
-    {
-        if (str_starts_with($href, '#') || (str_starts_with($href, '/') && ! str_starts_with($href, '//'))) {
-            return true;
-        }
-
-        $host = parse_url($href, PHP_URL_HOST);
-
-        return $host !== null && $host !== false && $this->appHost !== null && strcasecmp($host, $this->appHost) === 0;
     }
 }

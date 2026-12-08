@@ -29,6 +29,8 @@ return new class extends Migration
 
     public function down(): void
     {
+        // The old schema has no approval step or contributor rubric, so these accounts must not log in as authors.
+        DB::table('users')->where('role', 'contributor')->orWhereNull('approved_at')->update(['is_active' => false]);
         DB::table('users')->whereIn('role', ['reporter', 'editor', 'contributor'])->update(['role' => 'author']);
 
         Schema::table('users', function (Blueprint $table) {

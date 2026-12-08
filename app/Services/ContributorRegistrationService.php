@@ -6,6 +6,7 @@ use App\DTOs\ContributorRegistrationData;
 use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Auth\Events\Verified;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class ContributorRegistrationService
 {
@@ -23,7 +24,7 @@ class ContributorRegistrationService
             'is_active' => true,
         ]);
 
-        $user->sendEmailVerificationNotification();
+        $this->sendVerificationLink($user);
 
         return $user;
     }
@@ -52,7 +53,21 @@ class ContributorRegistrationService
             ->whereNull('email_verified_at')
             ->first();
 
-        $user?->sendEmailVerificationNotification();
+        if ($user) {
+            $this->sendVerificationLink($user);
+        }
+    }
+
+    /**
+     * A mail outage must not lose the account: the applicant lands on the resend page and can retry.
+     */
+    private function sendVerificationLink(User $user): void
+    {
+        try {
+            $user->sendEmailVerificationNotification();
+        } catch (TransportExceptionInterface $exception) {
+            report($exception);
+        }
     }
 
     /**

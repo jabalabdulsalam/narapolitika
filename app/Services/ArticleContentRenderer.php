@@ -14,20 +14,26 @@ class ArticleContentRenderer
 
     private const FALLBACK_HEADING_ID = 'bagian';
 
-    public function __construct(private PublicArticleService $articles) {}
+    public function __construct(
+        private PublicArticleService $articles,
+        private LinkRelNormalizer $links,
+    ) {}
 
     /**
-     * Adds heading anchors for the table of contents and fills "Baca Juga" blocks with live article links.
+     * Adds heading anchors for the table of contents, fills "Baca Juga" blocks with live article links,
+     * and normalizes link rel attributes.
      */
     public function render(string $html): ArticleBodyData
     {
-        if (trim($html) === '' || (! str_contains($html, '<h') && ! str_contains($html, '<aside'))) {
+        if (trim($html) === '' || (! str_contains($html, '<h') && ! str_contains($html, '<aside') && ! str_contains($html, '<a'))) {
             return new ArticleBodyData($html, [], []);
         }
 
         $document = HtmlFragment::parse($html);
         $toc = $this->anchorHeadings($document);
         $readAlsoIds = $this->renderReadAlso($document);
+        // Content saved before internal links became followable still carries nofollow.
+        $this->links->normalize($document);
 
         return new ArticleBodyData(
             html: HtmlFragment::toHtml($document),

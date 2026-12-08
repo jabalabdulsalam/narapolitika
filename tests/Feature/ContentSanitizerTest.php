@@ -81,3 +81,12 @@ test('read-also asides keep a numeric id and plain text only', function () {
 
     expect($html)->toBe('<aside data-article-id="12">Judul lama</aside>');
 });
+
+test('links to the www variant of the site host are internal', function (string $appUrl, string $href) {
+    config(['app.url' => $appUrl]);
+
+    expect(app(ContentSanitizer::class)->sanitize("<p><a href=\"{$href}\">x</a></p>"))->toBe("<p><a href=\"{$href}\">x</a></p>");
+})->with([
+    ['https://narapolitika.test', 'https://www.narapolitika.test/news/a'],
+    ['https://www.narapolitika.test', 'https://narapolitika.test/news/a'],
+]);

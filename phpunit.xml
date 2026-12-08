@@ -11,6 +11,7 @@
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
             <directory>tests/Search</directory>
+            <directory>tests/Migrations</directory>
         </testsuite>
     </testsuites>
     <source>

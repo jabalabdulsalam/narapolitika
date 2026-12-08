@@ -121,3 +121,11 @@ test('accounts created by an admin are verified and approved immediately', funct
     expect($user->hasVerifiedEmail())->toBeTrue()
         ->and($user->isApproved())->toBeTrue();
 });
+
+test('approving an already approved account sends nothing', function () {
+    Notification::fake();
+    $user = User::factory()->reporter()->create(['approved_at' => now()->subYear()]);
+
+    expect(fn () => app(UserService::class)->approve($user))->toThrow(DomainException::class);
+    Notification::assertNothingSent();
+});

@@ -32,6 +32,10 @@ class UserService
 
     public function approve(User $user): void
     {
+        if ($user->isApproved()) {
+            throw new DomainException('Akun ini sudah disetujui.');
+        }
+
         if (! $user->hasVerifiedEmail()) {
             throw new DomainException('Email pendaftar belum diverifikasi.');
         }

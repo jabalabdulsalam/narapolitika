@@ -28,7 +28,7 @@ pest()->extend(TestCase::class)
 // InnoDB full-text indexes only see committed rows, so search tests cannot run inside a rolled-back transaction.
 pest()->extend(TestCase::class)
     ->use(DatabaseTruncation::class)
-    ->in('Search');
+    ->in('Search', 'Migrations');
 
 /*
 |--------------------------------------------------------------------------

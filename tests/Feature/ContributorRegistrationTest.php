@@ -5,9 +5,11 @@ use App\Models\User;
 use App\Services\PageService;
 use Database\Seeders\SettingSeeder;
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Contracts\Notifications\Dispatcher;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Inertia\Testing\AssertableInertia as Assert;
+use Symfony\Component\Mailer\Exception\TransportException;
 
 beforeEach(function () {
     $this->seed(SettingSeeder::class);
@@ -117,4 +119,15 @@ test('unverified applicants older than seven days are pruned', function () {
 
 test('daftar-kontributor is a reserved page slug', function () {
     expect(PageService::RESERVED_SLUGS)->toContain('daftar-kontributor');
+});
+
+test('a failed verification email still leads the applicant to the resend page', function () {
+    $dispatcher = Mockery::mock(Dispatcher::class);
+    $dispatcher->shouldReceive('send')->andThrow(new TransportException('SMTP tidak tersedia'));
+    app()->instance(Dispatcher::class, $dispatcher);
+
+    $this->post(route('contributors.store'), registrationPayload())
+        ->assertRedirect(route('contributors.verification.resend-form'));
+
+    expect(User::where('email', 'sari@example.com')->exists())->toBeTrue();
 });
