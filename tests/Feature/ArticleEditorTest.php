@@ -10,7 +10,7 @@ use App\Models\User;
 use Livewire\Livewire;
 
 test('an author can create a draft with categories, tags, and sanitized content', function () {
-    $author = User::factory()->author()->create();
+    $author = User::factory()->reporter()->create();
     $primary = Category::factory()->create();
     $extra = Category::factory()->create();
     $existingTag = Tag::factory()->create(['name' => 'Pemilu', 'slug' => 'pemilu']);
@@ -40,7 +40,7 @@ test('an author can create a draft with categories, tags, and sanitized content'
 });
 
 test('the title and main category are required', function () {
-    Livewire::actingAs(User::factory()->author()->create())
+    Livewire::actingAs(User::factory()->reporter()->create())
         ->test(Form::class)
         ->call('save')
         ->assertHasErrors(['form.title' => 'required', 'form.categoryId' => 'required'])
@@ -53,7 +53,7 @@ test('a duplicate title gets a unique slug', function () {
     $category = Category::factory()->create();
     Article::factory()->create(['slug' => 'banjir-rob']);
 
-    Livewire::actingAs(User::factory()->author()->create())
+    Livewire::actingAs(User::factory()->reporter()->create())
         ->test(Form::class)
         ->set('form.title', 'Banjir Rob')
         ->set('form.categoryId', (string) $category->id)
@@ -64,7 +64,7 @@ test('a duplicate title gets a unique slug', function () {
 });
 
 test('an author cannot use another user\'s media as the featured image', function () {
-    $author = User::factory()->author()->create();
+    $author = User::factory()->reporter()->create();
     $foreignMedia = Media::factory()->create();
 
     Livewire::actingAs($author)
@@ -79,13 +79,13 @@ test('an author cannot use another user\'s media as the featured image', functio
 });
 
 test('an author gets 404 when editing an article written by someone else', function () {
-    $this->actingAs(User::factory()->author()->create())
+    $this->actingAs(User::factory()->reporter()->create())
         ->get(route('dashboard.articles.edit', Article::factory()->create()))
         ->assertNotFound();
 });
 
 test('an author cannot edit their own article while it is pending review', function () {
-    $author = User::factory()->author()->create();
+    $author = User::factory()->reporter()->create();
     $article = Article::factory()->pending()->for($author, 'author')->create();
 
     $this->actingAs($author)
@@ -94,7 +94,7 @@ test('an author cannot edit their own article while it is pending review', funct
 });
 
 test('an author keeps the slug of a previously published article', function () {
-    $author = User::factory()->author()->create();
+    $author = User::factory()->reporter()->create();
     $article = Article::factory()->for($author, 'author')->create([
         'slug' => 'slug-lama',
         'published_at' => now()->subDay(),
@@ -123,7 +123,7 @@ test('an admin can change the slug of a published article and the old slug is ke
 });
 
 test('autosave creates a draft once the form is valid and skips unchanged forms', function () {
-    $author = User::factory()->author()->create();
+    $author = User::factory()->reporter()->create();
 
     $component = Livewire::actingAs($author)
         ->test(Form::class)
@@ -157,13 +157,13 @@ test('autosave does not run for published articles', function () {
 });
 
 test('the preview of another author\'s article is forbidden', function () {
-    $this->actingAs(User::factory()->author()->create())
+    $this->actingAs(User::factory()->reporter()->create())
         ->get(route('dashboard.articles.preview', Article::factory()->create()))
         ->assertForbidden();
 });
 
 test('the preview escapes the title and renders the stored content', function () {
-    $author = User::factory()->author()->create();
+    $author = User::factory()->reporter()->create();
     $article = Article::factory()->for($author, 'author')->create([
         'title' => '<script>alert("x")</script>Judul',
         'content' => '<p>Isi <strong>tebal</strong></p>',

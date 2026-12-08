@@ -71,7 +71,7 @@ test('theme options reject values outside each option type', function () {
 
 test('authors cannot activate themes or save options', function () {
     useFixtureThemes();
-    $author = User::factory()->author()->create();
+    $author = User::factory()->reporter()->create();
 
     Livewire::actingAs($author)->test(Index::class)->assertForbidden();
 });

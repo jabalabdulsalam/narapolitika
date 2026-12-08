@@ -16,7 +16,7 @@ test('admins and authors can open the dashboard', function (string $state) {
     $this->actingAs(User::factory()->{$state}()->create())
         ->get(route('dashboard.index'))
         ->assertOk();
-})->with(['admin', 'author']);
+})->with(['admin', 'reporter']);
 
 test('a deactivated user with an open session is logged out', function () {
     $user = User::factory()->create();
@@ -31,7 +31,7 @@ test('a deactivated user with an open session is logged out', function () {
 });
 
 test('authors are forbidden from admin only routes', function () {
-    $this->actingAs(User::factory()->author()->create())
+    $this->actingAs(User::factory()->reporter()->create())
         ->get('/_test/admin-only')
         ->assertForbidden();
 });

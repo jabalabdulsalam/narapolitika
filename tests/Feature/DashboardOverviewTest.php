@@ -6,7 +6,7 @@ use App\Models\User;
 use Livewire\Livewire;
 
 test('authors see statistics for their own articles only', function () {
-    $author = User::factory()->author()->create();
+    $author = User::factory()->reporter()->create();
     Article::factory()->published()->for($author, 'author')->create(['views_count' => 40, 'title' => 'Tulisan Saya']);
     Article::factory()->published()->count(3)->create(['views_count' => 1000]);
 

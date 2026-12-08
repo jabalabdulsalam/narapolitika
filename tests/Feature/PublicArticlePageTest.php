@@ -15,7 +15,7 @@ beforeEach(function () {
 test('a published article shows its detail with breadcrumb, author link, tags, and date in WIB', function () {
     $parent = Category::factory()->create(['name' => 'Budaya', 'slug' => 'budaya', 'parent_id' => null]);
     $category = Category::factory()->create(['name' => 'Novel', 'slug' => 'novel', 'parent_id' => $parent->id]);
-    $author = User::factory()->author()->create(['name' => 'Rina', 'username' => 'rina', 'email' => 'rina@example.com']);
+    $author = User::factory()->reporter()->create(['name' => 'Rina', 'username' => 'rina', 'email' => 'rina@example.com']);
     $article = Article::factory()->published()->for($author, 'author')->for($category)->create([
         'slug' => 'judul-berita',
         'published_at' => '2026-12-04 15:05:00',

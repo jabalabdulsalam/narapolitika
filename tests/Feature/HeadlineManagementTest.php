@@ -6,7 +6,7 @@ use App\Models\User;
 use Livewire\Livewire;
 
 test('authors cannot open the headline page', function () {
-    $this->actingAs(User::factory()->author()->create())
+    $this->actingAs(User::factory()->reporter()->create())
         ->get(route('dashboard.headlines.index'))
         ->assertForbidden();
 });

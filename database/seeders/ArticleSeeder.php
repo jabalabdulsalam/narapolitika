@@ -36,7 +36,7 @@ class ArticleSeeder extends Seeder
     {
         $export = new WordPressExport;
         $admin = User::where('role', UserRole::Admin)->firstOrFail();
-        $authors = User::where('role', UserRole::Author)->get()->keyBy('username');
+        $authors = User::where('role', UserRole::Reporter)->get()->keyBy('username');
         $categories = Category::all()->keyBy('slug');
         $tags = Tag::all()->keyBy('slug');
         $attachments = $export->attachments();

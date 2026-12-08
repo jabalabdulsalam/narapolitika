@@ -8,7 +8,7 @@ use App\Models\User;
 use Livewire\Livewire;
 
 test('authors cannot open the review queue', function () {
-    $this->actingAs(User::factory()->author()->create())
+    $this->actingAs(User::factory()->reporter()->create())
         ->get(route('dashboard.reviews.index'))
         ->assertForbidden();
 });
@@ -64,7 +64,7 @@ test('admins can schedule the selected article', function () {
 });
 
 test('rejecting requires a note and the author sees it in the editor', function () {
-    $author = User::factory()->author()->create();
+    $author = User::factory()->reporter()->create();
     $article = Article::factory()->pending()->for($author, 'author')->create();
 
     $review = Livewire::actingAs(User::factory()->admin()->create(['name' => 'Redaktur Pelaksana']))
@@ -83,7 +83,7 @@ test('rejecting requires a note and the author sees it in the editor', function 
 });
 
 test('an author can submit a draft from the editor', function () {
-    $author = User::factory()->author()->create();
+    $author = User::factory()->reporter()->create();
     $article = Article::factory()->draft()->for($author, 'author')->create();
 
     Livewire::actingAs($author)
@@ -96,7 +96,7 @@ test('an author can submit a draft from the editor', function () {
 });
 
 test('an author cannot use the admin publish shortcut', function () {
-    $author = User::factory()->author()->create();
+    $author = User::factory()->reporter()->create();
     $article = Article::factory()->draft()->for($author, 'author')->create();
 
     Livewire::actingAs($author)

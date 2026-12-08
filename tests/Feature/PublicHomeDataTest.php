@@ -96,7 +96,7 @@ test('inactive sections and sections without articles are hidden', function () {
 });
 
 test('article cards do not expose author emails or internal fields', function () {
-    $author = User::factory()->author()->create(['email' => 'rahasia@example.com']);
+    $author = User::factory()->reporter()->create(['email' => 'rahasia@example.com']);
     Article::factory()->published()->for($author, 'author')->create();
 
     $this->get(route('home'))

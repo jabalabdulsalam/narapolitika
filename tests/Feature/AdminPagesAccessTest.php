@@ -26,7 +26,7 @@ test('admins can open every admin page', function (string $url) {
 })->with('admin pages');
 
 test('authors are forbidden from every admin page', function (string $url) {
-    $this->actingAs(User::factory()->author()->create())->get($url)->assertForbidden();
+    $this->actingAs(User::factory()->reporter()->create())->get($url)->assertForbidden();
 })->with('admin pages');
 
 test('every user can open their profile and the overview', function (string $state) {
@@ -34,4 +34,4 @@ test('every user can open their profile and the overview', function (string $sta
 
     $this->actingAs($user)->get(route('dashboard.profile'))->assertOk();
     $this->actingAs($user)->get(route('dashboard.index'))->assertOk();
-})->with(['admin', 'author']);
+})->with(['admin', 'reporter']);

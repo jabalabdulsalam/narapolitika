@@ -80,7 +80,7 @@ test('invalid transitions throw and leave the article untouched', function (stri
 ]);
 
 test('authors cannot publish, schedule, reject, pull back, or archive', function (string $from, string $action) {
-    $author = User::factory()->author()->create();
+    $author = User::factory()->reporter()->create();
     $article = Article::factory()->{$from}()->for($author, 'author')->create();
 
     expect(fn () => runWorkflowAction($this->workflow, $action, $article, $author))

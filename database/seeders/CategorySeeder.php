@@ -15,6 +15,7 @@ class CategorySeeder extends Seeder
                 'slug' => $category['slug'],
                 'description' => "Kumpulan berita dan artikel seputar {$category['name']}.",
                 'sort_order' => $order,
+                'is_open_to_contributors' => $category['slug'] === 'opini',
             ]);
         }
     }

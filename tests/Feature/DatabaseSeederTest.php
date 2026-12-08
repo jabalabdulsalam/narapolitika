@@ -23,7 +23,7 @@ beforeEach(function () {
 
 test('seeder creates an admin, active authors, and an inactive author', function () {
     expect(User::where('username', 'admin')->first()->role)->toBe(UserRole::Admin)
-        ->and(User::where('role', UserRole::Author)->where('is_active', true)->count())->toBeGreaterThanOrEqual(2)
+        ->and(User::where('role', UserRole::Reporter)->where('is_active', true)->count())->toBeGreaterThanOrEqual(2)
         ->and(User::where('is_active', false)->exists())->toBeTrue();
 });
 

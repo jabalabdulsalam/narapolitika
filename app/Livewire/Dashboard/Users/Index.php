@@ -38,7 +38,7 @@ class Index extends Component
 
     public string $email = '';
 
-    public string $role = 'author';
+    public string $role = 'reporter';
 
     public string $position = '';
 

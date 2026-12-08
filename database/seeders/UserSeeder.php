@@ -16,23 +16,35 @@ class UserSeeder extends Seeder
             'email' => 'admin@example.com',
         ]);
 
-        User::factory()->author()->create([
+        User::factory()->reporter()->create([
             'name' => 'Penulis Contoh',
             'username' => 'penulis',
             'email' => 'penulis@example.com',
         ]);
 
+        User::factory()->editor()->create([
+            'name' => 'Editor Contoh',
+            'username' => 'editor',
+            'email' => 'editor@example.com',
+        ]);
+
+        User::factory()->contributor()->create([
+            'name' => 'Kontributor Contoh',
+            'username' => 'kontributor',
+            'email' => 'kontributor@example.com',
+        ]);
+
         foreach ((new WordPressExport)->authors() as $author) {
             $username = Str::slug($author['login']);
 
-            User::factory()->author()->create([
+            User::factory()->reporter()->create([
                 'name' => $author['name'],
                 'username' => $username,
                 'email' => "{$username}@narapolitika.test",
             ]);
         }
 
-        User::factory()->author()->inactive()->create([
+        User::factory()->reporter()->inactive()->create([
             'name' => 'Penulis Nonaktif',
             'username' => 'nonaktif',
             'email' => 'nonaktif@example.com',

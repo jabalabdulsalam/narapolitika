@@ -18,14 +18,14 @@ test('admins can create an author account', function () {
         ->set('name', 'Budi Penulis')
         ->set('username', 'budi')
         ->set('email', 'budi@example.com')
-        ->set('role', 'author')
+        ->set('role', 'reporter')
         ->set('password', 'rahasia-sekali-123')
         ->call('save')
         ->assertHasNoErrors();
 
     $user = User::firstWhere('username', 'budi');
 
-    expect($user->role)->toBe(UserRole::Author)
+    expect($user->role)->toBe(UserRole::Reporter)
         ->and(Hash::check('rahasia-sekali-123', $user->password))->toBeTrue();
 });
 
@@ -43,7 +43,7 @@ test('a new account needs a password and a unique email', function () {
 });
 
 test('leaving the password empty when editing keeps the current one', function () {
-    $user = User::factory()->author()->create();
+    $user = User::factory()->reporter()->create();
     $hash = $user->password;
 
     Livewire::actingAs($this->admin)
@@ -66,12 +66,12 @@ test('admins cannot demote or deactivate themselves', function (string $field, m
 
     expect($this->admin->fresh())->role->toBe(UserRole::Admin)->is_active->toBeTrue();
 })->with([
-    'demote' => ['role', 'author'],
+    'demote' => ['role', 'reporter'],
     'deactivate' => ['isActive', false],
 ]);
 
 test('a user with articles cannot be deleted', function () {
-    $author = User::factory()->author()->create();
+    $author = User::factory()->reporter()->create();
     Article::factory()->for($author, 'author')->create();
 
     Livewire::actingAs($this->admin)

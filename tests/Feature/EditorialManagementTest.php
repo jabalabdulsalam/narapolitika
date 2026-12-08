@@ -11,7 +11,7 @@ beforeEach(function () {
 });
 
 test('admins can add a group and a member linked to a user account', function () {
-    $journalist = User::factory()->author()->create(['name' => 'Rina Wartawan']);
+    $journalist = User::factory()->reporter()->create(['name' => 'Rina Wartawan']);
 
     $component = Livewire::actingAs($this->admin)
         ->test(Index::class)

@@ -13,7 +13,7 @@ beforeEach(function () {
 });
 
 test('uploading an image stores it under a random name and generates WebP variants', function () {
-    $author = User::factory()->author()->create();
+    $author = User::factory()->reporter()->create();
 
     Livewire::actingAs($author)
         ->test(Index::class)
@@ -35,7 +35,7 @@ test('uploading an image stores it under a random name and generates WebP varian
 });
 
 test('uploads reject SVG files and files larger than 4 MB', function (UploadedFile $file) {
-    Livewire::actingAs(User::factory()->author()->create())
+    Livewire::actingAs(User::factory()->reporter()->create())
         ->test(Index::class)
         ->set('uploads', [$file])
         ->assertHasErrors('uploads.0');
@@ -47,7 +47,7 @@ test('uploads reject SVG files and files larger than 4 MB', function (UploadedFi
 ]);
 
 test('authors only see their own media', function () {
-    $author = User::factory()->author()->create();
+    $author = User::factory()->reporter()->create();
     $own = Media::factory()->for($author)->create(['alt' => 'Milik saya']);
     Media::factory()->create(['alt' => 'Milik orang lain']);
 
@@ -60,7 +60,7 @@ test('authors only see their own media', function () {
 test('an author cannot edit or delete another user\'s media', function (string $method) {
     $foreign = Media::factory()->create();
 
-    Livewire::actingAs(User::factory()->author()->create())
+    Livewire::actingAs(User::factory()->reporter()->create())
         ->test(Index::class)
         ->call($method, $foreign->id)
         ->assertNotFound();
@@ -69,7 +69,7 @@ test('an author cannot edit or delete another user\'s media', function (string $
 })->with(['edit', 'delete']);
 
 test('deleting media removes the original file and its variants', function () {
-    $author = User::factory()->author()->create();
+    $author = User::factory()->reporter()->create();
     $media = Media::factory()->for($author)->create([
         'path' => 'media/a.jpg',
         'variants' => ['square' => 'media/a-square.webp'],
@@ -84,14 +84,14 @@ test('deleting media removes the original file and its variants', function () {
 });
 
 test('the picker opens its dialog by name so the dialog component recognises the event', function () {
-    Livewire::actingAs(User::factory()->author()->create())
+    Livewire::actingAs(User::factory()->reporter()->create())
         ->test(Picker::class)
         ->call('open', 'logo')
         ->assertDispatched('open-dialog', name: 'media-picker');
 });
 
 test('the picker cannot select another user\'s media', function () {
-    Livewire::actingAs(User::factory()->author()->create())
+    Livewire::actingAs(User::factory()->reporter()->create())
         ->test(Picker::class)
         ->call('open', 'featured')
         ->call('select', Media::factory()->create()->id)

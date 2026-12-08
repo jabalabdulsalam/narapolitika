@@ -6,7 +6,7 @@ use App\Models\User;
 use Livewire\Livewire;
 
 test('authors only see their own articles', function () {
-    $author = User::factory()->author()->create();
+    $author = User::factory()->reporter()->create();
     Article::factory()->for($author, 'author')->create(['title' => 'Tulisan Saya']);
     Article::factory()->create(['title' => 'Tulisan Orang Lain']);
 
@@ -17,7 +17,7 @@ test('authors only see their own articles', function () {
 });
 
 test('admins can filter articles by search, status, and author', function () {
-    $writer = User::factory()->author()->create();
+    $writer = User::factory()->reporter()->create();
     Article::factory()->published()->for($writer, 'author')->create(['title' => 'Banjir Bandang']);
     Article::factory()->draft()->for($writer, 'author')->create(['title' => 'Banjir Rob']);
     Article::factory()->published()->create(['title' => 'Gempa Bumi']);
@@ -35,7 +35,7 @@ test('admins can filter articles by search, status, and author', function () {
 test('an author cannot delete another author\'s article by id', function () {
     $article = Article::factory()->create();
 
-    Livewire::actingAs(User::factory()->author()->create())
+    Livewire::actingAs(User::factory()->reporter()->create())
         ->test(Index::class)
         ->call('delete', $article->id)
         ->assertNotFound();
@@ -44,7 +44,7 @@ test('an author cannot delete another author\'s article by id', function () {
 });
 
 test('bulk delete skips articles the author may no longer change', function () {
-    $author = User::factory()->author()->create();
+    $author = User::factory()->reporter()->create();
     $draft = Article::factory()->draft()->for($author, 'author')->create();
     $pending = Article::factory()->pending()->for($author, 'author')->create();
     $foreign = Article::factory()->draft()->create();

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
 
 test('users can update their profile with their own avatar', function () {
-    $author = User::factory()->author()->create();
+    $author = User::factory()->reporter()->create();
     $avatar = Media::factory()->for($author)->create();
 
     Livewire::actingAs($author)
@@ -27,7 +27,7 @@ test('users can update their profile with their own avatar', function () {
 });
 
 test('authors cannot use another user\'s media as their avatar', function () {
-    $author = User::factory()->author()->create();
+    $author = User::factory()->reporter()->create();
 
     Livewire::actingAs($author)
         ->test(Index::class)

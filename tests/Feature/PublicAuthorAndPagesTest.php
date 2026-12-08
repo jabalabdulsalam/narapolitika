@@ -15,7 +15,7 @@ beforeEach(function () {
 });
 
 test('an author page shows the public profile and published article count without the email', function () {
-    $author = User::factory()->author()->create(['username' => 'rina', 'email' => 'rina@example.com', 'bio' => 'Wartawan politik.']);
+    $author = User::factory()->reporter()->create(['username' => 'rina', 'email' => 'rina@example.com', 'bio' => 'Wartawan politik.']);
     Article::factory()->published()->for($author, 'author')->count(2)->create();
     Article::factory()->draft()->for($author, 'author')->create();
 
@@ -30,8 +30,8 @@ test('an author page shows the public profile and published article count withou
 });
 
 test('an author without published articles is 404 unless they are in the editorial team', function () {
-    $writer = User::factory()->author()->create(['username' => 'baru']);
-    $editor = User::factory()->author()->create(['username' => 'redaktur']);
+    $writer = User::factory()->reporter()->create(['username' => 'baru']);
+    $editor = User::factory()->reporter()->create(['username' => 'redaktur']);
     EditorialMember::factory()->for(EditorialGroup::factory(), 'group')->create(['user_id' => $editor->id]);
 
     $this->get(route('authors.show', 'baru'))->assertNotFound();
@@ -48,7 +48,7 @@ test('a published static page renders; drafts and unknown slugs are 404', functi
 });
 
 test('the Redaksi page lists publisher info and editorial groups with links to authors', function () {
-    $user = User::factory()->author()->create(['username' => 'pemred']);
+    $user = User::factory()->reporter()->create(['username' => 'pemred']);
     $group = EditorialGroup::factory()->create(['name' => 'Redaksi']);
     EditorialMember::factory()->for($group, 'group')->create(['name' => 'Budi', 'position' => 'Pemimpin Redaksi', 'user_id' => $user->id, 'sort_order' => 0]);
     EditorialMember::factory()->for($group, 'group')->create(['name' => 'Sari', 'position' => 'Redaktur', 'user_id' => null, 'sort_order' => 1]);
@@ -120,7 +120,7 @@ test('unknown public URLs render the Inertia error page with the site layout', f
 });
 
 test('dashboard errors keep the default Laravel response', function () {
-    $this->actingAs(User::factory()->author()->create())
+    $this->actingAs(User::factory()->reporter()->create())
         ->get(route('dashboard.categories.index'))
         ->assertForbidden()
         ->assertDontSee('data-page', false);

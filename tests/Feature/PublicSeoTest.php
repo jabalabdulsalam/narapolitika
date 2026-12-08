@@ -17,7 +17,7 @@ beforeEach(function () {
 
 test('an article page renders title, meta, Open Graph, and NewsArticle JSON-LD in the server HTML', function () {
     $category = Category::factory()->create(['name' => 'Daerah', 'slug' => 'daerah', 'parent_id' => null]);
-    $author = User::factory()->author()->create(['name' => 'Rina', 'username' => 'rina', 'email' => 'rina@example.com']);
+    $author = User::factory()->reporter()->create(['name' => 'Rina', 'username' => 'rina', 'email' => 'rina@example.com']);
     Article::factory()->published()->for($author, 'author')->for($category)->create([
         'title' => 'Banjir Melanda Kota',
         'slug' => 'banjir-melanda-kota',
@@ -85,7 +85,7 @@ test('the home page describes the organization and the site search', function ()
 });
 
 test('an author page describes the author as a Person', function () {
-    $author = User::factory()->author()->create(['name' => 'Rina', 'username' => 'rina', 'position' => 'Reporter']);
+    $author = User::factory()->reporter()->create(['name' => 'Rina', 'username' => 'rina', 'position' => 'Reporter']);
     Article::factory()->published()->for($author, 'author')->create();
 
     $this->get(route('authors.show', 'rina'))

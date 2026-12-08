@@ -29,11 +29,12 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
-            'role' => UserRole::Author,
+            'role' => UserRole::Reporter,
             'bio' => fake()->sentence(12),
             'position' => 'Jurnalis',
             'socials' => null,
             'is_active' => true,
+            'approved_at' => now(),
             'remember_token' => Str::random(10),
         ];
     }
@@ -46,10 +47,33 @@ class UserFactory extends Factory
         ]);
     }
 
-    public function author(): static
+    public function editor(): static
     {
         return $this->state(fn (array $attributes) => [
-            'role' => UserRole::Author,
+            'role' => UserRole::Editor,
+            'position' => 'Redaktur',
+        ]);
+    }
+
+    public function reporter(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => UserRole::Reporter,
+        ]);
+    }
+
+    public function contributor(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => UserRole::Contributor,
+            'position' => null,
+        ]);
+    }
+
+    public function pendingApproval(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'approved_at' => null,
         ]);
     }
 

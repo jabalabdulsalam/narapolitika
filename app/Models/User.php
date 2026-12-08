@@ -30,12 +30,28 @@ class User extends Authenticatable
             'role' => UserRole::class,
             'socials' => 'array',
             'is_active' => 'boolean',
+            'approved_at' => 'datetime',
         ];
     }
 
     public function isAdmin(): bool
     {
         return $this->role === UserRole::Admin;
+    }
+
+    public function isEditorialStaff(): bool
+    {
+        return $this->role->isEditorialStaff();
+    }
+
+    public function isContributor(): bool
+    {
+        return $this->role === UserRole::Contributor;
+    }
+
+    public function isApproved(): bool
+    {
+        return $this->approved_at !== null;
     }
 
     /**

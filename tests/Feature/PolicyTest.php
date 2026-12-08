@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Gate;
 
 describe('articles', function () {
     test('authors can modify and submit their own draft or rejected articles', function (string $state) {
-        $author = User::factory()->author()->create();
+        $author = User::factory()->reporter()->create();
         $article = Article::factory()->{$state}()->for($author, 'author')->create();
 
         foreach (['view', 'update', 'delete', 'submit'] as $ability) {
@@ -25,7 +25,7 @@ describe('articles', function () {
     })->with(['draft', 'rejected']);
 
     test('authors cannot modify their own articles once pending, scheduled, published, or archived', function (string $state) {
-        $author = User::factory()->author()->create();
+        $author = User::factory()->reporter()->create();
         $article = Article::factory()->{$state}()->for($author, 'author')->create();
 
         expect($author->can('view', $article))->toBeTrue();
@@ -36,7 +36,7 @@ describe('articles', function () {
     })->with(['pending', 'scheduled', 'published', 'archived']);
 
     test('authors cannot access articles written by someone else', function (string $state) {
-        $author = User::factory()->author()->create();
+        $author = User::factory()->reporter()->create();
         $article = Article::factory()->{$state}()->create();
 
         foreach (['view', 'update', 'delete', 'submit'] as $ability) {
@@ -55,7 +55,7 @@ describe('articles', function () {
 
     test('only admins can review articles', function () {
         expect(User::factory()->admin()->create()->can('review', Article::class))->toBeTrue()
-            ->and(User::factory()->author()->create()->can('review', Article::class))->toBeFalse();
+            ->and(User::factory()->reporter()->create()->can('review', Article::class))->toBeFalse();
     });
 
     test('everyone can create articles and open the article list', function (string $state) {
@@ -63,14 +63,14 @@ describe('articles', function () {
 
         expect($user->can('create', Article::class))->toBeTrue()
             ->and($user->can('viewAny', Article::class))->toBeTrue();
-    })->with(['admin', 'author']);
+    })->with(['admin', 'reporter']);
 });
 
 describe('admin only resources', function () {
     test('authors are denied every ability and admins are allowed', function (string $modelClass) {
         $model = $modelClass::factory()->create();
         $admin = User::factory()->admin()->create();
-        $author = User::factory()->author()->create();
+        $author = User::factory()->reporter()->create();
 
         foreach (['viewAny', 'create'] as $ability) {
             expect($admin->can($ability, $modelClass))->toBeTrue()
@@ -94,7 +94,7 @@ describe('admin only resources', function () {
 
     test('authors cannot manage users and admins cannot delete themselves', function () {
         $admin = User::factory()->admin()->create();
-        $author = User::factory()->author()->create();
+        $author = User::factory()->reporter()->create();
 
         expect($author->can('viewAny', User::class))->toBeFalse()
             ->and($author->can('update', $admin))->toBeFalse()
@@ -105,14 +105,14 @@ describe('admin only resources', function () {
 
     test('settings, headlines, and global statistics gates are admin only', function (string $gate) {
         expect(Gate::forUser(User::factory()->admin()->create())->allows($gate))->toBeTrue()
-            ->and(Gate::forUser(User::factory()->author()->create())->allows($gate))->toBeFalse();
+            ->and(Gate::forUser(User::factory()->reporter()->create())->allows($gate))->toBeFalse();
     })->with(['manage-settings', 'manage-headlines', 'view-all-statistics']);
 });
 
 describe('tags', function () {
     test('authors can create tags but only admins can manage them', function () {
         $admin = User::factory()->admin()->create();
-        $author = User::factory()->author()->create();
+        $author = User::factory()->reporter()->create();
         $tag = Tag::factory()->create();
 
         expect($author->can('create', Tag::class))->toBeTrue()
@@ -128,7 +128,7 @@ describe('tags', function () {
 describe('media', function () {
     test('authors can manage only their own media while admins can manage all', function () {
         $admin = User::factory()->admin()->create();
-        $author = User::factory()->author()->create();
+        $author = User::factory()->reporter()->create();
         $own = Media::factory()->for($author)->create();
         $others = Media::factory()->create();
 

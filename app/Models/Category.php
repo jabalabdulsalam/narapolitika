@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['parent_id', 'name', 'slug', 'description', 'color', 'sort_order', 'is_active'])]
+#[Fillable(['parent_id', 'name', 'slug', 'description', 'color', 'sort_order', 'is_active', 'is_open_to_contributors'])]
 class Category extends Model
 {
     /** @use HasFactory<CategoryFactory> */
@@ -26,6 +26,7 @@ class Category extends Model
         return [
             'sort_order' => 'integer',
             'is_active' => 'boolean',
+            'is_open_to_contributors' => 'boolean',
         ];
     }
 

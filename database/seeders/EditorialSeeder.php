@@ -13,7 +13,7 @@ class EditorialSeeder extends Seeder
     public function run(): void
     {
         $admin = User::where('role', UserRole::Admin)->firstOrFail();
-        $authors = User::where('role', UserRole::Author)->where('is_active', true)->get();
+        $authors = User::where('role', UserRole::Reporter)->where('is_active', true)->get();
 
         $redaksi = EditorialGroup::create(['name' => 'Redaksi', 'sort_order' => 0]);
 
