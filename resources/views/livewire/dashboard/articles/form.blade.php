@@ -73,7 +73,7 @@
 
             <div class="grid gap-2">
                 <x-ui.label>Konten</x-ui.label>
-                <x-dashboard.rich-editor wire:key="editor-{{ $article?->id ?? 'new' }}" :content="$form->content" />
+                <x-dashboard.rich-editor wire:key="editor-{{ $article?->id ?? 'new' }}" :content="$form->content" :article-links="true" />
                 <x-ui.field-error for="form.content" />
             </div>
 
@@ -207,4 +207,5 @@
     </div>
 
     <livewire:dashboard.media.picker />
+    <livewire:dashboard.articles.article-picker />
 </div>

@@ -1,4 +1,4 @@
-@props(['content' => '', 'model' => 'form.content'])
+@props(['content' => '', 'model' => 'form.content', 'articleLinks' => false])
 
 @php
     $buttons = [
@@ -13,12 +13,18 @@
         ['action' => 'image', 'icon' => 'image', 'label' => 'Gambar'],
         ['action' => 'youtube', 'icon' => 'youtube', 'label' => 'Video YouTube'],
     ];
+
+    if ($articleLinks) {
+        $buttons[] = ['action' => 'articleLink', 'icon' => 'newspaper', 'label' => 'Tautkan berita'];
+        $buttons[] = ['action' => 'readAlso', 'icon' => 'book-open', 'label' => 'Sisipkan Baca Juga'];
+    }
 @endphp
 
 <div
     wire:ignore
     x-data="richEditor({ content: @js($content), model: @js($model) })"
     x-on:media-selected.window="if ($event.detail.target === 'editor') insertImage($event.detail)"
+    @if ($articleLinks) x-on:article-selected.window="handleArticleSelected($event.detail)" @endif
     {{ $attributes->class('overflow-hidden rounded-md border border-input shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50') }}
 >
     <div role="toolbar" aria-label="Format teks" class="flex flex-wrap items-center gap-0.5 border-b bg-muted/40 p-1">

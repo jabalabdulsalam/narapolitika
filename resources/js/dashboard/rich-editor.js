@@ -55,6 +55,8 @@ export default function richEditor({ content, model }) {
                 case 'link': return this.promptLink();
                 case 'youtube': return this.promptYoutube();
                 case 'image': return this.$dispatch('open-media-picker', { target: 'editor' });
+                case 'articleLink': return this.$dispatch('open-article-picker', { target: 'link' });
+                case 'readAlso': return this.$dispatch('open-article-picker', { target: 'read-also' });
             }
         },
 
@@ -77,6 +79,20 @@ export default function richEditor({ content, model }) {
             if (url && ! editor.chain().focus().setYoutubeVideo({ src: url.trim() }).run()) {
                 window.alert('Tautan YouTube tidak dikenali.');
             }
+        },
+
+        handleArticleSelected({ id, title, url, target }) {
+            const chain = editor.chain().focus();
+
+            if (target === 'read-also') {
+                return chain.insertContent({ type: 'readAlso', attrs: { articleId: id, title } }).run();
+            }
+
+            if (editor.state.selection.empty) {
+                return chain.insertContent({ type: 'text', text: title, marks: [{ type: 'link', attrs: { href: url } }] }).run();
+            }
+
+            return chain.extendMarkRange('link').setLink({ href: url }).run();
         },
 
         insertImage({ url, alt }) {
