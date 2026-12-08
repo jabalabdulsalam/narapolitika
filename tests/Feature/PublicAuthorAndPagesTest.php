@@ -29,13 +29,50 @@ test('an author page shows the public profile and published article count withou
             ->missing('author.email'));
 });
 
-test('an author without published articles is 404 unless they are in the editorial team', function () {
-    $writer = User::factory()->reporter()->create(['username' => 'baru']);
-    $editor = User::factory()->reporter()->create(['username' => 'redaktur']);
-    EditorialMember::factory()->for(EditorialGroup::factory(), 'group')->create(['user_id' => $editor->id]);
+test('an approved contributor without articles has a profile with the contributor label', function () {
+    User::factory()->contributor()->create(['username' => 'sari', 'email' => 'sari@example.com', 'bio' => 'Guru.']);
 
-    $this->get(route('authors.show', 'baru'))->assertNotFound();
-    $this->get(route('authors.show', 'redaktur'))->assertOk();
+    $this->get(route('authors.show', 'sari'))
+        ->assertOk()
+        ->assertDontSee('sari@example.com')
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('author.roleLabel', 'Kontributor')
+            ->where('author.articleCount', 0)
+            ->where('seo.robots', 'noindex, follow')
+            ->missing('author.email'));
+});
+
+test('editors and admins are labelled as Redaksi', function (string $state) {
+    User::factory()->{$state}()->create(['username' => 'red']);
+
+    $this->get(route('authors.show', 'red'))->assertInertia(fn (Assert $page) => $page->where('author.roleLabel', 'Redaksi'));
+})->with(['editor', 'admin']);
+
+test('a profile with published articles is indexed', function () {
+    $writer = User::factory()->reporter()->create(['username' => 'rina']);
+    Article::factory()->published()->for($writer, 'author')->create();
+
+    $this->get(route('authors.show', 'rina'))->assertInertia(fn (Assert $page) => $page
+        ->where('author.roleLabel', 'Wartawan')
+        ->where('seo.robots', null));
+});
+
+test('applicants awaiting approval have no public profile', function () {
+    User::factory()->contributor()->pendingApproval()->create(['username' => 'calon']);
+
+    $this->get(route('authors.show', 'calon'))->assertNotFound();
+});
+
+test('an inactive user is public only with published articles or an editorial membership', function () {
+    User::factory()->reporter()->inactive()->create(['username' => 'lama']);
+    $member = User::factory()->reporter()->inactive()->create(['username' => 'anggota']);
+    EditorialMember::factory()->for(EditorialGroup::factory(), 'group')->create(['user_id' => $member->id]);
+    $writer = User::factory()->reporter()->inactive()->create(['username' => 'penulis-lama']);
+    Article::factory()->published()->for($writer, 'author')->create();
+
+    $this->get(route('authors.show', 'lama'))->assertNotFound();
+    $this->get(route('authors.show', 'anggota'))->assertOk();
+    $this->get(route('authors.show', 'penulis-lama'))->assertOk();
 });
 
 test('a published static page renders; drafts and unknown slugs are 404', function () {

@@ -5,7 +5,7 @@ namespace App\DTOs\Public;
 use App\Models\User;
 
 /**
- * Public author profile. Never includes email, role, or account status.
+ * Public author profile. Never includes email or account status; only the public role label.
  */
 final readonly class AuthorData
 {
@@ -20,6 +20,7 @@ final readonly class AuthorData
         public ?string $bio = null,
         public array $socials = [],
         public ?int $articleCount = null,
+        public ?string $roleLabel = null,
     ) {}
 
     /**
@@ -35,6 +36,7 @@ final readonly class AuthorData
             bio: $withProfile ? $user->bio : null,
             socials: $withProfile ? array_filter((array) $user->socials) : [],
             articleCount: $articleCount,
+            roleLabel: $withProfile ? $user->role->publicLabel() : null,
         );
     }
 }

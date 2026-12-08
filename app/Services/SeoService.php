@@ -140,7 +140,10 @@ class SeoService
     /**
      * Expects `avatar` to be eager loaded.
      */
-    public function author(User $author, int $page): SeoData
+    /**
+     * Profiles without published articles are kept out of search results as thin pages.
+     */
+    public function author(User $author, int $page, int $articleCount): SeoData
     {
         $url = route('authors.show', $author->username);
         $avatar = $author->avatar?->variantUrl('square');
@@ -151,6 +154,7 @@ class SeoService
             canonical: $this->paged($url, $page),
             siteName: $this->site()->name,
             type: 'profile',
+            robots: $articleCount === 0 ? 'noindex, follow' : null,
             image: $avatar,
             jsonLd: [array_filter([
                 '@context' => 'https://schema.org',

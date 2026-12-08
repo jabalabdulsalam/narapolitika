@@ -21,10 +21,13 @@ export default function Show({ author, articles }: { author: Author; articles: A
                         </span>
                     )}
                     <div className="grid gap-2">
-                        <h1 className="text-2xl font-bold">{author.name}</h1>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <h1 className="text-2xl font-bold">{author.name}</h1>
+                            {author.roleLabel && <span className="rounded bg-primary px-2 py-0.5 text-xs font-semibold text-white">{author.roleLabel}</span>}
+                        </div>
                         {author.position && <p className="font-medium text-primary">{author.position}</p>}
                         {author.bio && <p className="whitespace-pre-line text-muted">{author.bio}</p>}
-                        <p className="text-sm text-muted">{author.articleCount ?? 0} berita diterbitkan</p>
+                        <p className="text-sm text-muted">{author.articleCount ?? 0} tulisan diterbitkan</p>
                         {Object.keys(author.socials).length > 0 && (
                             <ul className="flex flex-wrap gap-2">
                                 {Object.entries(author.socials).map(([network, url]) => (
@@ -44,7 +47,7 @@ export default function Show({ author, articles }: { author: Author; articles: A
                         )}
                     </div>
                 </header>
-                <ArticleList list={articles} showCategory emptyMessage="Belum ada berita yang diterbitkan." />
+                <ArticleList list={articles} showCategory emptyMessage="Belum ada tulisan." />
             </ContentWithSidebar>
         </>
     );

@@ -136,6 +136,7 @@ export interface Author {
     bio: string | null;
     socials: Partial<Record<'website' | 'facebook' | 'x' | 'instagram' | 'linkedin', string>>;
     articleCount: number | null;
+    roleLabel: string | null;
 }
 
 export interface ArticleDetail {
