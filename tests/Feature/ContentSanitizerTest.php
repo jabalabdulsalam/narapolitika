@@ -55,3 +55,29 @@ test('it keeps images from the site and drops images from other hosts', function
         ->not->toContain('tracker.example')
         ->and(substr_count($clean, '<img'))->toBe(1);
 });
+
+test('internal links are followed and external links stay nofollow', function () {
+    config(['app.url' => 'https://narapolitika.test']);
+
+    $html = app(ContentSanitizer::class)->sanitize(
+        '<p><a href="/news/a" target="_blank">A</a> <a href="https://narapolitika.test/news/b" rel="nofollow">B</a> <a href="https://luar.com">C</a> <a href="#bagian">D</a></p>'
+    );
+
+    expect($html)->toContain('<a href="/news/a">A</a>')
+        ->toContain('<a href="https://narapolitika.test/news/b">B</a>')
+        ->toContain('<a href="https://luar.com" rel="noopener noreferrer nofollow">C</a>')
+        ->toContain('<a href="#bagian">D</a>');
+});
+
+test('protocol-relative links count as external', function () {
+    expect(app(ContentSanitizer::class)->sanitize('<p><a href="//luar.com/x">x</a></p>'))
+        ->toContain('rel="noopener noreferrer nofollow"');
+});
+
+test('read-also asides keep a numeric id and plain text only', function () {
+    $html = app(ContentSanitizer::class)->sanitize(
+        '<aside data-article-id="12"><strong>Judul</strong> lama</aside><aside data-article-id="abc">x</aside><aside>y</aside><aside data-article-id="0">z</aside>'
+    );
+
+    expect($html)->toBe('<aside data-article-id="12">Judul lama</aside>');
+});
