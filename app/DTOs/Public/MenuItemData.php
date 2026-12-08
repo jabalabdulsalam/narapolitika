@@ -23,11 +23,11 @@ final readonly class MenuItemData
     public static function fromModel(Menu $menu): self
     {
         $url = match (true) {
-            $menu->category !== null => route('categories.show', $menu->category->slug),
+            $menu->category !== null => route('categories.show', $menu->category->slug, absolute: false),
             $menu->page !== null => match ($menu->page->template) {
-                PageTemplate::Redaksi => route('pages.redaksi'),
-                PageTemplate::Contact => route('pages.contact'),
-                PageTemplate::Default => route('pages.show', $menu->page->slug),
+                PageTemplate::Redaksi => route('pages.redaksi', absolute: false),
+                PageTemplate::Contact => route('pages.contact', absolute: false),
+                PageTemplate::Default => route('pages.show', $menu->page->slug, absolute: false),
             },
             default => (string) $menu->url,
         };

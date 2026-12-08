@@ -13,6 +13,6 @@ final readonly class TagLinkData
 
     public static function fromModel(Tag $tag): self
     {
-        return new self(name: $tag->name, url: route('tags.show', $tag->slug));
+        return new self(name: $tag->name, url: route('tags.show', $tag->slug, absolute: false));
     }
 }

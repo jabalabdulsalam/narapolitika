@@ -57,7 +57,7 @@ test('the Redaksi page lists publisher info and editorial groups with links to a
         ->component('Page/Redaksi')
         ->where('publisher.company_name', 'PT Contoh Media Nusantara')
         ->where('groups.0.name', 'Redaksi')
-        ->where('groups.0.members.0.authorUrl', route('authors.show', 'pemred'))
+        ->where('groups.0.members.0.authorUrl', route('authors.show', 'pemred', absolute: false))
         ->where('groups.0.members.1.authorUrl', null));
 });
 

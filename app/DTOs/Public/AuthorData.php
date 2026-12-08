@@ -29,7 +29,7 @@ final readonly class AuthorData
     {
         return new self(
             name: $user->name,
-            url: route('authors.show', $user->username),
+            url: route('authors.show', $user->username, absolute: false),
             avatarUrl: $user->avatar?->variantUrl('square'),
             position: $user->position,
             bio: $withProfile ? $user->bio : null,

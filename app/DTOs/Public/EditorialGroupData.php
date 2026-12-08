@@ -26,7 +26,7 @@ final readonly class EditorialGroupData
                 'name' => $member->name,
                 'position' => $member->position,
                 'photoUrl' => $member->photo?->variantUrl('square'),
-                'authorUrl' => $member->user ? route('authors.show', $member->user->username) : null,
+                'authorUrl' => $member->user ? route('authors.show', $member->user->username, absolute: false) : null,
             ])->values()->all(),
         );
     }

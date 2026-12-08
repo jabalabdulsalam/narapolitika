@@ -30,9 +30,9 @@ test('a published article shows its detail with breadcrumb, author link, tags, a
             ->component('Article/Show')
             ->where('article.breadcrumb.0.name', 'Budaya')
             ->where('article.breadcrumb.1.name', 'Novel')
-            ->where('article.author.url', route('authors.show', 'rina'))
+            ->where('article.author.url', route('authors.show', 'rina', absolute: false))
             ->missing('article.author.email')
-            ->where('article.tags.0.url', route('tags.show', 'sastra'))
+            ->where('article.tags.0.url', route('tags.show', 'sastra', absolute: false))
             ->where('article.publishedLabel', '04 Desember 2026, 15:05 WIB')
             ->where('article.content', '<p>Isi <strong>berita</strong></p>'));
 });

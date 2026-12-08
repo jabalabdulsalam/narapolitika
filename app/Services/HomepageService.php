@@ -55,7 +55,7 @@ class HomepageService
             latestNews: $latestNews,
             trending: $this->articles->trending(self::TRENDING_COUNT),
             recent: $recent,
-            recentUrl: route('articles.index'),
+            recentUrl: route('articles.index', absolute: false),
             sections: $sections,
         );
     }
@@ -96,7 +96,7 @@ class HomepageService
         return new HomeSectionData(
             id: $section->id,
             title: $section->title,
-            url: route('categories.show', $section->category->slug),
+            url: route('categories.show', $section->category->slug, absolute: false),
             layout: $section->layout,
             items: $items,
             trending: $isFeature

@@ -31,7 +31,7 @@ final readonly class ArticleCardData
         return new self(
             id: $article->id,
             title: $article->title,
-            url: route('articles.show', $article->slug),
+            url: route('articles.show', $article->slug, absolute: false),
             excerpt: $article->excerpt,
             category: $article->category ? CategoryLinkData::fromModel($article->category) : null,
             image: ImageData::fromMedia($article->featuredMedia, $article->title),
