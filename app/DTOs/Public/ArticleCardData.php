@@ -27,6 +27,7 @@ final readonly class ArticleCardData
     public static function fromModel(Article $article): self
     {
         $publishedAt = $article->published_at ?? $article->created_at;
+        $dateLabel = $publishedAt->translatedFormat('H:i \W\I\B, d M Y');
 
         return new self(
             id: $article->id,
@@ -36,8 +37,8 @@ final readonly class ArticleCardData
             category: $article->category ? CategoryLinkData::fromModel($article->category) : null,
             image: ImageData::fromMedia($article->featuredMedia, $article->title),
             publishedAt: $publishedAt->toIso8601String(),
-            publishedHuman: abs($publishedAt->diffInHours()) < 24 ? $publishedAt->diffForHumans() : $publishedAt->format('d/m/Y'),
-            publishedDate: $publishedAt->format('d/m/Y'),
+            publishedHuman: abs($publishedAt->diffInHours()) < 24 ? $publishedAt->diffForHumans() : $dateLabel,
+            publishedDate: $dateLabel,
         );
     }
 }
