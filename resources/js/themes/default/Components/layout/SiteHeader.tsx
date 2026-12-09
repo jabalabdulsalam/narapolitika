@@ -15,6 +15,7 @@ export default function SiteHeader({ layout }: { layout: LayoutData }) {
     const [menuOpen, setMenuOpen] = useState(false);
     const [searchOpen, setSearchOpen] = useState(false);
     const closeMenu = useCallback(() => setMenuOpen(false), []);
+    const mainMenu = [{ label: 'Beranda', url: site.homeUrl, external: false, children: [] }, ...menus.main];
 
     useEffect(() => router.on('navigate', () => setSearchOpen(false)), []);
 
@@ -54,9 +55,9 @@ export default function SiteHeader({ layout }: { layout: LayoutData }) {
                         <SearchForm action={site.searchUrl} id="header-search-mobile" autoFocus onSubmitted={() => setSearchOpen(false)} />
                     </div>
                 )}
-                <MainNav main={menus.main} secondary={menus.secondary} extra={menus.topbar} />
+                <MainNav main={mainMenu} />
             </div>
-            <MobileMenu open={menuOpen} onClose={closeMenu} site={site} main={menus.main} secondary={[...menus.secondary, ...menus.topbar]} />
+            <MobileMenu open={menuOpen} onClose={closeMenu} site={site} main={mainMenu} secondary={[...menus.secondary, ...menus.topbar]} />
         </header>
     );
 }
