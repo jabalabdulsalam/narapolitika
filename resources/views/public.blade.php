@@ -11,6 +11,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <x-dashboard.theme-script />
         @if ($favicon)
             <link rel="icon" href="{{ $favicon->url() }}" type="{{ $favicon->mime }}">
         @endif

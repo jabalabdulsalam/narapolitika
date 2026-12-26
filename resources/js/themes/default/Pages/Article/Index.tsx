@@ -27,7 +27,7 @@ export default function Index({ articles, months, selectedMonth }: Props) {
                         <select
                             value={selectedMonth ?? ''}
                             onChange={(event) => filter(event.target.value)}
-                            className="h-10 rounded-md border border-line bg-white px-3"
+                            className="h-10 rounded-md border border-line bg-surface px-3"
                         >
                             <option value="">Semua</option>
                             {months.map((month) => (

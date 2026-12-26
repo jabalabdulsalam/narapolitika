@@ -70,7 +70,7 @@ export default function Show({ article, related }: { article: ArticleDetail; rel
 
                     <div className="lg:grid lg:grid-cols-[3.5rem_minmax(0,1fr)] lg:gap-8">
                         <aside aria-label="Bagikan" className="hidden lg:block">
-                            <div className="sticky top-44 grid justify-items-center gap-2 rounded-lg bg-white px-2 py-3">
+                            <div className="sticky top-44 grid justify-items-center gap-2 rounded-lg bg-surface px-2 py-3">
                                 <span className="text-xs font-semibold text-muted">Bagikan</span>
                                 <ShareButtons url={article.url} title={article.title} extended vertical />
                             </div>

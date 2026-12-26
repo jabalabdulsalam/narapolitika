@@ -45,7 +45,7 @@ export default function Pagination({ list }: { list: ArticleList }) {
                         href={link.url}
                         preserveScroll={false}
                         aria-current={link.active ? 'page' : undefined}
-                        className={`${base} ${link.active ? 'bg-primary text-white' : 'bg-white hover:text-primary'}`}
+                        className={`${base} ${link.active ? 'bg-primary text-white' : 'bg-surface hover:text-primary'}`}
                     >
                         {content}
                     </Link>

@@ -38,7 +38,7 @@ export default function HeroSlider({ articles }: { articles: ArticleCard[] }) {
                             aria-roledescription="slide"
                             aria-label={`${index + 1} dari ${articles.length}`}
                         >
-                            <ArticleOverlayCard article={article} variant="large" titleSize="xl" priority={index === 0} className="rounded-none" />
+                            <ArticleOverlayCard article={article} variant="large" titleSize="xl" priority={index === 0} tint="primary" className="rounded-none" />
                         </div>
                     ))}
                 </div>

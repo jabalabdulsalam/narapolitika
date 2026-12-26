@@ -11,6 +11,7 @@ use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\Public\SearchController;
 use App\Http\Controllers\Public\TagController;
+use App\Http\Controllers\Public\WidgetController;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Livewire\Auth;
 use App\Livewire\Dashboard;
@@ -46,6 +47,7 @@ Route::get('/sitemap.xml', [FeedController::class, 'sitemap'])->name('sitemap');
 Route::get('/news-sitemap.xml', [FeedController::class, 'newsSitemap'])->name('news-sitemap');
 Route::get('/robots.txt', [FeedController::class, 'robots'])->name('robots');
 Route::get('/llms.txt', [FeedController::class, 'llms'])->name('llms');
+Route::get('/api/widgets', WidgetController::class)->middleware('throttle:60,1')->name('widgets');
 
 Route::middleware('guest')->group(function () {
     Route::livewire('/login', Auth\Login::class)->name('login');

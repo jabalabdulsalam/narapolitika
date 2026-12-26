@@ -3,10 +3,15 @@
 use App\DTOs\Public\AdSlotData;
 use App\DTOs\Public\ArticleCardData;
 use App\DTOs\Public\CategoryLinkData;
+use App\DTOs\Public\CurrencyRateData;
+use App\DTOs\Public\GoldPriceData;
 use App\DTOs\Public\HomeData;
 use App\DTOs\Public\HomeSectionData;
 use App\DTOs\Public\ImageData;
 use App\DTOs\Public\MenuItemData;
+use App\DTOs\Public\PrayerScheduleData;
+use App\DTOs\Public\TagLinkData;
+use App\DTOs\Public\WeatherData;
 use App\Enums\SectionLayout;
 use Illuminate\Support\Str;
 
@@ -143,11 +148,16 @@ return [
         AdSlotData::class,
         ArticleCardData::class,
         CategoryLinkData::class,
+        CurrencyRateData::class,
+        GoldPriceData::class,
         HomeData::class,
         HomeSectionData::class,
         ImageData::class,
         MenuItemData::class,
+        PrayerScheduleData::class,
         SectionLayout::class,
+        TagLinkData::class,
+        WeatherData::class,
     ],
 
 ];

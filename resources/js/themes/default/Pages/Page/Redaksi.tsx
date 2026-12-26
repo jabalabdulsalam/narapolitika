@@ -22,7 +22,7 @@ export default function Redaksi({ page, publisher, groups }: Props) {
                 <PageHeading title={title} />
 
                 {(publisher.company_name || publisher.legal_info || publisher.address) && (
-                    <section aria-label="Penerbit" className="grid gap-1 rounded-lg bg-white p-6">
+                    <section aria-label="Penerbit" className="grid gap-1 rounded-lg bg-surface p-6">
                         {publisher.company_name && <p className="text-lg font-bold">{publisher.company_name}</p>}
                         {publisher.legal_info && <p className="whitespace-pre-line text-muted">{publisher.legal_info}</p>}
                         {publisher.address && <p className="whitespace-pre-line text-muted">{publisher.address}</p>}
@@ -39,7 +39,7 @@ export default function Redaksi({ page, publisher, groups }: Props) {
                                         {member.photoUrl ? (
                                             <img src={member.photoUrl} alt="" className="size-12 shrink-0 rounded-full object-cover" />
                                         ) : (
-                                            <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-page text-muted" aria-hidden>
+                                            <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-soft text-muted" aria-hidden>
                                                 <User className="size-5" />
                                             </span>
                                         )}
@@ -53,11 +53,11 @@ export default function Redaksi({ page, publisher, groups }: Props) {
                                 return (
                                     <li key={member.position + member.name}>
                                         {member.authorUrl ? (
-                                            <Link href={member.authorUrl} className="flex items-center gap-3 rounded-lg bg-white p-3 hover:text-primary">
+                                            <Link href={member.authorUrl} className="flex items-center gap-3 rounded-lg bg-surface p-3 hover:text-primary">
                                                 {content}
                                             </Link>
                                         ) : (
-                                            <div className="flex items-center gap-3 rounded-lg bg-white p-3">{content}</div>
+                                            <div className="flex items-center gap-3 rounded-lg bg-surface p-3">{content}</div>
                                         )}
                                     </li>
                                 );
@@ -67,7 +67,7 @@ export default function Redaksi({ page, publisher, groups }: Props) {
                 ))}
 
                 {/* Address, submission guidelines, and journalist disclaimer come from the Redaksi page content. */}
-                {page?.content && <div className="page-body rounded-lg bg-white p-6" dangerouslySetInnerHTML={{ __html: page.content }} />}
+                {page?.content && <div className="page-body rounded-lg bg-surface p-6" dangerouslySetInnerHTML={{ __html: page.content }} />}
             </ContentWithSidebar>
         </>
     );

@@ -10,6 +10,7 @@ final readonly class HomeData
      * @param  list<ArticleCardData>  $trending
      * @param  list<ArticleCardData>  $recent
      * @param  list<HomeSectionData>  $sections
+     * @param  list<TagLinkData>  $popularTags
      */
     public function __construct(
         public array $headlines,
@@ -18,5 +19,8 @@ final readonly class HomeData
         public array $recent,
         public string $recentUrl,
         public array $sections,
+        public array $popularTags,
+        public string $contributorUrl,
+        public string $widgetsUrl,
     ) {}
 }

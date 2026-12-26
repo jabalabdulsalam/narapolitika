@@ -4,21 +4,35 @@
 @source '../../public';
 @source '../../../views/public.blade.php';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Defaults; options with a "css" variable in theme.json override them from public.blade.php. */
 @theme {
     --color-primary: #c8102e;
-    --color-page: #f2f2f2;
+    --color-page: #ffffff;
+    --color-soft: #f3f4f6;
     --color-ink: #111827;
     --color-muted: #6b7280;
     --color-line: #e5e7eb;
+    --color-surface: #ffffff;
     --color-accent: #f59e0b;
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-    --container-site: 1140px;
     --animate-ticker: ticker 40s linear infinite;
 
     @keyframes ticker {
         to { transform: translateX(-50%); }
     }
+}
+
+/* Unlayered and more specific than :root so it beats the theme colors printed inline by public.blade.php. */
+:root.dark {
+    --color-page: #0f1115;
+    --color-surface: #181b21;
+    --color-soft: #22262d;
+    --color-ink: #e8eaed;
+    --color-muted: #9aa0a8;
+    --color-line: #2c3038;
+    color-scheme: dark;
 }
 
 @layer base {
@@ -32,7 +46,7 @@
 }
 
 @utility container-site {
-    @apply mx-auto w-full max-w-site px-4;
+    @apply mx-auto w-full max-w-7xl px-4 lg:px-6;
 }
 
 @layer components {
@@ -49,14 +63,14 @@
         & ul { @apply list-disc pl-6; }
         & ol { @apply list-decimal pl-6; }
         & li + li { @apply mt-1.5; }
-        & blockquote { @apply border-l-4 border-primary bg-white py-3 pr-4 pl-5 italic; }
+        & blockquote { @apply border-l-4 border-primary bg-surface py-3 pr-4 pl-5 italic; }
         & figure { @apply grid gap-2; }
         & figure img { @apply h-auto w-full rounded-lg; }
         & figcaption { @apply text-sm text-muted; }
         & div[data-youtube-video] iframe { @apply aspect-video h-auto w-full rounded-lg; }
         & hr { @apply my-8 border-line; }
-        & pre { @apply overflow-x-auto rounded-lg bg-white p-4 font-mono text-sm; }
-        & .read-also { @apply border-l-4 border-primary bg-white py-3 pr-4 pl-5 font-bold; }
+        & pre { @apply overflow-x-auto rounded-lg bg-surface p-4 font-mono text-sm; }
+        & .read-also { @apply border-l-4 border-primary bg-surface py-3 pr-4 pl-5 font-bold; }
         & .read-also span { @apply mr-1 text-muted; }
         & .read-also a { @apply no-underline hover:underline; }
     }

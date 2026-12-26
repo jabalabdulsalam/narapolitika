@@ -38,7 +38,7 @@ export default function SearchForm({ action, id, autoFocus = false, initialQuery
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Cari berita…"
                 autoFocus={autoFocus}
-                className="h-10 w-full rounded-full border border-line bg-page pr-4 pl-9 text-sm outline-none focus:border-primary focus:bg-white"
+                className="h-10 w-full rounded-full border border-line bg-soft pr-4 pl-9 text-sm outline-none focus:border-primary focus:bg-surface"
             />
         </form>
     );

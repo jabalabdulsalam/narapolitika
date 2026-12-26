@@ -52,6 +52,7 @@ export interface Site {
     homeUrl: string;
     searchUrl: string;
     feedUrl: string;
+    dashboardUrl: string;
 }
 
 export interface LayoutData {
@@ -80,6 +81,9 @@ export interface HomeData {
     recent: ArticleCard[];
     recentUrl: string;
     sections: HomeSection[];
+    popularTags: TagLink[];
+    contributorUrl: string;
+    widgetsUrl: string;
 }
 
 export interface SeoData {
@@ -173,4 +177,49 @@ export interface PageContent {
 export interface EditorialGroup {
     name: string;
     members: { name: string; position: string; photoUrl: string | null; authorUrl: string | null }[];
+}
+
+export interface PrayerSchedule {
+    dateLabel: string;
+    hijriLabel: string;
+    times: Record<string, string>;
+}
+
+export interface WeatherSlot {
+    time: string;
+    temperature: number;
+    description: string;
+    iconUrl: string;
+}
+
+export interface Weather extends WeatherSlot {
+    location: string;
+    upcoming: WeatherSlot[];
+}
+
+export interface CurrencyRate {
+    code: string;
+    rate: number;
+    changePercent: number;
+    history: number[];
+}
+
+export interface GoldPrice {
+    pricePerMayam: number;
+    pricePerGram: number;
+    dayChangePercent: number;
+    monthChange: number;
+    monthChangePercent: number;
+    date: string;
+    history: Record<string, number[]>;
+}
+
+export interface WidgetsData {
+    cities: { slug: string; name: string }[];
+    city: string;
+    prayer: PrayerSchedule | null;
+    weather: Weather | null;
+    currencies: Record<string, CurrencyRate[]>;
+    currencyDate: string | null;
+    gold: GoldPrice | null;
 }

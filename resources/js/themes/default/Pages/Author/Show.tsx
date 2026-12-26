@@ -12,11 +12,11 @@ export default function Show({ author, articles }: { author: Author; articles: A
     return (
         <>
             <ContentWithSidebar>
-                <header className="flex flex-col gap-5 rounded-lg bg-white p-6 sm:flex-row sm:items-start">
+                <header className="flex flex-col gap-5 rounded-lg bg-surface p-6 sm:flex-row sm:items-start">
                     {author.avatarUrl ? (
                         <img src={author.avatarUrl} alt="" className="size-24 shrink-0 rounded-full object-cover" />
                     ) : (
-                        <span className="flex size-24 shrink-0 items-center justify-center rounded-full bg-page text-muted" aria-hidden>
+                        <span className="flex size-24 shrink-0 items-center justify-center rounded-full bg-soft text-muted" aria-hidden>
                             <User className="size-10" />
                         </span>
                     )}
@@ -37,7 +37,7 @@ export default function Show({ author, articles }: { author: Author; articles: A
                                             target="_blank"
                                             rel="noopener noreferrer me"
                                             aria-label={socialLabels[network] ?? network}
-                                            className="inline-flex size-9 items-center justify-center rounded-full bg-page hover:text-primary"
+                                            className="inline-flex size-9 items-center justify-center rounded-full bg-soft hover:text-primary"
                                         >
                                             {['facebook', 'x', 'instagram'].includes(network) ? <SocialIcon network={network as SocialNetwork} /> : <Globe className="size-4" aria-hidden />}
                                         </a>

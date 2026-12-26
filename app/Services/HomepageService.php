@@ -18,6 +18,8 @@ class HomepageService
 
     public const RECENT_COUNT = 10;
 
+    public const POPULAR_TAG_COUNT = 12;
+
     public function __construct(
         private SortOrder $sortOrder,
         private PublicArticleService $articles,
@@ -57,6 +59,9 @@ class HomepageService
             recent: $recent,
             recentUrl: route('articles.index', absolute: false),
             sections: $sections,
+            popularTags: $this->articles->popularTags(self::POPULAR_TAG_COUNT),
+            contributorUrl: route('contributors.register', absolute: false),
+            widgetsUrl: route('widgets', absolute: false),
         );
     }
 

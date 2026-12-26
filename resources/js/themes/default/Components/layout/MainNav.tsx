@@ -33,11 +33,11 @@ function Dropdown({ label, items, active }: { label: string; items: MenuItem[]; 
             </button>
             <ul
                 style={position}
-                className="invisible fixed z-50 min-w-48 rounded-md border border-line bg-white py-1 opacity-0 shadow-lg transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
+                className="invisible fixed z-50 min-w-48 rounded-md border border-line bg-surface py-1 opacity-0 shadow-lg transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
             >
                 {items.map((child) => (
                     <li key={child.url + child.label}>
-                        <SmartLink href={child.url} external={child.external} className="block px-4 py-2 text-sm hover:bg-page hover:text-primary">
+                        <SmartLink href={child.url} external={child.external} className="block px-4 py-2 text-sm hover:bg-soft hover:text-primary">
                             {child.label}
                         </SmartLink>
                     </li>
@@ -54,10 +54,10 @@ function ScrollButton({ direction, onClick }: { direction: 'left' | 'right'; onC
         <button
             type="button"
             onClick={onClick}
-            className={`absolute inset-y-0 z-10 flex w-12 items-center from-white from-50% to-transparent ${direction === 'left' ? 'left-0 justify-start bg-gradient-to-r' : 'right-0 justify-end bg-gradient-to-l'}`}
+            className={`absolute inset-y-0 z-10 flex w-12 items-center from-surface from-50% to-transparent ${direction === 'left' ? 'left-0 justify-start bg-gradient-to-r' : 'right-0 justify-end bg-gradient-to-l'}`}
             aria-label={direction === 'left' ? 'Geser menu ke kanan' : 'Geser menu ke kiri'}
         >
-            <span className="flex size-8 items-center justify-center rounded-full border border-line bg-white text-ink shadow-sm hover:text-primary">
+            <span className="flex size-8 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-sm hover:text-primary">
                 <Icon className="size-4" aria-hidden />
             </span>
         </button>

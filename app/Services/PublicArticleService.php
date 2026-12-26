@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\DTOs\Public\ArticleCardData;
 use App\DTOs\Public\ArticleListData;
+use App\DTOs\Public\TagLinkData;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\SlugRedirect;
@@ -23,6 +24,8 @@ class PublicArticleService
     public const PER_PAGE = 20;
 
     public const RELATED_COUNT = 8;
+
+    public const POPULAR_TAG_DAYS = 30;
 
     /**
      * @return Builder<Article>
@@ -88,6 +91,30 @@ class PublicArticleService
         }
 
         return $this->cards($recent);
+    }
+
+    /**
+     * Tags used most by articles published in the last days; all-time use breaks ties and fills quiet periods.
+     *
+     * @return list<TagLinkData>
+     */
+    public function popularTags(int $limit): array
+    {
+        $published = fn (Builder $query) => $query->published();
+
+        return Tag::query()
+            ->whereHas('articles', $published)
+            ->withCount([
+                'articles as recent_count' => fn (Builder $query) => $published($query)->where('published_at', '>=', now()->subDays(self::POPULAR_TAG_DAYS)),
+                'articles as total_count' => $published,
+            ])
+            ->orderByDesc('recent_count')
+            ->orderByDesc('total_count')
+            ->orderBy('name')
+            ->limit($limit)
+            ->get()
+            ->map(fn (Tag $tag): TagLinkData => TagLinkData::fromModel($tag))
+            ->all();
     }
 
     /**

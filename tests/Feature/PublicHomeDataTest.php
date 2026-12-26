@@ -7,6 +7,7 @@ use App\Models\ArticleView;
 use App\Models\Category;
 use App\Models\HomepageSection;
 use App\Models\Menu;
+use App\Models\Tag;
 use App\Models\User;
 use Database\Seeders\SettingSeeder;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -119,4 +120,17 @@ test('the layout shares settings, menus with children, and only ads within their
         ->where('layout.menus.main.0.children.0.label', 'Novel')
         ->where('layout.sidebarAd.name', 'Berjalan')
         ->missing('layout.headerAd'));
+});
+
+test('popular topics rank tags by recent published use and skip unused tags', function () {
+    [$quiet, $busy, $unused, $draftOnly] = Tag::factory()->count(4)->create();
+    Article::factory()->published()->create(['published_at' => now()->subDays(60)])->tags()->attach($quiet);
+    Article::factory()->published()->count(2)->create()->each(fn (Article $article) => $article->tags()->attach($busy));
+    Article::factory()->draft()->create()->tags()->attach($draftOnly);
+
+    $this->get(route('home'))->assertInertia(fn (Assert $page) => $page
+        ->where('home.popularTags', [
+            ['name' => $busy->name, 'url' => route('tags.show', $busy->slug, absolute: false)],
+            ['name' => $quiet->name, 'url' => route('tags.show', $quiet->slug, absolute: false)],
+        ]));
 });

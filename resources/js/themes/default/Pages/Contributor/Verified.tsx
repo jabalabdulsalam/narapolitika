@@ -8,7 +8,7 @@ export default function Verified() {
     return (
         <ContentWithSidebar>
             <PageHeading title="Email Terverifikasi" />
-            <div className="flex gap-3 rounded-lg bg-white p-6">
+            <div className="flex gap-3 rounded-lg bg-surface p-6">
                 <CircleCheck className="size-6 shrink-0 text-green-600" aria-hidden />
                 <p>Email terverifikasi, menunggu persetujuan admin. Kami akan mengabari Anda lewat email begitu akun disetujui.</p>
             </div>

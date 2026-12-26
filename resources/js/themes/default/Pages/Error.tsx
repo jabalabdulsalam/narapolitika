@@ -35,7 +35,7 @@ export default function Error({ status, latest }: { status: number; latest: Arti
                         </SectionTitle>
                         <ul className="grid gap-4 sm:grid-cols-2">
                             {latest.map((article) => (
-                                <li key={article.id} className="rounded-lg bg-white p-3">
+                                <li key={article.id} className="rounded-lg bg-surface p-3">
                                     <ArticleListItem article={article} size="sm" />
                                 </li>
                             ))}

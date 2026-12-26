@@ -4,7 +4,7 @@ import ContentWithSidebar from '../../Components/layout/ContentWithSidebar';
 import PageHeading from '../../Components/ui/PageHeading';
 import PublicLayout from '../../Layouts/PublicLayout';
 
-const field = 'h-11 w-full rounded-md border border-line bg-white px-3 outline-none focus:border-primary';
+const field = 'h-11 w-full rounded-md border border-line bg-surface px-3 outline-none focus:border-primary';
 
 function FieldError({ message }: { message?: string }) {
     return message ? <p className="text-sm text-red-600">{message}</p> : null;
@@ -18,7 +18,7 @@ export default function Register({ action, termsUrl }: { action: string; termsUr
                 Punya gagasan untuk dibagikan? Daftar sebagai kontributor untuk mengirim tulisan ke rubrik Opini. Setiap tulisan ditinjau redaksi sebelum tayang.
             </p>
 
-            <section aria-label="Formulir pendaftaran" className="grid gap-4 rounded-lg bg-white p-6">
+            <section aria-label="Formulir pendaftaran" className="grid gap-4 rounded-lg bg-surface p-6">
                 <Form action={action} method="post" options={{ preserveScroll: true }} resetOnError={['password', 'password_confirmation']} className="grid gap-4">
                     {({ errors, processing }) => (
                         <>

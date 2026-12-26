@@ -6,7 +6,7 @@ import PageHeading from '../../Components/ui/PageHeading';
 import PublicLayout from '../../Layouts/PublicLayout';
 import type { PageContent, SharedProps } from '@/types';
 
-const field = 'h-11 w-full rounded-md border border-line bg-white px-3 outline-none focus:border-primary';
+const field = 'h-11 w-full rounded-md border border-line bg-surface px-3 outline-none focus:border-primary';
 
 function FieldError({ message }: { message?: string }) {
     return message ? <p className="text-sm text-red-600">{message}</p> : null;
@@ -23,7 +23,7 @@ export default function Contact({ page, action }: { page: PageContent | null; ac
                 <PageHeading title={page?.title ?? 'Kontak'} />
                 {page?.content && <div className="page-body" dangerouslySetInnerHTML={{ __html: page.content }} />}
 
-                <ul className="grid gap-3 rounded-lg bg-white p-6 text-sm sm:grid-cols-2">
+                <ul className="grid gap-3 rounded-lg bg-surface p-6 text-sm sm:grid-cols-2">
                     {contact.address && (
                         <li className="flex gap-2 sm:col-span-2">
                             <MapPin className="size-4 shrink-0 text-primary" aria-hidden />
@@ -60,7 +60,7 @@ export default function Contact({ page, action }: { page: PageContent | null; ac
                     )}
                 </ul>
 
-                <section aria-labelledby="contact-form" className="grid gap-4 rounded-lg bg-white p-6">
+                <section aria-labelledby="contact-form" className="grid gap-4 rounded-lg bg-surface p-6">
                     <h2 id="contact-form" className="text-xl font-bold">
                         Kirim pesan
                     </h2>

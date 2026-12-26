@@ -14,12 +14,12 @@ interface Props {
  */
 export default function ArticleList({ list, emptyMessage = 'Belum ada berita.', showCategory = false }: Props) {
     if (list.items.length === 0) {
-        return <p className="rounded-lg bg-white p-8 text-center text-muted">{emptyMessage}</p>;
+        return <p className="rounded-lg bg-surface p-8 text-center text-muted">{emptyMessage}</p>;
     }
 
     return (
         <div className="grid gap-6">
-            <ul className="divide-y divide-line rounded-lg bg-white px-4 md:px-6">
+            <ul className="divide-y divide-line rounded-lg bg-surface px-4 md:px-6">
                 {list.items.map((article) => (
                     <li key={article.id}>
                         <article className="group relative flex gap-4 py-5">

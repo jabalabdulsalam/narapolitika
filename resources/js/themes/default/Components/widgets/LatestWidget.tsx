@@ -8,7 +8,7 @@ export default function LatestWidget({ articles, title = 'Terkini' }: { articles
     }
 
     return (
-        <section aria-labelledby="latest-widget" className="rounded-lg bg-white p-4">
+        <section aria-labelledby="latest-widget" className="rounded-lg border border-line bg-surface p-4">
             <SectionTitle as="h2">
                 <span id="latest-widget">{title}</span>
             </SectionTitle>

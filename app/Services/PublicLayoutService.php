@@ -52,6 +52,7 @@ class PublicLayoutService
             homeUrl: route('home'),
             searchUrl: route('search'),
             feedUrl: route('feed'),
+            dashboardUrl: route('dashboard.index'),
         );
     }
 

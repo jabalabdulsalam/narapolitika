@@ -21,5 +21,6 @@ final readonly class SiteData
         public string $homeUrl,
         public string $searchUrl,
         public string $feedUrl,
+        public string $dashboardUrl,
     ) {}
 }

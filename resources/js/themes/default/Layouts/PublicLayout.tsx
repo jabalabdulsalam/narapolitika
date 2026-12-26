@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
+import FloatingWhatsApp from '../Components/layout/FloatingWhatsApp';
 import SiteFooter from '../Components/layout/SiteFooter';
 import NewsTicker from '../Components/layout/NewsTicker';
 import Seo from '../Components/layout/Seo';
@@ -12,9 +13,9 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
     const showTicker = useThemeOption('show_ticker', true);
 
     return (
-        <div className="flex min-h-screen flex-col">
+        <div className="flex min-h-screen flex-col bg-page">
             <Seo seo={seo} fallbackTitle={layout.site.name} />
-            <a href="#konten" className="sr-only z-50 rounded-md bg-white px-4 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
+            <a href="#konten" className="sr-only z-50 rounded-md bg-surface px-4 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
                 Langsung ke konten
             </a>
             <SiteHeader layout={layout} />
@@ -23,6 +24,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                 {children}
             </main>
             <SiteFooter layout={layout} />
+            <FloatingWhatsApp url={layout.site.socials.whatsapp_channel} />
         </div>
     );
 }
