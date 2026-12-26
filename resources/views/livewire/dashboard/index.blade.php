@@ -6,23 +6,23 @@
 
     $cards = $siteWide
         ? [
-            ['Pengunjung', 'users', $kpis['visitors'], 'Sesi unik per hari'],
-            ['Tayangan halaman', 'eye', $kpis['page_views'], 'Semua halaman publik'],
-            ['Pembaca artikel', 'book-open', $kpis['readers'], 'Artikel yang dibuka'],
-            ['Artikel terbit', 'newspaper', $kpis['published'], 'Dalam periode ini'],
+            ['Pengunjung', $kpis['visitors'], 'Sesi unik per hari'],
+            ['Tayangan halaman', $kpis['page_views'], 'Semua halaman publik'],
+            ['Pembaca artikel', $kpis['readers'], 'Artikel yang dibuka'],
+            ['Artikel terbit', $kpis['published'], 'Dalam periode ini'],
         ]
         : [
-            ['Pembaca artikel', 'book-open', $kpis['readers'], 'Artikel Anda yang dibuka'],
-            ['Artikel terbit', 'newspaper', $kpis['published'], 'Dalam periode ini'],
-            ['Total dibaca', 'eye', ['current' => $this->stats['views']], 'Sepanjang masa'],
-            ['Menunggu tinjauan', 'clipboard-check', ['current' => $this->stats['pending']], 'Artikel Anda'],
+            ['Pembaca artikel', $kpis['readers'], 'Artikel Anda yang dibuka'],
+            ['Artikel terbit', $kpis['published'], 'Dalam periode ini'],
+            ['Total dibaca', ['current' => $this->stats['views']], 'Sepanjang masa'],
+            ['Menunggu tinjauan', ['current' => $this->stats['pending']], 'Artikel Anda'],
         ];
 
     $statuses = [
-        ['Terbit', $this->stats['published'], 'bg-chart-1'],
-        ['Menunggu tinjauan', $this->stats['pending'], 'bg-chart-2'],
-        ['Terjadwal', $this->stats['scheduled'], 'bg-muted-foreground'],
-        ['Draf & ditolak', $this->stats['draft'], 'bg-muted-foreground/40'],
+        ['Terbit', $this->stats['published'], 'bg-foreground/70'],
+        ['Menunggu tinjauan', $this->stats['pending'], 'bg-chart-1'],
+        ['Terjadwal', $this->stats['scheduled'], 'bg-muted-foreground/60'],
+        ['Draf & ditolak', $this->stats['draft'], 'bg-muted-foreground/30'],
     ];
     $statusTotal = max(1, array_sum(array_column($statuses, 1)));
 @endphp
@@ -30,10 +30,9 @@
 <div class="grid gap-6">
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-semibold tracking-tight">Selamat datang, {{ auth()->user()->name }}</h1>
+            <h1 class="text-2xl font-semibold tracking-tight">Ringkasan redaksi</h1>
             <p class="text-muted-foreground">
-                Anda masuk sebagai {{ auth()->user()->role->label() }}.
-                {{ $siteWide ? 'Statistik di bawah mencakup seluruh situs.' : 'Statistik di bawah hanya untuk artikel Anda.' }}
+                {{ auth()->user()->name }} · {{ auth()->user()->role->label() }} · {{ $siteWide ? 'statistik seluruh situs' : 'statistik artikel Anda' }}
             </p>
         </div>
         <div role="group" aria-label="Rentang waktu" class="inline-flex h-9 items-center rounded-lg bg-muted p-[3px] text-sm text-muted-foreground">
@@ -49,13 +48,10 @@
     </div>
 
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" wire:loading.class="opacity-60">
-        @foreach ($cards as [$label, $icon, $kpi, $hint])
+        @foreach ($cards as [$label, $kpi, $hint])
             <x-ui.card class="gap-2 py-5" wire:key="kpi-{{ $loop->index }}">
                 <x-ui.card.content class="grid gap-2">
-                    <div class="flex items-center justify-between gap-2 text-sm text-muted-foreground">
-                        <span>{{ $label }}</span>
-                        <x-ui.icon :name="$icon" class="size-4" />
-                    </div>
+                    <p class="text-sm text-muted-foreground">{{ $label }}</p>
                     <p class="text-3xl font-semibold tracking-tight tabular-nums">{{ Number::format($kpi['current'], locale: 'id') }}</p>
                     <p class="flex items-center gap-1 text-xs text-muted-foreground">
                         @if (array_key_exists('change', $kpi) && $kpi['change'] !== null)
@@ -75,10 +71,10 @@
         @endforeach
     </div>
 
-    <div class="grid items-start gap-6 lg:grid-cols-3">
+    <div class="grid gap-6 lg:grid-cols-3">
         <x-ui.card class="lg:col-span-2">
             <x-ui.card.header>
-                <x-ui.card.title>{{ $siteWide ? 'Pengunjung & pembaca' : 'Pembaca artikel Anda' }}</x-ui.card.title>
+                <x-ui.card.title>{{ $siteWide ? 'Pembaca & pengunjung' : 'Pembaca artikel Anda' }}</x-ui.card.title>
                 <x-ui.card.description>Tren harian {{ $rangeLabel }} terakhir</x-ui.card.description>
             </x-ui.card.header>
             <x-ui.card.content>
@@ -86,7 +82,7 @@
                     wire:key="trend-{{ $days }}"
                     :dates="$trend['dates']"
                     :series="$siteWide
-                        ? [['label' => 'Pengunjung', 'values' => $trend['visitors'], 'color' => 'chart-1'], ['label' => 'Pembaca artikel', 'values' => $trend['readers'], 'color' => 'chart-2']]
+                        ? [['label' => 'Pembaca artikel', 'values' => $trend['readers'], 'color' => 'chart-1'], ['label' => 'Pengunjung', 'values' => $trend['visitors'], 'color' => 'chart-2']]
                         : [['label' => 'Pembaca artikel', 'values' => $trend['readers'], 'color' => 'chart-1']]"
                 />
             </x-ui.card.content>
@@ -97,7 +93,7 @@
                 <x-ui.card.title>Status artikel</x-ui.card.title>
                 <x-ui.card.description>{{ Number::format(array_sum(array_column($statuses, 1)), locale: 'id') }} artikel {{ $siteWide ? 'di seluruh situs' : 'milik Anda' }}</x-ui.card.description>
             </x-ui.card.header>
-            <x-ui.card.content class="grid gap-5">
+            <x-ui.card.content class="flex flex-1 flex-col gap-5">
                 <div class="flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
                     @foreach ($statuses as [$label, $value, $color])
                         @if ($value > 0)
@@ -113,7 +109,7 @@
                         </div>
                     @endforeach
                 </dl>
-                <div class="border-t pt-4">
+                <div class="mt-auto border-t pt-4">
                     <p class="text-sm text-muted-foreground">Total dibaca sepanjang masa</p>
                     <p class="text-2xl font-semibold tabular-nums">{{ Number::format($this->stats['views'], locale: 'id') }}</p>
                 </div>
@@ -122,27 +118,32 @@
     </div>
 
     @can('review', App\Models\Article::class)
-        <x-ui.card>
-            <x-ui.card.header>
-                <div class="flex items-center justify-between gap-2">
-                    <x-ui.card.title>Antrean tinjauan</x-ui.card.title>
-                    <x-ui.button variant="link" size="sm" :href="route('dashboard.reviews.index')" wire:navigate>Lihat semua</x-ui.button>
-                </div>
-            </x-ui.card.header>
-            <x-ui.card.content class="grid gap-1">
-                @forelse ($this->reviewQueue as $article)
-                    <a wire:key="queue-{{ $article->id }}" href="{{ route('dashboard.reviews.index', ['article' => $article->id]) }}" wire:navigate class="flex items-center justify-between gap-4 rounded-md p-2 text-sm hover:bg-accent">
-                        <span class="line-clamp-1 font-medium">{{ $article->title }}</span>
-                        <span class="shrink-0 text-muted-foreground">{{ $article->author?->name }} · {{ $article->updated_at->diffForHumans() }}</span>
-                    </a>
-                @empty
-                    <p class="text-sm text-muted-foreground">Tidak ada artikel yang menunggu tinjauan.</p>
-                @endforelse
-            </x-ui.card.content>
-        </x-ui.card>
+        @if ($this->reviewQueue->isEmpty())
+            <div class="flex items-center justify-between gap-4 rounded-xl border bg-card px-6 py-4 text-sm shadow-sm">
+                <p><span class="font-medium">Antrean tinjauan</span> <span class="text-muted-foreground">· tidak ada artikel yang menunggu</span></p>
+                <x-ui.button variant="link" size="sm" :href="route('dashboard.reviews.index')" wire:navigate>Buka tinjauan</x-ui.button>
+            </div>
+        @else
+            <x-ui.card>
+                <x-ui.card.header>
+                    <div class="flex items-center justify-between gap-2">
+                        <x-ui.card.title>Antrean tinjauan</x-ui.card.title>
+                        <x-ui.button variant="link" size="sm" :href="route('dashboard.reviews.index')" wire:navigate>Lihat semua</x-ui.button>
+                    </div>
+                </x-ui.card.header>
+                <x-ui.card.content class="grid gap-1">
+                    @foreach ($this->reviewQueue as $article)
+                        <a wire:key="queue-{{ $article->id }}" href="{{ route('dashboard.reviews.index', ['article' => $article->id]) }}" wire:navigate class="flex items-center justify-between gap-4 rounded-md p-2 text-sm transition-colors hover:bg-accent">
+                            <span class="line-clamp-1 font-medium">{{ $article->title }}</span>
+                            <span class="shrink-0 text-muted-foreground">{{ $article->author?->name }} · {{ $article->updated_at->diffForHumans() }}</span>
+                        </a>
+                    @endforeach
+                </x-ui.card.content>
+            </x-ui.card>
+        @endif
     @endcan
 
-    <div class="grid items-start gap-6 lg:grid-cols-2">
+    <div class="grid gap-6 lg:grid-cols-2">
         <x-ui.card>
             <x-ui.card.header>
                 <x-ui.card.title>Artikel terpopuler</x-ui.card.title>
@@ -160,14 +161,14 @@
                             @php($topReads = max(1, (int) $articles->max('total_reads')))
                             @forelse ($articles as $article)
                                 <div wire:key="popular-{{ $period }}-{{ $article->id }}" class="grid grid-cols-[1.5rem_1fr_auto] items-center gap-x-3 gap-y-1.5 rounded-md p-2 text-sm hover:bg-accent">
-                                    <span class="text-center font-semibold tabular-nums text-muted-foreground">{{ $loop->iteration }}</span>
+                                    <span @class(['text-center font-mono text-lg font-medium tabular-nums', 'text-chart-1' => $loop->first, 'text-muted-foreground' => ! $loop->first])>{{ $loop->iteration }}</span>
                                     <div class="min-w-0">
                                         <a href="{{ route('dashboard.articles.preview', $article) }}" wire:navigate class="line-clamp-1 font-medium hover:underline">{{ $article->title }}</a>
                                         <p class="text-xs text-muted-foreground">{{ $article->category?->name ?? 'Tanpa kategori' }}</p>
                                     </div>
                                     <span class="tabular-nums text-muted-foreground">{{ Number::format((int) $article->total_reads, locale: 'id') }}</span>
                                     <div class="col-start-2 col-end-4 h-1 overflow-hidden rounded-full bg-muted">
-                                        <div class="h-full rounded-full bg-chart-1" style="width: {{ $article->total_reads / $topReads * 100 }}%"></div>
+                                        <div @class(['h-full rounded-full', 'bg-chart-1' => $loop->first, 'bg-muted-foreground/40' => ! $loop->first]) style="width: {{ $article->total_reads / $topReads * 100 }}%"></div>
                                     </div>
                                 </div>
                             @empty
@@ -193,7 +194,7 @@
                             <span class="tabular-nums text-muted-foreground">{{ Number::format((int) $category->total_reads, locale: 'id') }}</span>
                         </div>
                         <div class="h-2 overflow-hidden rounded-full bg-muted">
-                            <div class="h-full rounded-full bg-chart-1" style="width: {{ $category->total_reads / $topCategoryReads * 100 }}%"></div>
+                            <div class="h-full rounded-full bg-foreground/60" style="width: {{ $category->total_reads / $topCategoryReads * 100 }}%"></div>
                         </div>
                     </div>
                 @empty

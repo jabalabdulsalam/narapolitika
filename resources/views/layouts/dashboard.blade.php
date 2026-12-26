@@ -1,5 +1,7 @@
 @inject('settings', 'App\Services\SettingService')
+@inject('themes', 'App\Services\ThemeService')
 @php
+    $brandColor = $themes->cssVariables($themes->active())['--color-primary'] ?? null;
     $siteName = $settings->get('site_name', config('app.name'));
     $faviconId = $settings->get('favicon_media_id');
     $favicon = $faviconId ? App\Models\Media::find($faviconId) : null;
@@ -16,6 +18,9 @@
             <link rel="icon" href="{{ $favicon->url() }}" type="{{ $favicon->mime }}">
         @endif
         @vite(['resources/css/dashboard.css', 'resources/js/dashboard.js'])
+        @if ($brandColor)
+            <style>:root, :root.dark { --chart-1: {!! $brandColor !!}; }</style>
+        @endif
         @livewireStyles
     </head>
     <body class="min-h-screen antialiased">

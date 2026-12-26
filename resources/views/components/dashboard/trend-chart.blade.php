@@ -39,7 +39,7 @@
     @endif
 
     <div class="flex gap-2">
-        <div class="relative h-60 w-10 shrink-0 text-right text-xs tabular-nums text-muted-foreground" aria-hidden="true">
+        <div class="relative h-60 w-10 shrink-0 text-right font-mono text-xs tabular-nums text-muted-foreground" aria-hidden="true">
             @foreach ($ticks as $tick)
                 <span class="absolute right-0 translate-y-1/2" style="bottom: {{ $tick / $niceMax * 100 }}%">{{ Number::abbreviate($tick, maxPrecision: 1) }}</span>
             @endforeach
@@ -83,7 +83,7 @@
         </div>
     </div>
 
-    <div class="relative ml-12 h-4 text-xs text-muted-foreground" aria-hidden="true">
+    <div class="relative ml-12 h-4 font-mono text-xs text-muted-foreground" aria-hidden="true">
         @foreach ($labels as $index => $label)
             @if ($index % $labelEvery === 0 || $index === $count - 1)
                 @continue($index !== $count - 1 && $count - 1 - $index < $labelEvery / 2)
