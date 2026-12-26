@@ -5,6 +5,7 @@
 @source '../views/livewire';
 @source '../views/components';
 @source '../../app/Livewire';
+@source inline('bg-chart-1 bg-chart-2');
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -26,6 +27,8 @@
     --destructive: oklch(0.577 0.245 27.325);
     --destructive-foreground: oklch(0.985 0 0);
     --success: oklch(0.6 0.13 155);
+    --chart-1: #2563eb;
+    --chart-2: #ea580c;
     --border: oklch(0.92 0.004 286.32);
     --input: oklch(0.92 0.004 286.32);
     --ring: oklch(0.705 0.015 286.067);
@@ -51,6 +54,8 @@
     --destructive: oklch(0.704 0.191 22.216);
     --destructive-foreground: oklch(0.985 0 0);
     --success: oklch(0.7 0.14 155);
+    --chart-1: #3b82f6;
+    --chart-2: #ea580c;
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
     --ring: oklch(0.552 0.016 285.938);
@@ -64,6 +69,8 @@
     --color-popover: var(--popover);
     --color-popover-foreground: var(--popover-foreground);
     --color-primary: var(--primary);
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
     --color-primary-foreground: var(--primary-foreground);
     --color-secondary: var(--secondary);
     --color-secondary-foreground: var(--secondary-foreground);

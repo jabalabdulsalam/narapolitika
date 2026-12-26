@@ -4,6 +4,8 @@ namespace App\Livewire\Dashboard;
 
 use App\Enums\ArticleStatus;
 use App\Models\Article;
+use App\Services\DashboardStatisticsService;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -11,34 +13,100 @@ use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Layout('layouts.dashboard')]
 #[Title('Ringkasan')]
 class Index extends Component
 {
+    public const RANGES = [7, 30, 90];
+
+    #[Url(as: 'rentang')]
+    public int $days = 30;
+
+    public function isSiteWide(): bool
+    {
+        return Gate::allows('view-all-statistics');
+    }
+
     /**
-     * Article counts per status plus total views, scoped to the user unless they may see everything.
-     *
      * @return array{published: int, pending: int, scheduled: int, draft: int, views: int}
      */
     #[Computed]
     public function stats(): array
     {
-        $counts = $this->articles()
-            ->toBase()
-            ->selectRaw('status, count(*) as total, coalesce(sum(views_count), 0) as views')
-            ->groupBy('status')
-            ->get()
-            ->keyBy('status');
+        return $this->statistics()->statusCounts($this->authorScope());
+    }
+
+    /**
+     * Current-period daily series and KPI totals with the change against the previous period.
+     *
+     * @return array{dates: list<string>, readers: list<int>, visitors: list<int>, kpis: array<string, array{current: int, previous: int, change: ?float}>}
+     */
+    #[Computed]
+    public function trend(): array
+    {
+        $days = $this->range();
+        $series = $this->statistics()->dailySeries($this->authorScope(), $days);
+
+        $kpi = function (array $values) use ($days): array {
+            $previous = array_sum(array_slice($values, 0, $days));
+            $current = array_sum(array_slice($values, $days));
+
+            return [
+                'current' => $current,
+                'previous' => $previous,
+                'change' => $previous > 0 ? ($current - $previous) / $previous * 100 : null,
+            ];
+        };
+
+        $since = CarbonImmutable::today()->subDays($days - 1);
+        $published = $this->statistics()->publishedSince($this->authorScope(), $since);
+        $publishedBefore = $this->statistics()->publishedSince($this->authorScope(), $since->subDays($days)) - $published;
 
         return [
-            'published' => (int) ($counts[ArticleStatus::Published->value]->total ?? 0),
-            'pending' => (int) ($counts[ArticleStatus::Pending->value]->total ?? 0),
-            'scheduled' => (int) ($counts[ArticleStatus::Scheduled->value]->total ?? 0),
-            'draft' => (int) ($counts[ArticleStatus::Draft->value]->total ?? 0) + (int) ($counts[ArticleStatus::Rejected->value]->total ?? 0),
-            'views' => (int) $counts->sum('views'),
+            'dates' => array_slice($series['dates'], $days),
+            'readers' => array_slice($series['readers'], $days),
+            'visitors' => array_slice($series['visitors'], $days),
+            'kpis' => [
+                'visitors' => $kpi($series['visitors']),
+                'page_views' => $kpi($series['page_views']),
+                'readers' => $kpi($series['readers']),
+                'published' => [
+                    'current' => $published,
+                    'previous' => $publishedBefore,
+                    'change' => $publishedBefore > 0 ? ($published - $publishedBefore) / $publishedBefore * 100 : null,
+                ],
+            ],
         ];
+    }
+
+    /**
+     * @return array<string, Collection<int, Article>>
+     */
+    #[Computed]
+    public function popular(): array
+    {
+        $today = CarbonImmutable::today();
+
+        return [
+            'week' => $this->statistics()->popularArticles($this->authorScope(), $today->subDays(6)),
+            'month' => $this->statistics()->popularArticles($this->authorScope(), $today->subDays(29)),
+            'all' => $this->statistics()->popularArticles($this->authorScope(), null),
+        ];
+    }
+
+    #[Computed]
+    public function topCategories(): Collection
+    {
+        return $this->statistics()->topCategories($this->authorScope(), $this->since());
+    }
+
+    #[Computed]
+    public function topAuthors(): Collection
+    {
+        return $this->isSiteWide() ? $this->statistics()->topAuthors($this->since()) : collect();
     }
 
     /**
@@ -65,18 +133,10 @@ class Index extends Component
     #[Computed]
     public function latest(): Collection
     {
-        return $this->articles()->with('author:id,name')->latest('updated_at')->limit(5)->get();
-    }
-
-    /**
-     * @return Collection<int, Article>
-     */
-    #[Computed]
-    public function popular(): Collection
-    {
-        return $this->articles()
-            ->where('status', ArticleStatus::Published)
-            ->orderByDesc('views_count')
+        return Article::query()
+            ->when($this->authorScope(), fn (Builder $query, int $authorId) => $query->where('author_id', $authorId))
+            ->with('author:id,name')
+            ->latest('updated_at')
             ->limit(5)
             ->get();
     }
@@ -86,13 +146,23 @@ class Index extends Component
         return view('livewire.dashboard.index');
     }
 
-    /**
-     * @return Builder<Article>
-     */
-    private function articles(): Builder
+    private function range(): int
     {
-        $user = auth()->user();
+        return in_array($this->days, self::RANGES, true) ? $this->days : 30;
+    }
 
-        return Article::query()->unless(Gate::allows('view-all-statistics'), fn (Builder $query) => $query->where('author_id', $user->id));
+    private function since(): CarbonImmutable
+    {
+        return CarbonImmutable::today()->subDays($this->range() - 1);
+    }
+
+    private function authorScope(): ?int
+    {
+        return $this->isSiteWide() ? null : auth()->id();
+    }
+
+    private function statistics(): DashboardStatisticsService
+    {
+        return app(DashboardStatisticsService::class);
     }
 }

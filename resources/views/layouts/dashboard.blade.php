@@ -1,11 +1,20 @@
+@inject('settings', 'App\Services\SettingService')
+@php
+    $siteName = $settings->get('site_name', config('app.name'));
+    $faviconId = $settings->get('favicon_media_id');
+    $favicon = $faviconId ? App\Models\Media::find($faviconId) : null;
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="robots" content="noindex, nofollow">
-        <title>{{ isset($title) ? $title.' - ' : '' }}Dasbor {{ config('app.name') }}</title>
+        <title>{{ isset($title) ? $title.' - ' : '' }}Dasbor {{ $siteName }}</title>
         <x-dashboard.theme-script />
+        @if ($favicon)
+            <link rel="icon" href="{{ $favicon->url() }}" type="{{ $favicon->mime }}">
+        @endif
         @vite(['resources/css/dashboard.css', 'resources/js/dashboard.js'])
         @livewireStyles
     </head>
@@ -15,8 +24,13 @@
                 x-bind:class="collapsed ? 'w-16' : 'w-64'"
                 class="sticky top-0 hidden h-screen shrink-0 flex-col border-r bg-card transition-[width] duration-200 md:flex"
             >
-                <div class="flex h-14 items-center border-b px-4">
-                    <a href="{{ route('dashboard.index') }}" wire:navigate class="truncate font-semibold" x-show="! collapsed">{{ config('app.name') }}</a>
+                <div class="flex h-14 items-center border-b px-4" x-bind:class="collapsed && 'justify-center px-0'">
+                    <a href="{{ route('dashboard.index') }}" wire:navigate class="flex min-w-0 items-center gap-2.5 font-semibold" aria-label="{{ $siteName }}">
+                        @if ($favicon)
+                            <img src="{{ $favicon->url() }}" alt="" class="size-8 shrink-0 rounded-md object-contain">
+                        @endif
+                        <span class="truncate" x-show="! collapsed">{{ $siteName }}</span>
+                    </a>
                 </div>
                 <div class="flex-1 overflow-y-auto p-3">
                     <x-dashboard.sidebar-nav />

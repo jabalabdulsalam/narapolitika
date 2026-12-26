@@ -12,12 +12,13 @@ use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\Public\SearchController;
 use App\Http\Controllers\Public\TagController;
 use App\Http\Controllers\Public\WidgetController;
+use App\Http\Middleware\CountSiteVisit;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Livewire\Auth;
 use App\Livewire\Dashboard;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(HandleInertiaRequests::class)->group(function () {
+Route::middleware([HandleInertiaRequests::class, CountSiteVisit::class])->group(function () {
     Route::get('/', HomeController::class)->name('home');
     Route::get('/news', [ArticleController::class, 'index'])->name('articles.index');
     Route::get('/news/{slug}', [ArticleController::class, 'show'])->name('articles.show');
@@ -92,6 +93,6 @@ Route::middleware(['auth', 'active'])->prefix('dashboard')->name('dashboard.')->
 
 // Must stay last: catches every remaining single-segment URL.
 Route::get('/{slug}', [PageController::class, 'show'])
-    ->middleware(HandleInertiaRequests::class)
+    ->middleware([HandleInertiaRequests::class, CountSiteVisit::class])
     ->where('slug', '[a-z0-9-]+')
     ->name('pages.show');
