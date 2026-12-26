@@ -1,7 +1,7 @@
-<x-ui.card>
-    <x-ui.card.header>
-        <x-ui.card.title>Masuk ke dasbor</x-ui.card.title>
-        <x-ui.card.description>Gunakan email dan kata sandi akun redaksi Anda.</x-ui.card.description>
+<x-ui.card class="shadow-sm">
+    <x-ui.card.header class="text-center">
+        <x-ui.card.title class="text-xl">Masuk ke dasbor</x-ui.card.title>
+        <x-ui.card.description>Untuk redaksi, wartawan, dan kontributor.</x-ui.card.description>
     </x-ui.card.header>
     <x-ui.card.content>
         <form wire:submit="login" class="grid gap-4">
@@ -30,5 +30,14 @@
                 Masuk
             </x-ui.button>
         </form>
+        <div class="my-6 flex items-center gap-3 text-xs text-muted-foreground">
+            <span class="h-px flex-1 bg-border"></span>
+            Belum punya akun?
+            <span class="h-px flex-1 bg-border"></span>
+        </div>
+        <x-ui.button variant="outline" :href="route('contributors.register')" class="w-full">
+            Daftar sebagai kontributor
+        </x-ui.button>
+        <p class="mt-2 text-center text-xs text-muted-foreground">Kirim tulisan opini. Akun ditinjau admin sebelum aktif.</p>
     </x-ui.card.content>
 </x-ui.card>
