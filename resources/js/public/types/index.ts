@@ -223,3 +223,18 @@ export interface WidgetsData {
     currencyDate: string | null;
     gold: GoldPrice | null;
 }
+
+export interface MagazineIssueCard {
+    title: string;
+    url: string;
+    period: string;
+    articleCount: number;
+    cover: ImageData | null;
+}
+
+export interface MagazineIssue {
+    title: string;
+    period: string;
+    lead: ArticleCard | null;
+    sections: { category: CategoryLink | null; articles: ArticleCard[] }[];
+}

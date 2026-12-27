@@ -8,6 +8,7 @@ use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\ContributorRegistrationController;
 use App\Http\Controllers\Public\FeedController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\MagazineController;
 use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\Public\SearchController;
 use App\Http\Controllers\Public\TagController;
@@ -26,6 +27,8 @@ Route::middleware([HandleInertiaRequests::class, CountSiteVisit::class])->group(
     Route::get('/tag/{slug}', TagController::class)->name('tags.show');
     Route::get('/author/{username}', AuthorController::class)->name('authors.show');
     Route::get('/search', SearchController::class)->middleware('throttle:search')->name('search');
+    Route::get('/majalah', [MagazineController::class, 'index'])->name('magazines.index');
+    Route::get('/majalah/{slug}', [MagazineController::class, 'show'])->name('magazines.show');
     Route::get('/redaksi', [PageController::class, 'redaksi'])->name('pages.redaksi');
     Route::get('/kontak', [PageController::class, 'contact'])->name('pages.contact');
     Route::post('/kontak', ContactController::class)->middleware('throttle:contact')->name('contact.store');
@@ -72,6 +75,8 @@ Route::middleware(['auth', 'active'])->prefix('dashboard')->name('dashboard.')->
     Route::middleware('role:admin,editor')->group(function () {
         Route::livewire('/reviews', Dashboard\Reviews\Index::class)->name('reviews.index');
         Route::livewire('/headlines', Dashboard\Headlines\Index::class)->name('headlines.index');
+        Route::livewire('/magazines', Dashboard\Magazines\Index::class)->name('magazines.index');
+        Route::livewire('/magazines/{issue}', Dashboard\Magazines\Edit::class)->name('magazines.edit');
     });
 
     Route::middleware('role:admin')->group(function () {
