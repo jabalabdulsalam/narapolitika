@@ -60,7 +60,7 @@ class ArticleFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'status' => ArticleStatus::Scheduled,
-            'published_at' => fake()->dateTimeBetween('+1 hour', '+7 days'),
+            'published_at' => fake()->dateTimeBetween(now()->addHour(), now()->addDays(7)),
         ]);
     }
 
@@ -68,7 +68,7 @@ class ArticleFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'status' => ArticleStatus::Published,
-            'published_at' => fake()->dateTimeBetween('-30 days', '-5 minutes'),
+            'published_at' => fake()->dateTimeBetween(now()->subDays(30), now()->subMinutes(5)),
             'views_count' => fake()->numberBetween(0, 5000),
         ]);
     }
@@ -85,7 +85,7 @@ class ArticleFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'status' => ArticleStatus::Archived,
-            'published_at' => fake()->dateTimeBetween('-90 days', '-31 days'),
+            'published_at' => fake()->dateTimeBetween(now()->subDays(90), now()->subDays(31)),
         ]);
     }
 
