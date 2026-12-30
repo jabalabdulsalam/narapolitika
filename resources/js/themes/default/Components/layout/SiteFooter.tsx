@@ -47,9 +47,7 @@ export default function SiteFooter({ layout }: { layout: LayoutData }) {
         <footer className="mt-12 bg-black text-white/75">
             <div className="container-site grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-[1.3fr_repeat(3,minmax(0,1fr))_1.3fr]">
                 <div className="grid content-start gap-4 text-sm">
-                    <span className="inline-flex w-fit rounded-md bg-white px-3 py-2">
-                        <SiteLogo site={site} className="h-9" />
-                    </span>
+                    <SiteLogo site={site} className="h-9 brightness-0 invert" />
                     {site.tagline && <p>{site.tagline}</p>}
                     <SocialLinks site={site} withRss itemClassName="size-9 bg-white/10 text-white hover:bg-white hover:text-primary" />
                 </div>
