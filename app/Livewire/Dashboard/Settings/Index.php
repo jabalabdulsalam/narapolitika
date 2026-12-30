@@ -43,9 +43,9 @@ class Index extends Component
     ];
 
     public const FOOTER_TITLE_FIELDS = [
-        'footer_info' => 'Kolom menu 1',
-        'footer_service' => 'Kolom menu 2',
-        'footer_network' => 'Kolom menu 3',
+        'footer_info' => 'Kolom kiri',
+        'footer_service' => 'Kolom tengah',
+        'footer_network' => 'Kolom kanan',
     ];
 
     public string $siteName = '';

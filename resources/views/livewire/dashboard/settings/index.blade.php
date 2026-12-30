@@ -1,15 +1,18 @@
 @use('App\Livewire\Dashboard\Settings\Index')
 
 <form wire:submit="save" class="grid max-w-3xl gap-6">
-    <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="sticky top-14 z-30 -mx-4 -mt-4 flex flex-wrap items-center justify-between gap-4 border-b bg-background/95 px-4 py-4 backdrop-blur md:-mx-6 md:-mt-6 md:px-6">
         <div>
             <h1 class="text-2xl font-semibold tracking-tight">Pengaturan</h1>
-            <p class="text-muted-foreground">Identitas situs, kontak, media sosial, dan info penerbit.</p>
+            <p class="text-muted-foreground">Identitas, kontak, media sosial, penerbit, dan footer.</p>
         </div>
-        <x-ui.button type="submit">
-            <x-ui.icon name="loader" class="animate-spin" wire:loading wire:target="save" />
-            Simpan
-        </x-ui.button>
+        <div class="flex items-center gap-3">
+            <span wire:dirty class="text-sm text-muted-foreground">Ada perubahan yang belum disimpan</span>
+            <x-ui.button type="submit">
+                <x-ui.icon name="loader" class="animate-spin" wire:loading wire:target="save" />
+                Simpan
+            </x-ui.button>
+        </div>
     </div>
 
     <x-ui.card>
@@ -52,8 +55,16 @@
         'footerTitles' => ['Judul menu footer', Index::FOOTER_TITLE_FIELDS],
     ] as $group => [$heading, $fields])
         <x-ui.card wire:key="settings-{{ $group }}">
-            <x-ui.card.header><x-ui.card.title>{{ $heading }}</x-ui.card.title></x-ui.card.header>
-            <x-ui.card.content class="grid gap-4 sm:grid-cols-2">
+            <x-ui.card.header>
+                <x-ui.card.title>{{ $heading }}</x-ui.card.title>
+                @if ($group === 'footerTitles')
+                    <x-ui.card.description>
+                        Kosongkan untuk memakai judul bawaan. Tautan di tiap kolom diatur di halaman
+                        <a href="{{ route('dashboard.menus.index') }}" wire:navigate class="font-medium text-foreground underline underline-offset-4">Menu</a>.
+                    </x-ui.card.description>
+                @endif
+            </x-ui.card.header>
+            <x-ui.card.content @class(['grid gap-4', 'sm:grid-cols-3' => $group === 'footerTitles', 'sm:grid-cols-2' => $group !== 'footerTitles'])>
                 @foreach ($fields as $key => $label)
                     <div class="grid gap-2" wire:key="{{ $group }}-{{ $key }}">
                         <x-ui.label for="{{ $group }}-{{ $key }}">{{ $label }}</x-ui.label>

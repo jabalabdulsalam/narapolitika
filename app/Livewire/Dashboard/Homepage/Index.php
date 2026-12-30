@@ -17,7 +17,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.dashboard')]
-#[Title('Beranda')]
+#[Title('Tata Letak Beranda')]
 class Index extends Component
 {
     #[Locked]
