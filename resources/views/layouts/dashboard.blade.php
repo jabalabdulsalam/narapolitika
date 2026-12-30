@@ -69,6 +69,7 @@
         </div>
 
         <x-ui.toaster />
+        <x-ui.app-dialog />
         @livewireScripts
     </body>
 </html>
