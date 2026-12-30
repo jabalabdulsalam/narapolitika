@@ -102,6 +102,48 @@
     [x-cloak] {
         display: none !important;
     }
+
+    input[type='checkbox']:not([role='switch']) {
+        @apply grid appearance-none place-content-center bg-transparent dark:bg-input/30;
+
+        &::before {
+            content: '';
+            @apply size-3 scale-0 bg-primary-foreground transition-transform duration-100;
+            clip-path: polygon(14% 44%, 0 59%, 40% 100%, 100% 24%, 86% 10%, 40% 72%);
+        }
+
+        &:checked {
+            @apply border-primary bg-primary;
+        }
+
+        &:checked::before {
+            @apply scale-100;
+        }
+    }
+
+    input[type='date'],
+    input[type='time'],
+    input[type='datetime-local'] {
+        &::-webkit-calendar-picker-indicator {
+            @apply cursor-pointer rounded-sm opacity-60 transition-opacity hover:opacity-100 dark:invert;
+        }
+    }
+
+    input[type='number'] {
+        -moz-appearance: textfield;
+
+        &::-webkit-inner-spin-button,
+        &::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    }
+
+    input[type='color'] {
+        &::-webkit-color-swatch-wrapper { padding: 0; }
+        &::-webkit-color-swatch { @apply rounded-sm border-0; }
+        &::-moz-color-swatch { @apply rounded-sm border-0; }
+    }
 }
 
 @layer components {

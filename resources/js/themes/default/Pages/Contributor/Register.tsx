@@ -58,7 +58,7 @@ export default function Register({ action, termsUrl }: { action: string; termsUr
                                 <FieldError message={errors.bio} />
                             </label>
                             <label className="flex items-start gap-2 text-sm">
-                                <input name="terms" type="checkbox" value="1" required className="mt-1" aria-invalid={!!errors.terms} />
+                                <input name="terms" type="checkbox" value="1" required className="checkbox mt-0.5" aria-invalid={!!errors.terms} />
                                 <span>
                                     Saya setuju dengan{' '}
                                     <a href={termsUrl} target="_blank" rel="noopener" className="text-primary underline underline-offset-2">
