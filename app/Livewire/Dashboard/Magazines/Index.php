@@ -3,6 +3,7 @@
 namespace App\Livewire\Dashboard\Magazines;
 
 use App\Models\MagazineIssue;
+use App\Services\MagazineService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
@@ -18,6 +19,15 @@ class Index extends Component
     public function mount(): void
     {
         Gate::authorize('manage-magazine');
+    }
+
+    public function delete(int $id, MagazineService $magazines): void
+    {
+        Gate::authorize('manage-magazine');
+
+        $magazines->delete(MagazineIssue::findOrFail($id));
+
+        $this->dispatch('toast', message: 'Edisi dihapus.', type: 'success');
     }
 
     /**

@@ -14,7 +14,7 @@
                     <th>Periode</th>
                     <th>Artikel</th>
                     <th>Status</th>
-                    <th class="w-16"><span class="sr-only">Aksi</span></th>
+                    <th class="w-28 text-right!">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -25,9 +25,17 @@
                         <td>{{ $issue->articles_count }}</td>
                         <td><x-ui.badge :variant="$issue->published_at ? 'success' : 'secondary'">{{ $issue->published_at ? 'Terbit' : 'Draf' }}</x-ui.badge></td>
                         <td>
-                            <div class="flex justify-end">
+                            <div class="flex justify-end gap-1">
+                                @if ($issue->published_at)
+                                    <x-ui.button variant="ghost" size="icon" class="size-8" :href="route('magazines.show', $issue->slug)" target="_blank" aria-label="Lihat {{ $issue->title }}">
+                                        <x-ui.icon name="external-link" />
+                                    </x-ui.button>
+                                @endif
                                 <x-ui.button variant="ghost" size="icon" class="size-8" :href="route('dashboard.magazines.edit', $issue)" wire:navigate aria-label="Edit {{ $issue->title }}">
                                     <x-ui.icon name="pencil" />
+                                </x-ui.button>
+                                <x-ui.button variant="ghost" size="icon" class="size-8 text-destructive" wire:click="delete({{ $issue->id }})" wire:confirm="Hapus edisi {{ $issue->title }}? Artikelnya tetap ada, hanya dikeluarkan dari edisi ini." aria-label="Hapus {{ $issue->title }}">
+                                    <x-ui.icon name="trash" />
                                 </x-ui.button>
                             </div>
                         </td>
