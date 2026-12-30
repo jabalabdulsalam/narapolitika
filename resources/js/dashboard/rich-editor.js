@@ -60,9 +60,9 @@ export default function richEditor({ content, model }) {
             }
         },
 
-        promptLink() {
+        async promptLink() {
             const previous = editor.getAttributes('link').href ?? '';
-            const url = window.prompt('Alamat tautan (kosongkan untuk menghapus):', previous);
+            const url = await this.$store.dialog.prompt({ message: 'Alamat tautan (kosongkan untuk menghapus):', value: previous, placeholder: 'https://', confirmLabel: 'Simpan' });
 
             if (url === null) {
                 return;
@@ -73,11 +73,11 @@ export default function richEditor({ content, model }) {
             return url.trim() === '' ? chain.unsetLink().run() : chain.setLink({ href: url.trim() }).run();
         },
 
-        promptYoutube() {
-            const url = window.prompt('Tautan video YouTube:');
+        async promptYoutube() {
+            const url = await this.$store.dialog.prompt({ message: 'Tautan video YouTube:', placeholder: 'https://www.youtube.com/watch?v=…', confirmLabel: 'Sisipkan' });
 
             if (url && ! editor.chain().focus().setYoutubeVideo({ src: url.trim() }).run()) {
-                window.alert('Tautan YouTube tidak dikenali.');
+                this.$store.dialog.alert({ message: 'Tautan YouTube tidak dikenali.' });
             }
         },
 
@@ -95,8 +95,8 @@ export default function richEditor({ content, model }) {
             return chain.extendMarkRange('link').setLink({ href: url }).run();
         },
 
-        insertImage({ url, alt }) {
-            const caption = window.prompt('Keterangan gambar (opsional):', '') ?? '';
+        async insertImage({ url, alt }) {
+            const caption = (await this.$store.dialog.prompt({ message: 'Keterangan gambar (opsional):', confirmLabel: 'Sisipkan' })) ?? '';
 
             editor.chain().focus().insertContent({ type: 'figure', attrs: { src: url, alt: alt ?? '', caption: caption.trim() } }).run();
         },
