@@ -7,6 +7,9 @@ namespace App\DTOs\Public;
  */
 final readonly class SeoData
 {
+    /** Share image; pages without their own get the branded default. */
+    public string $image;
+
     /**
      * @param  'website'|'article'|'profile'  $type
      * @param  list<array<string, mixed>>  $jsonLd
@@ -17,12 +20,14 @@ final readonly class SeoData
         public string $canonical,
         public string $siteName,
         public string $type = 'website',
-        public ?string $image = null,
+        ?string $image = null,
         public ?string $robots = null,
         public ?string $publishedTime = null,
         public ?string $modifiedTime = null,
         public array $jsonLd = [],
-    ) {}
+    ) {
+        $this->image = $image ?? asset('images/og-default.png');
+    }
 
     /**
      * JSON-LD safe to print inside a script tag.

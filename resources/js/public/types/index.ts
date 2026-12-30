@@ -92,7 +92,7 @@ export interface SeoData {
     canonical: string;
     siteName: string;
     type: 'website' | 'article' | 'profile';
-    image: string | null;
+    image: string;
     robots: string | null;
     publishedTime: string | null;
     modifiedTime: string | null;
