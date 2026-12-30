@@ -51,9 +51,9 @@ export default function SiteFooter({ layout }: { layout: LayoutData }) {
                     {site.tagline && <p>{site.tagline}</p>}
                     <SocialLinks site={site} withRss itemClassName="size-9 bg-white/10 text-white hover:bg-white hover:text-primary" />
                 </div>
-                <FooterMenu title="Informasi" items={menus.footer_info} />
-                <FooterMenu title="Layanan" items={menus.footer_service} />
-                <FooterMenu title="Jaringan Media" items={menus.footer_network} />
+                <FooterMenu title={site.footerTitles.footer_info} items={menus.footer_info} />
+                <FooterMenu title={site.footerTitles.footer_service} items={menus.footer_service} />
+                <FooterMenu title={site.footerTitles.footer_network} items={menus.footer_network} />
                 <div>
                     <h2 className="mb-4 text-xs font-bold tracking-wider text-white uppercase">Kantor Redaksi</h2>
                     {publisher.company_name && <p className="mb-3 text-sm font-semibold text-white">{publisher.company_name}</p>}

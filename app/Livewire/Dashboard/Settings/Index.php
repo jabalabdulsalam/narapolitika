@@ -42,6 +42,12 @@ class Index extends Component
         'address' => 'Alamat perusahaan',
     ];
 
+    public const FOOTER_TITLE_FIELDS = [
+        'footer_info' => 'Kolom menu 1',
+        'footer_service' => 'Kolom menu 2',
+        'footer_network' => 'Kolom menu 3',
+    ];
+
     public string $siteName = '';
 
     public string $siteTagline = '';
@@ -59,6 +65,9 @@ class Index extends Component
     /** @var array<string, string> */
     public array $publisher = [];
 
+    /** @var array<string, string> */
+    public array $footerTitles = [];
+
     public function mount(SettingService $settings): void
     {
         Gate::authorize('manage-settings');
@@ -70,6 +79,7 @@ class Index extends Component
         $this->contact = $this->valuesFor(self::CONTACT_FIELDS, $settings->get('contact', []));
         $this->socials = $this->valuesFor(self::SOCIAL_FIELDS, $settings->get('socials', []));
         $this->publisher = $this->valuesFor(self::PUBLISHER_FIELDS, $settings->get('publisher', []));
+        $this->footerTitles = $this->valuesFor(self::FOOTER_TITLE_FIELDS, $settings->get('footer_titles', []));
     }
 
     #[On('media-selected')]
@@ -102,12 +112,15 @@ class Index extends Component
             'socials.*' => ['nullable', 'url:https,http', 'max:255'],
             'publisher' => ['array:'.implode(',', array_keys(self::PUBLISHER_FIELDS))],
             'publisher.*' => ['nullable', 'string', 'max:500'],
+            'footerTitles' => ['array:'.implode(',', array_keys(self::FOOTER_TITLE_FIELDS))],
+            'footerTitles.*' => ['nullable', 'string', 'max:40'],
         ], attributes: [
             'siteName' => 'nama situs',
             'siteTagline' => 'slogan',
             'contact.editorial_email' => 'email redaksi',
             'contact.marketing_email' => 'email marketing',
             'socials.*' => 'tautan',
+            'footerTitles.*' => 'judul kolom',
         ]);
 
         $settings->update(SettingsData::fromArray([
@@ -118,6 +131,7 @@ class Index extends Component
             'contact' => $this->nullIfBlank($validated['contact'] ?? []),
             'socials' => $this->nullIfBlank($validated['socials'] ?? []),
             'publisher' => $this->nullIfBlank($validated['publisher'] ?? []),
+            'footer_titles' => $this->nullIfBlank($validated['footerTitles'] ?? []),
         ]));
 
         $this->dispatch('toast', message: 'Pengaturan tersimpan.', type: 'success');

@@ -49,6 +49,7 @@
         'contact' => ['Kontak', Index::CONTACT_FIELDS],
         'socials' => ['Media sosial', Index::SOCIAL_FIELDS],
         'publisher' => ['Penerbit', Index::PUBLISHER_FIELDS],
+        'footerTitles' => ['Judul menu footer', Index::FOOTER_TITLE_FIELDS],
     ] as $group => [$heading, $fields])
         <x-ui.card wire:key="settings-{{ $group }}">
             <x-ui.card.header><x-ui.card.title>{{ $heading }}</x-ui.card.title></x-ui.card.header>
@@ -56,7 +57,7 @@
                 @foreach ($fields as $key => $label)
                     <div class="grid gap-2" wire:key="{{ $group }}-{{ $key }}">
                         <x-ui.label for="{{ $group }}-{{ $key }}">{{ $label }}</x-ui.label>
-                        <x-ui.input id="{{ $group }}-{{ $key }}" wire:model="{{ $group }}.{{ $key }}" :placeholder="$group === 'socials' ? 'https://…' : null" :invalid="$errors->has($group.'.'.$key)" />
+                        <x-ui.input id="{{ $group }}-{{ $key }}" wire:model="{{ $group }}.{{ $key }}" :placeholder="match ($group) { 'socials' => 'https://…', 'footerTitles' => App\Enums\MenuLocation::from($key)->defaultFooterTitle(), default => null }" :invalid="$errors->has($group.'.'.$key)" />
                         <x-ui.field-error :for="$group.'.'.$key" />
                     </div>
                 @endforeach

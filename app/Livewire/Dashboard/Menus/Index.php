@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Menu;
 use App\Models\Page;
 use App\Services\MenuService;
+use App\Services\SettingService;
 use DomainException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -176,6 +177,6 @@ class Index extends Component
 
     public function render(): View
     {
-        return view('livewire.dashboard.menus.index', ['locations' => MenuLocation::cases()]);
+        return view('livewire.dashboard.menus.index', ['locations' => MenuLocation::cases(), 'footerTitles' => app(SettingService::class)->footerTitles()]);
     }
 }

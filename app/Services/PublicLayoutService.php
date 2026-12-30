@@ -47,6 +47,7 @@ class PublicLayoutService
             contact: (array) $this->settings->get('contact', []),
             socials: (array) $this->settings->get('socials', []),
             publisher: (array) $this->settings->get('publisher', []),
+            footerTitles: $this->settings->footerTitles(),
             today: now()->translatedFormat('l, d F Y'),
             year: now()->year,
             homeUrl: route('home'),

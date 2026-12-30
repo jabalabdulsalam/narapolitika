@@ -8,6 +8,7 @@ final readonly class SettingsData
      * @param  array<string, string|null>  $contact
      * @param  array<string, string|null>  $socials
      * @param  array<string, string|null>  $publisher
+     * @param  array<string, string|null>  $footerTitles
      */
     public function __construct(
         public string $siteName,
@@ -17,6 +18,7 @@ final readonly class SettingsData
         public array $contact,
         public array $socials,
         public array $publisher,
+        public array $footerTitles,
     ) {}
 
     /**
@@ -32,6 +34,7 @@ final readonly class SettingsData
             contact: $d['contact'] ?? [],
             socials: $d['socials'] ?? [],
             publisher: $d['publisher'] ?? [],
+            footerTitles: $d['footer_titles'] ?? [],
         );
     }
 
@@ -48,6 +51,7 @@ final readonly class SettingsData
             'contact' => $this->contact,
             'socials' => $this->socials,
             'publisher' => $this->publisher,
+            'footer_titles' => $this->footerTitles,
         ];
     }
 }

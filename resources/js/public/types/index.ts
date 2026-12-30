@@ -47,6 +47,7 @@ export interface Site {
     contact: Partial<Record<'address' | 'editorial_email' | 'editorial_phone' | 'marketing_email' | 'marketing_phone', string | null>>;
     socials: Partial<Record<'facebook' | 'x' | 'instagram' | 'youtube' | 'tiktok' | 'google_news' | 'whatsapp_channel', string | null>>;
     publisher: Partial<Record<'company_name' | 'legal_info' | 'address', string | null>>;
+    footerTitles: Record<'footer_info' | 'footer_service' | 'footer_network', string>;
     today: string;
     year: number;
     homeUrl: string;
