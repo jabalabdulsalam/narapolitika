@@ -18,6 +18,8 @@ export default function selectMenu() {
 
         init() {
             this.sync();
+            // wire:model fills the native value after Alpine init, without a change event.
+            this.$nextTick(() => this.sync());
             this.select.addEventListener('change', () => this.sync());
             this.select.addEventListener('focus', () => this.$refs.button.focus());
             this.observer = new MutationObserver(() => this.sync());

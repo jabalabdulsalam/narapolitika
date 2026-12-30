@@ -57,7 +57,7 @@ class CategoryService
     /**
      * Swap the category's position with its previous (-1) or next (+1) sibling.
      */
-    public function move(Category $category, int $direction): void
+    public function move(Category $category, int $position): void
     {
         $siblings = Category::query()
             ->where('parent_id', $category->parent_id)
@@ -65,7 +65,7 @@ class CategoryService
             ->orderBy('id')
             ->get();
 
-        $this->sortOrder->move($siblings, $category, $direction);
+        $this->sortOrder->moveTo($siblings, $category, $position);
     }
 
     /**

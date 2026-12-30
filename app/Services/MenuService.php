@@ -50,7 +50,7 @@ class MenuService
         $menu->delete();
     }
 
-    public function move(Menu $menu, int $direction): void
+    public function move(Menu $menu, int $position): void
     {
         $siblings = Menu::query()
             ->where('location', $menu->location)
@@ -59,7 +59,7 @@ class MenuService
             ->orderBy('id')
             ->get();
 
-        $this->sortOrder->move($siblings, $menu, $direction);
+        $this->sortOrder->moveTo($siblings, $menu, $position);
     }
 
     private function ensureValidParent(MenuData $data): void

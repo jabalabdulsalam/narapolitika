@@ -46,11 +46,11 @@ class Index extends Component
         $headlines->remove(Article::findOrFail($id));
     }
 
-    public function move(int $id, int $direction, HeadlineService $headlines): void
+    public function move(int $id, int $position, HeadlineService $headlines): void
     {
         Gate::authorize('manage-headlines');
 
-        $headlines->move(Article::findOrFail($id), $direction);
+        $headlines->move(Article::findOrFail($id), $position);
     }
 
     /**

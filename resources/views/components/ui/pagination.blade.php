@@ -18,11 +18,11 @@
             </li>
             @foreach ($elements as $element)
                 @if (is_string($element))
-                    <li><span class="{{ $linkClass }} pointer-events-none">…</span></li>
+                    <li class="max-sm:hidden"><span class="{{ $linkClass }} pointer-events-none">…</span></li>
                 @endif
                 @if (is_array($element))
                     @foreach ($element as $page => $url)
-                        <li wire:key="page-{{ $pageName }}-{{ $page }}">
+                        <li wire:key="page-{{ $pageName }}-{{ $page }}" @class(['max-sm:hidden' => $page != $paginator->currentPage()])>
                             @if ($page == $paginator->currentPage())
                                 <span aria-current="page" class="{{ $linkClass }} border bg-background shadow-xs">{{ $page }}</span>
                             @else

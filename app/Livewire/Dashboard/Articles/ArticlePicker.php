@@ -12,13 +12,13 @@ use Livewire\Attributes\On;
 use Livewire\Component;
 
 /**
- * Searches published articles for internal links and "Baca Juga" blocks in the editor.
+ * Searches published articles for internal links and "Baca Juga" blocks in the editor, and for magazine issues.
  */
 class ArticlePicker extends Component
 {
     private const MAX_RESULTS = 10;
 
-    /** 'link' or 'read-also' */
+    /** 'link', 'read-also', or 'magazine' */
     public string $target = '';
 
     public string $search = '';

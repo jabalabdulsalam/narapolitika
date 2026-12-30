@@ -1,7 +1,7 @@
 @use('App\Enums\ArticleStatus')
 @use('App\Models\Article')
 
-<div class="grid gap-6">
+<div class="grid grid-cols-1 gap-6">
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-semibold tracking-tight">Artikel</h1>

@@ -104,12 +104,12 @@ class Index extends Component
         $this->dispatch('toast', message: 'Section tersimpan.', type: 'success');
     }
 
-    public function move(int $id, int $direction, HomepageService $homepage): void
+    public function move(int $id, int $position, HomepageService $homepage): void
     {
         $section = HomepageSection::findOrFail($id);
         $this->authorize('update', $section);
 
-        $homepage->moveSection($section, $direction);
+        $homepage->moveSection($section, $position);
     }
 
     public function delete(int $id, HomepageService $homepage): void

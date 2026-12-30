@@ -85,9 +85,9 @@ class HomepageService
         $section->delete();
     }
 
-    public function moveSection(HomepageSection $section, int $direction): void
+    public function moveSection(HomepageSection $section, int $position): void
     {
-        $this->sortOrder->move(HomepageSection::query()->orderBy('sort_order')->orderBy('id')->get(), $section, $direction);
+        $this->sortOrder->moveTo(HomepageSection::query()->orderBy('sort_order')->orderBy('id')->get(), $section, $position);
     }
 
     /**

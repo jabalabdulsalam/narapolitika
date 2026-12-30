@@ -5,11 +5,13 @@ namespace App\Livewire\Dashboard\Magazines;
 use App\Models\Article;
 use App\Models\MagazineIssue;
 use App\Services\MagazineService;
+use App\Services\PublicArticleService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -58,6 +60,20 @@ class Edit extends Component
         $this->dispatch('toast', message: $publish ? 'Edisi diterbitkan.' : 'Edisi dikembalikan ke draf.', type: 'success');
     }
 
+    #[On('article-selected')]
+    public function addArticle(int $id, string $target, MagazineService $magazines, PublicArticleService $articles): void
+    {
+        if ($target !== 'magazine') {
+            return;
+        }
+
+        Gate::authorize('manage-magazine');
+
+        $added = $magazines->add($this->issue, $articles->query()->findOrFail($id));
+
+        $this->dispatch('toast', message: $added ? 'Artikel ditambahkan ke edisi.' : 'Artikel sudah ada di edisi ini.', type: $added ? 'success' : 'error');
+    }
+
     public function remove(int $id, MagazineService $magazines): void
     {
         Gate::authorize('manage-magazine');
@@ -65,11 +81,11 @@ class Edit extends Component
         $magazines->remove($this->issue, Article::findOrFail($id));
     }
 
-    public function move(int $id, int $direction, MagazineService $magazines): void
+    public function move(int $id, int $position, MagazineService $magazines): void
     {
         Gate::authorize('manage-magazine');
 
-        $magazines->move($this->issue, Article::findOrFail($id), $direction);
+        $magazines->move($this->issue, Article::findOrFail($id), $position);
     }
 
     /**

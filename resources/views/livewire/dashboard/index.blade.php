@@ -19,7 +19,7 @@
         ];
 
     $statuses = [
-        ['Terbit', $this->stats['published'], 'bg-foreground/70'],
+        ['Terbit', $this->stats['published'], 'bg-success'],
         ['Menunggu tinjauan', $this->stats['pending'], 'bg-chart-1'],
         ['Terjadwal', $this->stats['scheduled'], 'bg-muted-foreground/60'],
         ['Draf & ditolak', $this->stats['draft'], 'bg-muted-foreground/30'],
@@ -27,7 +27,7 @@
     $statusTotal = max(1, array_sum(array_column($statuses, 1)));
 @endphp
 
-<div class="grid gap-6">
+<div class="grid grid-cols-1 gap-6">
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
             <h1 class="text-2xl font-semibold tracking-tight">Ringkasan redaksi</h1>
@@ -118,12 +118,7 @@
     </div>
 
     @can('review', App\Models\Article::class)
-        @if ($this->reviewQueue->isEmpty())
-            <div class="flex items-center justify-between gap-4 rounded-xl border bg-card px-6 py-4 text-sm shadow-sm">
-                <p><span class="font-medium">Antrean tinjauan</span> <span class="text-muted-foreground">· tidak ada artikel yang menunggu</span></p>
-                <x-ui.button variant="link" size="sm" :href="route('dashboard.reviews.index')" wire:navigate>Buka tinjauan</x-ui.button>
-            </div>
-        @else
+        @if ($this->reviewQueue->isNotEmpty())
             <x-ui.card>
                 <x-ui.card.header>
                     <div class="flex items-center justify-between gap-2">

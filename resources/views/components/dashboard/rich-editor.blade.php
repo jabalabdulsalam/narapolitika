@@ -25,9 +25,9 @@
     x-data="richEditor({ content: @js($content), model: @js($model) })"
     x-on:media-selected.window="if ($event.detail.target === 'editor') insertImage($event.detail)"
     @if ($articleLinks) x-on:article-selected.window="handleArticleSelected($event.detail)" @endif
-    {{ $attributes->class('overflow-hidden rounded-md border border-input shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50') }}
+    {{ $attributes->class('overflow-clip rounded-md border border-input shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50') }}
 >
-    <div role="toolbar" aria-label="Format teks" class="flex flex-wrap items-center gap-0.5 border-b bg-muted/40 p-1">
+    <div role="toolbar" aria-label="Format teks" class="sticky top-14 z-20 flex flex-wrap items-center gap-0.5 border-b bg-muted p-1 md:top-[calc(3.5rem+var(--sticky-header-height,0px))]">
         @foreach ($buttons as $button)
             <button
                 type="button"

@@ -1,4 +1,4 @@
-<div class="grid gap-6">
+<div class="grid grid-cols-1 gap-6">
     <div>
         <h1 class="text-2xl font-semibold tracking-tight">Majalah</h1>
         <p class="text-muted-foreground">Edisi mingguan dibuat otomatis sebagai draf setiap Senin pagi dari artikel terpopuler minggu sebelumnya.</p>

@@ -53,7 +53,7 @@
                     <x-ui.button variant="ghost" size="icon" class="md:hidden" x-on:click="$dispatch('open-sheet', 'sidebar')" aria-label="Buka navigasi">
                         <x-ui.icon name="menu" />
                     </x-ui.button>
-                    <x-ui.button variant="ghost" size="icon" class="hidden md:inline-flex" x-on:click="collapsed = ! collapsed" x-bind:aria-label="collapsed ? 'Lebarkan sidebar' : 'Ciutkan sidebar'">
+                    <x-ui.button variant="ghost" size="icon" class="max-md:hidden" x-on:click="collapsed = ! collapsed" x-bind:aria-label="collapsed ? 'Lebarkan sidebar' : 'Ciutkan sidebar'">
                         <x-ui.icon name="panel-left" />
                     </x-ui.button>
                     <div class="h-4 w-px bg-border"></div>

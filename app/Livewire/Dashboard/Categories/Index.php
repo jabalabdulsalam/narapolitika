@@ -107,12 +107,12 @@ class Index extends Component
         $this->dispatch('toast', message: 'Kategori tersimpan.', type: 'success');
     }
 
-    public function move(int $id, int $direction, CategoryService $categories): void
+    public function move(int $id, int $position, CategoryService $categories): void
     {
         $category = Category::findOrFail($id);
         $this->authorize('update', $category);
 
-        $categories->move($category, $direction);
+        $categories->move($category, $position);
     }
 
     public function delete(int $id, CategoryService $categories): void

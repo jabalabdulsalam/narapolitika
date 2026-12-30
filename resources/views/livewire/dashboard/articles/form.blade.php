@@ -1,7 +1,7 @@
 @use('App\Enums\ArticleStatus')
 
-<div class="grid gap-6" @if ($this->canAutosave) wire:poll.30s="autosave" @endif>
-    <div class="flex flex-wrap items-center justify-between gap-4">
+<div class="grid grid-cols-1 gap-6" @if ($this->canAutosave) wire:poll.30s="autosave" @endif>
+    <x-dashboard.sticky-header>
         <div>
             <h1 class="text-2xl font-semibold tracking-tight">{{ $article ? 'Edit artikel' : 'Tulis artikel' }}</h1>
             <p class="flex items-center gap-2 text-muted-foreground">
@@ -13,7 +13,8 @@
                 </span>
             </p>
         </div>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+            <span wire:dirty class="text-sm text-muted-foreground">Belum disimpan</span>
             @if ($article)
                 <x-ui.button variant="outline" :href="route('dashboard.articles.preview', $article)" target="_blank">
                     <x-ui.icon name="eye" />
@@ -43,7 +44,7 @@
                 </x-ui.button>
             @endif
         </div>
-    </div>
+    </x-dashboard.sticky-header>
 
     @if ($this->rejection)
         <x-ui.alert variant="destructive" title="Artikel ditolak{{ $this->rejection->user ? ' oleh '.$this->rejection->user->name : '' }}">
@@ -72,15 +73,16 @@
             </div>
 
             <div class="grid gap-2">
-                <x-ui.label>Konten</x-ui.label>
-                <x-dashboard.rich-editor wire:key="editor-{{ $article?->id ?? 'new' }}" :content="$form->content" :article-links="true" />
-                <x-ui.field-error for="form.content" />
+                <x-ui.label for="excerpt">Ringkasan</x-ui.label>
+                <x-ui.textarea id="excerpt" wire:model="form.excerpt" rows="2" :invalid="$errors->has('form.excerpt')" />
+                <p class="text-sm text-muted-foreground">Tampil di daftar berita dan dipakai sebagai deskripsi SEO bila Deskripsi SEO kosong.</p>
+                <x-ui.field-error for="form.excerpt" />
             </div>
 
             <div class="grid gap-2">
-                <x-ui.label for="excerpt">Ringkasan</x-ui.label>
-                <x-ui.textarea id="excerpt" wire:model="form.excerpt" rows="3" :invalid="$errors->has('form.excerpt')" />
-                <x-ui.field-error for="form.excerpt" />
+                <x-ui.label>Konten</x-ui.label>
+                <x-dashboard.rich-editor wire:key="editor-{{ $article?->id ?? 'new' }}" :content="$form->content" :article-links="true" />
+                <x-ui.field-error for="form.content" />
             </div>
         </div>
 

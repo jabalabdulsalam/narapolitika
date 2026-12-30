@@ -1,4 +1,4 @@
-<div class="grid gap-6">
+<div class="grid grid-cols-1 gap-6">
     <div>
         <h1 class="text-2xl font-semibold tracking-tight">Pesan</h1>
         <p class="text-muted-foreground">Pesan dari formulir kontak situs.</p>

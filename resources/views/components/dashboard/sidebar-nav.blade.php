@@ -32,7 +32,12 @@
     $groups = array_filter(array_map(fn (array $items): array => array_filter($items, fn (array $item): bool => Route::has($item['route'])
         && (empty($item['admin']) || $user->isAdmin())
         && (empty($item['staff']) || $user->isEditorialStaff())), $groups));
-    $badges = ['dashboard.users.index' => $user->isAdmin() ? App\Models\User::query()->awaitingApproval()->count() : 0];
+    /** @var array<string, array{0: int, 1: string}> $badges count and screen-reader suffix per route */
+    $badges = [
+        'dashboard.reviews.index' => [$user->isEditorialStaff() ? App\Models\Article::query()->where('status', App\Enums\ArticleStatus::Pending)->count() : 0, 'artikel menunggu tinjauan'],
+        'dashboard.users.index' => [$user->isAdmin() ? App\Models\User::query()->awaitingApproval()->count() : 0, 'akun menunggu persetujuan'],
+        'dashboard.messages.index' => [$user->isAdmin() ? App\Models\ContactMessage::query()->whereNull('read_at')->count() : 0, 'pesan belum dibaca'],
+    ];
 @endphp
 
 <nav aria-label="Navigasi dasbor" class="flex flex-col gap-1">
@@ -50,15 +55,17 @@
             @if ($active) aria-current="page" @endif
             x-bind:title="collapsed ? @js($item['label']) : null"
             @class([
-                'flex h-9 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                'relative flex h-9 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
                 'bg-accent text-accent-foreground' => $active,
                 'text-muted-foreground hover:bg-accent hover:text-accent-foreground' => ! $active,
             ])
         >
             <x-ui.icon :name="$item['icon']" />
             <span x-show="! collapsed" class="truncate">{{ $item['label'] }}</span>
-            @if (($badges[$item['route']] ?? 0) > 0)
-                <span x-show="! collapsed" class="ml-auto rounded-full bg-primary px-1.5 text-xs text-primary-foreground" aria-label="{{ $badges[$item['route']] }} menunggu persetujuan">{{ $badges[$item['route']] }}</span>
+            @php([$badgeCount, $badgeLabel] = $badges[$item['route']] ?? [0, ''])
+            @if ($badgeCount > 0)
+                <span x-show="! collapsed" class="ml-auto rounded-full bg-primary px-1.5 text-xs text-primary-foreground"><span aria-hidden="true">{{ $badgeCount }}</span><span class="sr-only">{{ $badgeCount }} {{ $badgeLabel }}</span></span>
+                <span x-show="collapsed" class="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary" aria-hidden="true"></span>
             @endif
         </a>
     @endforeach

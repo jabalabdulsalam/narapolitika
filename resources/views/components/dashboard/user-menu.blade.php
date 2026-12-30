@@ -3,7 +3,11 @@
 <x-ui.dropdown>
     <x-slot:trigger>
         <x-ui.button variant="ghost" class="gap-2 px-2" aria-label="Menu pengguna">
-            <span class="flex size-7 items-center justify-center rounded-full bg-muted text-xs font-semibold uppercase">{{ Str::substr($user->name, 0, 1) }}</span>
+            @if ($user->avatar)
+                <img src="{{ $user->avatar->variantUrl('square') }}" alt="" class="size-7 rounded-full object-cover">
+            @else
+                <span class="flex size-7 items-center justify-center rounded-full bg-muted text-xs font-semibold uppercase">{{ Str::substr($user->name, 0, 1) }}</span>
+            @endif
             <span class="hidden max-w-32 truncate sm:inline">{{ $user->name }}</span>
             <x-ui.icon name="chevron-down" class="text-muted-foreground" />
         </x-ui.button>

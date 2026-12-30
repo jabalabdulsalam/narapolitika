@@ -55,7 +55,7 @@ test('headlines can be reordered and removed with the order closing up', functio
 
     $component = Livewire::actingAs(User::factory()->admin()->create())
         ->test(Index::class)
-        ->call('move', $third->id, -1);
+        ->call('move', $third->id, 1);
 
     expect([$first->fresh()->headline_order, $third->fresh()->headline_order, $second->fresh()->headline_order])->toBe([1, 2, 3]);
 

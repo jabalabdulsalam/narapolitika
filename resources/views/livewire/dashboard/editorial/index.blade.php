@@ -1,4 +1,4 @@
-<div class="grid gap-6">
+<div class="grid grid-cols-1 gap-6">
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-semibold tracking-tight">Redaksi</h1>
@@ -10,18 +10,20 @@
         </x-ui.button>
     </div>
 
-    @forelse ($this->groups as $group)
-        <x-ui.card wire:key="group-{{ $group->id }}">
+    @if ($this->groups->isEmpty())
+        <x-ui.empty-state icon="users-round" title="Belum ada grup redaksi" description="Contoh grup: Redaksi, Bisnis & Administrasi." />
+    @endif
+    <div wire:sort="moveGroup" class="grid grid-cols-1 gap-6">
+    @foreach ($this->groups as $group)
+        <x-ui.card wire:key="group-{{ $group->id }}" wire:sort:item="{{ $group->id }}">
             <x-ui.card.header>
                 <div class="flex items-center justify-between gap-2">
-                    <x-ui.card.title>{{ $group->name }}</x-ui.card.title>
+                    <div class="flex min-w-0 items-center gap-2">
+                        <x-dashboard.sort-handle />
+                        <x-ui.card.title>{{ $group->name }}</x-ui.card.title>
+                    </div>
                     <div class="flex gap-1">
-                        <x-ui.button variant="ghost" size="icon" class="size-8" wire:click="moveGroup({{ $group->id }}, -1)" :disabled="$loop->first" aria-label="Naikkan grup {{ $group->name }}">
-                            <x-ui.icon name="arrow-up" />
-                        </x-ui.button>
-                        <x-ui.button variant="ghost" size="icon" class="size-8" wire:click="moveGroup({{ $group->id }}, 1)" :disabled="$loop->last" aria-label="Turunkan grup {{ $group->name }}">
-                            <x-ui.icon name="arrow-down" />
-                        </x-ui.button>
+                        <x-dashboard.sort-buttons action="moveGroup" :id="$group->id" :index="$loop->index" :count="$loop->count" :label="'grup '.$group->name" />
                         <x-ui.button variant="ghost" size="icon" class="size-8" wire:click="editGroup({{ $group->id }})" aria-label="Ubah nama grup {{ $group->name }}">
                             <x-ui.icon name="pencil" />
                         </x-ui.button>
@@ -32,8 +34,10 @@
                 </div>
             </x-ui.card.header>
             <x-ui.card.content class="grid gap-2">
+                <div wire:sort="moveMember" class="grid grid-cols-1 gap-2">
                 @foreach ($group->members as $member)
-                    <div wire:key="member-{{ $member->id }}" class="flex items-center gap-3 rounded-md border p-2">
+                    <div wire:key="member-{{ $member->id }}" wire:sort:item="{{ $member->id }}" class="flex items-center gap-3 rounded-md border bg-card p-2">
+                        <x-dashboard.sort-handle />
                         @if ($member->photo)
                             <img src="{{ $member->photo->variantUrl('square') }}" alt="" class="size-9 shrink-0 rounded-full object-cover">
                         @else
@@ -44,12 +48,7 @@
                             <p class="truncate text-muted-foreground">{{ $member->position }}@if ($member->user) · akun {{ $member->user->name }}@endif</p>
                         </div>
                         <div class="flex shrink-0 gap-1">
-                            <x-ui.button variant="ghost" size="icon" class="size-8" wire:click="moveMember({{ $member->id }}, -1)" :disabled="$loop->first" aria-label="Naikkan {{ $member->name }}">
-                                <x-ui.icon name="arrow-up" />
-                            </x-ui.button>
-                            <x-ui.button variant="ghost" size="icon" class="size-8" wire:click="moveMember({{ $member->id }}, 1)" :disabled="$loop->last" aria-label="Turunkan {{ $member->name }}">
-                                <x-ui.icon name="arrow-down" />
-                            </x-ui.button>
+                            <x-dashboard.sort-buttons action="moveMember" :id="$member->id" :index="$loop->index" :count="$loop->count" :label="$member->name" />
                             <x-ui.button variant="ghost" size="icon" class="size-8" wire:click="editMember({{ $member->id }})" aria-label="Edit {{ $member->name }}">
                                 <x-ui.icon name="pencil" />
                             </x-ui.button>
@@ -59,6 +58,7 @@
                         </div>
                     </div>
                 @endforeach
+                </div>
                 <div>
                     <x-ui.button variant="outline" size="sm" wire:click="createMember({{ $group->id }})">
                         <x-ui.icon name="plus" />
@@ -67,9 +67,8 @@
                 </div>
             </x-ui.card.content>
         </x-ui.card>
-    @empty
-        <x-ui.empty-state icon="users-round" title="Belum ada grup redaksi" description="Contoh grup: Redaksi, Bisnis & Administrasi." />
-    @endforelse
+    @endforeach
+    </div>
 
     <x-ui.dialog name="group-form" :title="$editingGroupId ? 'Ubah nama grup' : 'Tambah grup'">
         <form wire:submit="saveGroup" class="grid gap-4">

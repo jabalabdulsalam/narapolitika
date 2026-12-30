@@ -1,6 +1,6 @@
 @use('App\Livewire\Dashboard\Profile\Index')
 
-<div class="grid max-w-3xl gap-6">
+<div class="grid max-w-3xl grid-cols-1 gap-6">
     <div>
         <h1 class="text-2xl font-semibold tracking-tight">Profil</h1>
         <p class="text-muted-foreground">Nama, foto, jabatan, dan bio tampil di halaman penulis. Email tidak ditampilkan.</p>

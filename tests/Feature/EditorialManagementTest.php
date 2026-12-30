@@ -50,7 +50,7 @@ test('members can be reordered within their group', function () {
     $first = EditorialMember::factory()->for($group, 'group')->create(['sort_order' => 0]);
     $second = EditorialMember::factory()->for($group, 'group')->create(['sort_order' => 1]);
 
-    Livewire::actingAs($this->admin)->test(Index::class)->call('moveMember', $second->id, -1);
+    Livewire::actingAs($this->admin)->test(Index::class)->call('moveMember', $second->id, 0);
 
     expect([$second->fresh()->sort_order, $first->fresh()->sort_order])->toBe([0, 1]);
 });

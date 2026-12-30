@@ -51,9 +51,9 @@ class EditorialService
         $group->delete();
     }
 
-    public function moveGroup(EditorialGroup $group, int $direction): void
+    public function moveGroup(EditorialGroup $group, int $position): void
     {
-        $this->sortOrder->move(EditorialGroup::query()->orderBy('sort_order')->orderBy('id')->get(), $group, $direction);
+        $this->sortOrder->moveTo(EditorialGroup::query()->orderBy('sort_order')->orderBy('id')->get(), $group, $position);
     }
 
     public function createMember(EditorialMemberData $data): EditorialMember
@@ -81,7 +81,7 @@ class EditorialService
         $member->delete();
     }
 
-    public function moveMember(EditorialMember $member, int $direction): void
+    public function moveMember(EditorialMember $member, int $position): void
     {
         $siblings = EditorialMember::query()
             ->where('group_id', $member->group_id)
@@ -89,7 +89,7 @@ class EditorialService
             ->orderBy('id')
             ->get();
 
-        $this->sortOrder->move($siblings, $member, $direction);
+        $this->sortOrder->moveTo($siblings, $member, $position);
     }
 
     /**
