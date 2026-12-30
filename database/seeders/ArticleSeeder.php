@@ -14,6 +14,8 @@ use App\Models\User;
 use App\Services\ContentSanitizer;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -149,7 +151,7 @@ class ArticleSeeder extends Seeder
             return $path;
         }
 
-        if (! is_file($source)) {
+        if (! is_file($source) && ! $this->downloadUpload($url, $source)) {
             $this->command?->warn("Gambar tidak ditemukan: {$relativePath}");
 
             return null;
@@ -158,5 +160,27 @@ class ArticleSeeder extends Seeder
         $disk->put($path, (string) file_get_contents($source));
 
         return $path;
+    }
+
+    /**
+     * Fetch a missing upload from narapolitika.net into data/uploads so it is bundled for later seeds.
+     */
+    private function downloadUpload(string $url, string $source): bool
+    {
+        if (! preg_match(self::UPLOADS_URL_PATTERN, $url) || str_contains($url, '..')) {
+            return false;
+        }
+
+        $response = Http::timeout(30)->get($url);
+
+        if (! $response->successful() || ! str_starts_with((string) $response->header('Content-Type'), 'image/')) {
+            return false;
+        }
+
+        File::ensureDirectoryExists(dirname($source));
+        File::put($source, $response->body());
+        $this->command?->info('Gambar diunduh: '.Str::after($source, self::UPLOADS_SOURCE));
+
+        return true;
     }
 }
