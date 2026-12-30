@@ -136,3 +136,13 @@ test('pages without their own image share the branded default Open Graph image a
 
     expect(public_path('images/og-default.png'))->toBeFile();
 });
+
+test('public pages fall back to the bundled favicon and always offer an Apple touch icon', function () {
+    Setting::where('key', 'favicon_media_id')->delete();
+
+    $this->get(route('home'))
+        ->assertSee('<link rel="icon" href="'.asset('favicon.ico').'" sizes="any">', false)
+        ->assertSee('<link rel="apple-touch-icon" href="'.asset('images/apple-touch-icon.png').'">', false);
+
+    expect(filesize(public_path('favicon.ico')))->toBeGreaterThan(0);
+});

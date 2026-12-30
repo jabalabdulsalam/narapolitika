@@ -14,7 +14,10 @@
         <x-dashboard.theme-script />
         @if ($favicon)
             <link rel="icon" href="{{ $favicon->url() }}" type="{{ $favicon->mime }}">
+        @else
+            <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
         @endif
+        <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
         @if ($fonts)
             <link rel="preconnect" href="https://fonts.bunny.net">
             <link rel="stylesheet" href="https://fonts.bunny.net/css?family={{ collect($fonts)->map(fn (string $font) => Str::slug($font).':400,500,600,700')->implode('|') }}&display=swap">
