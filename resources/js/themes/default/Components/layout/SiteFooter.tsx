@@ -74,14 +74,26 @@ export default function SiteFooter({ layout }: { layout: LayoutData }) {
                 </div>
             </div>
             <div className="border-t border-white/10">
-                <div className="container-site flex items-center justify-between gap-4 py-4 text-xs text-white/60">
-                    <p>
+                <div className="container-site grid items-center justify-items-center gap-3 py-4 text-xs text-white/60 sm:grid-cols-3 sm:justify-items-stretch">
+                    <p className="text-center sm:text-left">
                         © {site.year} {publisher.company_name || site.name}. Hak cipta dilindungi.
                     </p>
+                    <a
+                        href="https://moordencreative.com"
+                        target="_blank"
+                        rel="noopener"
+                        className="inline-flex items-center gap-2 justify-self-center transition-colors hover:text-white"
+                    >
+                        Dikembangkan oleh
+                        <span className="inline-flex items-center gap-1.5 text-sm font-semibold tracking-tight text-white">
+                            <img src="/images/moorden-creative.svg" alt="" className="size-5" width={20} height={20} />
+                            Moorden Creative
+                        </span>
+                    </a>
                     <button
                         type="button"
                         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                        className="inline-flex size-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-primary"
+                        className="inline-flex size-9 items-center justify-center justify-self-center rounded-full bg-white/10 text-white hover:bg-primary sm:justify-self-end"
                         aria-label="Kembali ke atas"
                     >
                         <ArrowUp className="size-4" aria-hidden />
