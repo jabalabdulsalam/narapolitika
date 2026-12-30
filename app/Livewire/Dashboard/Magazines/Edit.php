@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Dashboard\Magazines;
 
+use App\Enums\MagazineLayout;
 use App\Models\Article;
 use App\Models\MagazineIssue;
+use App\Models\Media;
 use App\Services\MagazineService;
 use App\Services\PublicArticleService;
 use Illuminate\Contracts\View\View;
@@ -17,7 +19,7 @@ use Livewire\Attributes\Validate;
 use Livewire\Component;
 
 #[Layout('layouts.dashboard')]
-#[Title('Edit majalah')]
+#[Title('Edit e-tabloid')]
 class Edit extends Component
 {
     public MagazineIssue $issue;
@@ -72,6 +74,44 @@ class Edit extends Component
         $added = $magazines->add($this->issue, $articles->query()->findOrFail($id));
 
         $this->dispatch('toast', message: $added ? 'Artikel ditambahkan ke edisi.' : 'Artikel sudah ada di edisi ini.', type: $added ? 'success' : 'error');
+    }
+
+    /**
+     * An empty layout returns the article to the automatic template.
+     */
+    public function setLayout(int $id, string $layout, MagazineService $magazines): void
+    {
+        Gate::authorize('manage-magazine');
+
+        $article = $this->issue->articles()->findOrFail($id);
+        $magazines->setLayout($this->issue, $article, $layout === '' ? null : MagazineLayout::from($layout));
+
+        $this->dispatch('toast', message: 'Tata letak disimpan.', type: 'success');
+    }
+
+    #[On('media-selected')]
+    public function selectCover(int $id, string $target, MagazineService $magazines): void
+    {
+        if ($target !== 'magazine-cover') {
+            return;
+        }
+
+        Gate::authorize('manage-magazine');
+        $cover = Media::findOrFail($id);
+        $this->authorize('view', $cover);
+
+        $magazines->setCover($this->issue, $cover);
+        $this->issue->load('coverMedia');
+
+        $this->dispatch('toast', message: 'Sampul disimpan.', type: 'success');
+    }
+
+    public function removeCover(MagazineService $magazines): void
+    {
+        Gate::authorize('manage-magazine');
+
+        $magazines->setCover($this->issue, null);
+        $this->issue->load('coverMedia');
     }
 
     public function remove(int $id, MagazineService $magazines): void

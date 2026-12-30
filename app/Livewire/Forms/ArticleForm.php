@@ -10,6 +10,11 @@ use Livewire\Form;
 
 class ArticleForm extends Form
 {
+    /** Roughly what search results show before cutting a headline off; longer titles get a warning, not an error. */
+    public const TITLE_IDEAL_LENGTH = 70;
+
+    public const TITLE_MAX_LENGTH = 120;
+
     public string $title = '';
 
     public string $slug = '';
@@ -57,7 +62,7 @@ class ArticleForm extends Form
         $category = Rule::exists('categories', 'id')->when($this->writer?->isContributor(), fn ($rule) => $rule->where('is_open_to_contributors', true));
 
         return [
-            'title' => ['required', 'string', 'max:255'],
+            'title' => ['required', 'string', 'max:'.self::TITLE_MAX_LENGTH],
             'slug' => ['nullable', 'string', 'max:200', 'alpha_dash:ascii'],
             'content' => ['nullable', 'string', 'max:500000'],
             'categoryId' => ['required', 'integer', $category],

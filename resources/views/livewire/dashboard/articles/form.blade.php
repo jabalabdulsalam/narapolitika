@@ -55,9 +55,15 @@
 
     <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div class="grid gap-6">
-            <div class="grid gap-2">
+            <div class="grid gap-2" x-data="{ length: 0, ideal: {{ \App\Livewire\Forms\ArticleForm::TITLE_IDEAL_LENGTH }}, max: {{ \App\Livewire\Forms\ArticleForm::TITLE_MAX_LENGTH }} }" x-init="length = $refs.title.value.length">
                 <x-ui.label for="title">Judul</x-ui.label>
-                <x-ui.input id="title" wire:model.blur="form.title" class="h-11 text-lg" :invalid="$errors->has('form.title')" />
+                <x-ui.input id="title" x-ref="title" x-on:input="length = $event.target.value.length" wire:model.blur="form.title" class="h-11 text-lg" aria-describedby="title-length" :invalid="$errors->has('form.title')" />
+                <p id="title-length" role="status" class="flex items-start gap-1.5 text-sm" x-bind:class="length > max ? 'text-destructive' : (length > ideal ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground')">
+                    <x-ui.icon name="circle-alert" class="mt-0.5 size-4 shrink-0" x-show="length > ideal" x-cloak />
+                    <span x-show="length <= ideal" x-text="`${length}/${ideal} karakter. Judul ideal maksimal ${ideal} karakter.`"></span>
+                    <span x-show="length > ideal && length <= max" x-cloak x-text="`Judul agak panjang (${length} karakter). Usahakan maksimal ${ideal} karakter agar tidak terpotong di hasil pencarian Google.`"></span>
+                    <span x-show="length > max" x-cloak x-text="`Judul terlalu panjang (${length} karakter). Maksimal ${max} karakter, artikel tidak bisa disimpan sebelum dipendekkan.`"></span>
+                </p>
                 <x-ui.field-error for="form.title" />
             </div>
 

@@ -21,6 +21,7 @@ class MagazineIssueFactory extends Factory
             'title' => 'Majalah Mingguan '.$weekStart->format('o-W'),
             'slug' => $weekStart->format('o-\wW'),
             'week_start' => $weekStart,
+            'period_end' => $weekStart->addDays(6),
             'published_at' => null,
         ];
     }

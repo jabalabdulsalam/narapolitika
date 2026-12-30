@@ -8,7 +8,7 @@
             ['route' => 'dashboard.articles.index', 'label' => 'Artikel', 'icon' => 'newspaper'],
             ['route' => 'dashboard.reviews.index', 'label' => 'Tinjauan', 'icon' => 'clipboard-check', 'staff' => true],
             ['route' => 'dashboard.headlines.index', 'label' => 'Headline', 'icon' => 'star', 'staff' => true],
-            ['route' => 'dashboard.magazines.index', 'label' => 'Majalah', 'icon' => 'book-open', 'staff' => true],
+            ['route' => 'dashboard.magazines.index', 'label' => 'E-Tabloid', 'icon' => 'book-open', 'staff' => true],
             ['route' => 'dashboard.media.index', 'label' => 'Media', 'icon' => 'image'],
             ['route' => 'dashboard.categories.index', 'label' => 'Kategori', 'icon' => 'folder', 'admin' => true],
             ['route' => 'dashboard.tags.index', 'label' => 'Tag', 'icon' => 'tag', 'admin' => true],

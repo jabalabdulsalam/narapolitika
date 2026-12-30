@@ -52,6 +52,7 @@ class PublicLayoutService
             year: now()->year,
             homeUrl: route('home'),
             searchUrl: route('search'),
+            magazineUrl: route('magazines.index', absolute: false),
             feedUrl: route('feed'),
             dashboardUrl: route('dashboard.index'),
         );

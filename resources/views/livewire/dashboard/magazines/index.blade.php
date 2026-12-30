@@ -1,11 +1,11 @@
 <div class="grid grid-cols-1 gap-6">
     <div>
-        <h1 class="text-2xl font-semibold tracking-tight">Majalah</h1>
-        <p class="text-muted-foreground">Edisi mingguan dibuat otomatis sebagai draf setiap Senin pagi dari artikel terpopuler minggu sebelumnya.</p>
+        <h1 class="text-2xl font-semibold tracking-tight">E-Tabloid</h1>
+        <p class="text-muted-foreground">Edisi bulanan dibuat otomatis sebagai draf setiap tanggal 1 pagi dari artikel terpopuler bulan sebelumnya.</p>
     </div>
 
     @if ($this->issues->isEmpty())
-        <x-ui.empty-state icon="book-open" title="Belum ada edisi" description="Edisi pertama muncul Senin depan, setelah ada artikel terbit." />
+        <x-ui.empty-state icon="book-open" title="Belum ada edisi" description="Edisi pertama muncul tanggal 1 bulan depan, setelah ada artikel terbit." />
     @else
         <x-ui.table>
             <thead>

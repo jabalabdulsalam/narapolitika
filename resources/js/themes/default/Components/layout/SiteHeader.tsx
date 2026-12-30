@@ -56,7 +56,7 @@ export default function SiteHeader({ layout }: { layout: LayoutData }) {
                         <SearchForm action={site.searchUrl} id="header-search-mobile" autoFocus onSubmitted={() => setSearchOpen(false)} />
                     </div>
                 )}
-                <MainNav main={mainMenu} />
+                <MainNav main={mainMenu} magazineUrl={site.magazineUrl} />
             </div>
             <MobileMenu open={menuOpen} onClose={closeMenu} site={site} main={mainMenu} secondary={[...menus.secondary, ...menus.topbar]} />
         </header>

@@ -10,4 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('articles:publish-scheduled')->everyMinute()->withoutOverlapping();
 Schedule::command('contributors:prune-unverified')->daily();
-Schedule::command('magazine:generate')->weeklyOn(1, '06:00');
+Schedule::command('magazine:generate')->monthlyOn(1, '06:00');
