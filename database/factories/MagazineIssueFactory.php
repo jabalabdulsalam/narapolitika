@@ -18,7 +18,7 @@ class MagazineIssueFactory extends Factory
         $weekStart = now()->startOfWeek()->subWeeks(fake()->unique()->numberBetween(1, 1000))->toImmutable();
 
         return [
-            'title' => 'Majalah Mingguan '.$weekStart->format('o-W'),
+            'title' => 'E-Tabloid '.$weekStart->format('o-W'),
             'slug' => $weekStart->format('o-\wW'),
             'week_start' => $weekStart,
             'period_end' => $weekStart->addDays(6),
