@@ -27,8 +27,10 @@ Route::middleware([HandleInertiaRequests::class, CountSiteVisit::class])->group(
     Route::get('/tag/{slug}', TagController::class)->name('tags.show');
     Route::get('/author/{username}', AuthorController::class)->name('authors.show');
     Route::get('/search', SearchController::class)->middleware('throttle:search')->name('search');
-    Route::get('/majalah', [MagazineController::class, 'index'])->name('magazines.index');
-    Route::get('/majalah/{slug}', [MagazineController::class, 'show'])->name('magazines.show');
+    Route::get('/e-tabloid', [MagazineController::class, 'index'])->name('magazines.index');
+    Route::get('/e-tabloid/{slug}', [MagazineController::class, 'show'])->name('magazines.show');
+    Route::permanentRedirect('/majalah', '/e-tabloid');
+    Route::permanentRedirect('/majalah/{slug}', '/e-tabloid/{slug}');
     Route::get('/redaksi', [PageController::class, 'redaksi'])->name('pages.redaksi');
     Route::get('/kontak', [PageController::class, 'contact'])->name('pages.contact');
     Route::post('/kontak', ContactController::class)->middleware('throttle:contact')->name('contact.store');

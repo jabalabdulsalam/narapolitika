@@ -4,32 +4,46 @@ namespace App\Services;
 
 use App\DTOs\Public\MagazineIssueCardData;
 use App\DTOs\Public\MagazineIssueData;
+use App\Enums\MagazineLayout;
 use App\Models\Article;
 use App\Models\MagazineIssue;
+use App\Models\Media;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Weekly magazine issues compiled from the most-read articles published in a Monday–Sunday week.
+ * Monthly magazine issues compiled from the most-read articles published in a calendar month.
  */
 class MagazineService
 {
-    public const MAX_ARTICLES = 30;
+    public const MAX_ARTICLES = 50;
+
+    public function __construct(private ArticleContentRenderer $renderer) {}
 
     /**
-     * Creates the draft issue for the week starting on the given Monday; returns null when it already exists or the week has no articles.
+     * First day of the latest calendar month that has fully ended by the given day.
      */
-    public function generate(CarbonInterface $weekStart): ?MagazineIssue
+    public function lastCompletedPeriodStart(CarbonInterface $today): CarbonImmutable
     {
-        $weekStart = $weekStart->toImmutable()->startOfWeek();
+        return $today->toImmutable()->startOfMonth()->subMonthNoOverflow();
+    }
 
-        if (MagazineIssue::query()->whereDate('week_start', $weekStart)->exists()) {
+    /**
+     * Creates the draft issue for the month containing the given day; returns null when it already exists or the month has no articles.
+     */
+    public function generate(CarbonInterface $month): ?MagazineIssue
+    {
+        $periodStart = $month->toImmutable()->startOfMonth();
+        $periodEnd = $periodStart->endOfMonth();
+
+        if (MagazineIssue::query()->whereDate('week_start', $periodStart)->exists()) {
             return null;
         }
 
         $articleIds = Article::query()
             ->published()
-            ->whereBetween('published_at', [$weekStart, $weekStart->endOfWeek()])
+            ->whereBetween('published_at', [$periodStart, $periodEnd])
             ->orderByDesc('views_count')
             ->latest('published_at')
             ->limit(self::MAX_ARTICLES)
@@ -39,11 +53,12 @@ class MagazineService
             return null;
         }
 
-        return DB::transaction(function () use ($weekStart, $articleIds): MagazineIssue {
+        return DB::transaction(function () use ($periodStart, $periodEnd, $articleIds): MagazineIssue {
             $issue = MagazineIssue::create([
-                'title' => 'Majalah Mingguan '.$weekStart->translatedFormat('d M').' – '.$weekStart->endOfWeek()->translatedFormat('d M Y'),
-                'slug' => $weekStart->format('o-\wW'),
-                'week_start' => $weekStart,
+                'title' => 'E-Tabloid '.$periodStart->translatedFormat('F Y'),
+                'slug' => $periodStart->format('Y-m'),
+                'week_start' => $periodStart,
+                'period_end' => $periodEnd->startOfDay(),
             ]);
 
             $issue->articles()->attach($articleIds->values()->mapWithKeys(fn (int $id, int $index): array => [$id => ['position' => $index + 1]]));
@@ -55,6 +70,19 @@ class MagazineService
     public function rename(MagazineIssue $issue, string $title): void
     {
         $issue->update(['title' => $title]);
+    }
+
+    /**
+     * Null returns the article to the automatic template.
+     */
+    public function setLayout(MagazineIssue $issue, Article $article, ?MagazineLayout $layout): void
+    {
+        $issue->articles()->updateExistingPivot($article->id, ['layout' => $layout?->value]);
+    }
+
+    public function setCover(MagazineIssue $issue, ?Media $cover): void
+    {
+        $issue->update(['cover_media_id' => $cover?->id]);
     }
 
     public function setPublished(MagazineIssue $issue, bool $published): void
@@ -97,22 +125,31 @@ class MagazineService
     }
 
     /**
-     * Published issues, newest week first.
+     * Published issues, newest first, each numbered within its year ("Edisi 3 · 2027").
      *
-     * shortcut: no pagination (one issue per week); paginate once the archive grows past a few years.
+     * shortcut: no pagination (one issue per month); paginate once the archive grows past a few years.
+     * shortcut: numbers count published issues only, so publishing an older draft later renumbers that year; store the number if editors need it fixed.
      *
      * @return list<MagazineIssueCardData>
      */
     public function publishedIssues(): array
     {
-        return MagazineIssue::query()
+        $issues = MagazineIssue::query()
             ->published()
             ->withCount(['articles' => fn ($query) => $query->published()])
-            ->with(['articles' => fn ($query) => $query->published()->with('featuredMedia')->limit(1)])
+            ->with(['coverMedia', 'articles' => fn ($query) => $query->published()->with('featuredMedia')->limit(1)])
             ->orderByDesc('week_start')
-            ->get()
-            ->map(fn (MagazineIssue $issue): MagazineIssueCardData => MagazineIssueCardData::fromModel($issue))
-            ->all();
+            ->get();
+
+        $countPerYear = [];
+        $editions = $issues->sortBy('week_start')->mapWithKeys(function (MagazineIssue $issue) use (&$countPerYear): array {
+            $year = $issue->week_start->year;
+            $countPerYear[$year] = ($countPerYear[$year] ?? 0) + 1;
+
+            return [$issue->id => $countPerYear[$year]];
+        });
+
+        return $issues->map(fn (MagazineIssue $issue): MagazineIssueCardData => MagazineIssueCardData::fromModel($issue, $editions[$issue->id]))->all();
     }
 
     public function publishedIssue(string $slug): MagazineIssueData
@@ -120,10 +157,10 @@ class MagazineService
         $issue = MagazineIssue::query()
             ->published()
             ->where('slug', $slug)
-            ->with(['articles' => fn ($query) => $query->published()->with(['category', 'featuredMedia'])])
+            ->with(['coverMedia', 'articles' => fn ($query) => $query->published()->with(['category', 'featuredMedia'])])
             ->firstOrFail();
 
-        return MagazineIssueData::fromModel($issue);
+        return MagazineIssueData::fromModel($issue, fn (Article $article): string => $this->renderer->render($article->content)->html);
     }
 
     /**

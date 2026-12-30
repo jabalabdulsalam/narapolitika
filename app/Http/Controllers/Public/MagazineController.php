@@ -14,7 +14,7 @@ class MagazineController extends Controller
     {
         return Inertia::render('Magazine/Index', [
             'issues' => $magazines->publishedIssues(),
-            'seo' => $seo->page(null, 'Majalah Mingguan', route('magazines.index')),
+            'seo' => $seo->page(null, 'E-Tabloid', route('magazines.index')),
         ]);
     }
 
@@ -24,6 +24,7 @@ class MagazineController extends Controller
 
         return Inertia::render('Magazine/Show', [
             'issue' => $issue,
+            'indexUrl' => route('magazines.index', absolute: false),
             'seo' => $seo->page(null, $issue->title, route('magazines.show', $slug)),
         ]);
     }

@@ -12,7 +12,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.dashboard')]
-#[Title('Majalah')]
+#[Title('E-Tabloid')]
 class Index extends Component
 {
     public function mount(): void

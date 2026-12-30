@@ -13,7 +13,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
     const showTicker = useThemeOption('show_ticker', true);
 
     return (
-        <div className="flex min-h-screen flex-col bg-page">
+        <div className="flex min-h-screen flex-col overflow-x-clip bg-page">
             <Seo seo={seo} fallbackTitle={layout.site.name} />
             <a href="#konten" className="sr-only z-50 rounded-md bg-surface px-4 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
                 Langsung ke konten

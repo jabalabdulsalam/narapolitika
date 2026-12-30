@@ -17,6 +17,9 @@
     --color-surface: #ffffff;
     --color-accent: #f59e0b;
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Libre Caslon Text', Georgia, serif;
+    --font-news: 'PT Serif', Georgia, serif;
+    --font-caption: 'Roboto Condensed', 'Arial Narrow', sans-serif;
     --animate-ticker: ticker 40s linear infinite;
 
     @keyframes ticker {
@@ -91,6 +94,80 @@
         & .read-also { @apply border-l-4 border-primary bg-surface py-3 pr-4 pl-5 font-bold; }
         & .read-also span { @apply mr-1 text-muted; }
         & .read-also a { @apply no-underline hover:underline; }
+    }
+
+    /* Fixed-height balanced newspaper columns; the reader's paginator relies on overflow showing up as extra columns. */
+    .magazine-body {
+        @apply overflow-hidden text-justify font-news text-[12.5px] leading-[1.12] tracking-[0.01em] text-neutral-900 hyphens-auto;
+        column-gap: 16px;
+        column-fill: balance;
+
+        & p { text-indent: 1.5em; }
+        & p[data-continued] { text-indent: 0; }
+        & :is(h2, h3, h4) { @apply text-left font-bold; break-after: avoid; }
+        & strong { @apply font-bold; }
+        & :is(figure, img, iframe, blockquote, ul, ol, .read-also, h2, h3, h4) { @apply my-[0.5em]; }
+        & :is(figure, img, iframe, .read-also) { break-inside: avoid; }
+        & img { @apply aspect-[3/2] h-auto w-full object-cover; }
+        & iframe { @apply aspect-video h-auto w-full; }
+        & figcaption { @apply mt-1 font-caption text-[10px] leading-tight text-neutral-600; }
+        & ul { @apply list-disc pl-4; }
+        & ol { @apply list-decimal pl-4; }
+        & blockquote { @apply border-l-2 border-primary pl-2 italic; }
+        & .read-also { @apply border-y border-neutral-300 py-1 text-left font-bold; }
+        & .read-also span { @apply mr-1 text-neutral-500; }
+    }
+
+    /* Article openings span all four columns; the text before them balances across the columns above. */
+    .magazine-head {
+        @apply mt-2 mb-3 border-t border-neutral-300 pt-3;
+        column-span: all;
+        break-inside: avoid;
+
+        & > h2 { @apply text-center font-display leading-[1.06] font-bold tracking-[-0.01em] hyphens-none; font-size: var(--headline); }
+        & .magazine-head__photo img { @apply m-0 h-auto w-full object-cover; }
+        & .magazine-head__photo figcaption { @apply mt-1 font-caption text-[10px] leading-tight text-neutral-600; }
+    }
+
+    .magazine-body > .magazine-head:first-child {
+        @apply mt-0 border-t-0 pt-1;
+
+        & > h2 { font-size: calc(var(--headline) * 1.2); }
+    }
+
+    .magazine-head__photo { @apply mt-3; }
+    .magazine-head--photo_top .magazine-head__photo img { @apply aspect-video; }
+    .magazine-head__media { @apply mt-3 grid gap-4; }
+    .magazine-head__media .magazine-head__photo { @apply m-0; }
+    .magazine-head__media img { aspect-ratio: 320 / 222; }
+    .magazine-head--photo_2 .magazine-head__media { grid-template-columns: 1fr 1fr; }
+    .magazine-head--photo_3 .magazine-head__media { grid-template-columns: minmax(0, 1fr) 536px; }
+    .magazine-head--flip .magazine-head__side { order: 2; }
+    .magazine-head--photo_3.magazine-head--flip .magazine-head__media { grid-template-columns: 536px minmax(0, 1fr); }
+
+    /* Sized by the photo beside it (contain: size keeps its own text out of the row height); overflow moves on to the main columns. */
+    /* Keeps its own line height so vertical justification of the page only loosens the main columns. */
+    .magazine-head__side {
+        @apply overflow-hidden text-justify leading-[1.12];
+        contain: size;
+        column-gap: 16px;
+        column-fill: balance;
+
+        & > p:first-child { text-indent: 0; }
+    }
+
+    .magazine-head--photo_2 .magazine-head__side { columns: 2; }
+    .magazine-head--photo_3 .magazine-head__side { columns: 1; }
+    .magazine-body .magazine-head__deck { @apply mt-2 text-center font-news text-[15px] leading-snug text-neutral-600 italic; text-indent: 0; }
+
+    .magazine-column-photo { break-inside: avoid; }
+    .magazine-body .magazine-column-photo img { aspect-ratio: 320 / 450; }
+    .magazine-body :is(.magazine-head, .magazine-column-photo) + p { text-indent: 0; }
+
+    .magazine-body .magazine-continued {
+        @apply mb-2 truncate font-caption text-[11px] text-neutral-500 italic;
+        column-span: all;
+        text-indent: 0;
     }
 
     .page-body {

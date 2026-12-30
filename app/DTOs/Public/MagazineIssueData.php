@@ -2,40 +2,45 @@
 
 namespace App\DTOs\Public;
 
+use App\Enums\MagazineLayout;
 use App\Models\Article;
 use App\Models\MagazineIssue;
+use Closure;
 
 /**
- * A magazine issue: the lead story, then the remaining articles grouped by category in editor order.
+ * A magazine issue laid out as a tabloid: page 1 is the uploaded cover (blank without one), then each article in editor order with its page template.
  */
 final readonly class MagazineIssueData
 {
     /**
-     * @param  list<array{category: CategoryLinkData|null, articles: list<ArticleCardData>}>  $sections
+     * @param  list<array{number: int, article: ArticleCardData, content: string, layout: string}>  $pages  Article pages, numbered from 2.
      */
     public function __construct(
         public string $title,
         public string $period,
-        public ?ArticleCardData $lead,
-        public array $sections,
+        public ?ImageData $cover,
+        public array $pages,
     ) {}
 
     /**
-     * Expects `articles.category` and `articles.featuredMedia` to be loaded.
+     * Expects `coverMedia`, `articles.category` and `articles.featuredMedia` to be loaded.
+     *
+     * @param  Closure(Article): string  $renderContent
      */
-    public static function fromModel(MagazineIssue $issue): self
+    public static function fromModel(MagazineIssue $issue, Closure $renderContent): self
     {
-        $cards = $issue->articles->map(fn (Article $article): ArticleCardData => ArticleCardData::fromModel($article));
+        $pages = $issue->articles->values()->map(fn (Article $article, int $index): array => [
+            'number' => $index + 2,
+            'article' => ArticleCardData::fromModel($article),
+            'content' => $renderContent($article),
+            'layout' => MagazineLayout::resolve(MagazineLayout::tryFrom((string) $article->pivot->layout), $index, $article->featuredMedia !== null)->value,
+        ])->all();
 
         return new self(
             title: $issue->title,
             period: $issue->periodLabel(),
-            lead: $cards->first(),
-            sections: $cards->skip(1)
-                ->groupBy(fn (ArticleCardData $card): string => $card->category->url ?? '')
-                ->map(fn ($group): array => ['category' => $group->first()->category, 'articles' => $group->values()->all()])
-                ->values()
-                ->all(),
+            cover: ImageData::fromMedia($issue->coverMedia, $issue->title),
+            pages: $pages,
         );
     }
 }

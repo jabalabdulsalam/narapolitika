@@ -176,3 +176,12 @@ test('the preview escapes the title and renders the stored content', function ()
         ->assertDontSee('<script>alert("x")</script>', false)
         ->assertSee('<p>Isi <strong>tebal</strong></p>', false);
 });
+
+test('a headline longer than the maximum cannot be saved', function () {
+    Livewire::actingAs(User::factory()->reporter()->create())
+        ->test(Form::class)
+        ->set('form.title', str_repeat('a', 121))
+        ->set('form.categoryId', (string) Category::factory()->create()->id)
+        ->call('save')
+        ->assertHasErrors(['form.title' => 'max']);
+});

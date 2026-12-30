@@ -52,6 +52,7 @@ export interface Site {
     year: number;
     homeUrl: string;
     searchUrl: string;
+    magazineUrl: string;
     feedUrl: string;
     dashboardUrl: string;
 }
@@ -227,15 +228,21 @@ export interface WidgetsData {
 
 export interface MagazineIssueCard {
     title: string;
+    headline: string | null;
     url: string;
+    edition: number;
+    year: number;
     period: string;
+    publishedDate: string;
     articleCount: number;
     cover: ImageData | null;
 }
 
+export type MagazineLayout = 'photo_1' | 'photo_2' | 'photo_3' | 'photo_top' | 'text';
+
 export interface MagazineIssue {
     title: string;
     period: string;
-    lead: ArticleCard | null;
-    sections: { category: CategoryLink | null; articles: ArticleCard[] }[];
+    cover: ImageData | null;
+    pages: { number: number; article: ArticleCard; content: string; layout: MagazineLayout }[];
 }

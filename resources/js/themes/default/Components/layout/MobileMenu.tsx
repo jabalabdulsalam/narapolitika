@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import { useEffect } from 'react';
+import MagazineButton from '../ui/MagazineButton';
 import SmartLink from '../ui/SmartLink';
 import SocialIcon from '../ui/SocialIcon';
 import SocialLinks from '../ui/SocialLinks';
@@ -48,6 +49,7 @@ export default function MobileMenu({ open, onClose, site, main, secondary }: Pro
                     </button>
                 </div>
                 <SearchForm action={site.searchUrl} id="mobile-search" onSubmitted={onClose} />
+                <MagazineButton href={site.magazineUrl} onClick={onClose} className="justify-center" />
                 <div className="flex items-center gap-2">
                     <LoginButton site={site} className="flex-1 justify-center" />
                     <LanguageMenu />

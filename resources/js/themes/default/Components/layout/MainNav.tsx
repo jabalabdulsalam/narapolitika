@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import MagazineButton from '../ui/MagazineButton';
 import SmartLink from '../ui/SmartLink';
 import type { MenuItem } from '@/types';
 
@@ -67,7 +68,7 @@ function ScrollButton({ direction, onClick }: { direction: 'left' | 'right'; onC
 /**
  * Desktop navigation in a single row; when the items overflow, arrow buttons scroll the row sideways.
  */
-export default function MainNav({ main }: { main: MenuItem[] }) {
+export default function MainNav({ main, magazineUrl }: { main: MenuItem[]; magazineUrl: string }) {
     const { url } = usePage();
     const scroller = useRef<HTMLUListElement>(null);
     const [canScroll, setCanScroll] = useState({ left: false, right: false });
@@ -105,22 +106,26 @@ export default function MainNav({ main }: { main: MenuItem[] }) {
     }
 
     return (
-        <nav aria-label="Navigasi utama" className="relative -mx-2.5 hidden md:block">
-            {canScroll.left && <ScrollButton direction="left" onClick={() => scrollBy(-1)} />}
-            <ul ref={scroller} onScroll={update} className="flex items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                {main.map((item) =>
-                    item.children.length > 0 ? (
-                        <Dropdown key={item.url + item.label} label={item.label} items={item.children} active={item.children.some((child) => isActive(url, child))} />
-                    ) : (
-                        <li key={item.url + item.label}>
-                            <SmartLink href={item.url} external={item.external} className={`${itemClass} ${isActive(url, item) ? 'text-primary' : 'text-ink'}`}>
-                                {item.label}
-                            </SmartLink>
-                        </li>
-                    ),
-                )}
-            </ul>
-            {canScroll.right && <ScrollButton direction="right" onClick={() => scrollBy(1)} />}
+        <nav aria-label="Navigasi utama" className="-mx-2.5 hidden items-center gap-3 md:flex">
+            <div className="relative min-w-0 flex-1">
+                {canScroll.left && <ScrollButton direction="left" onClick={() => scrollBy(-1)} />}
+                <ul ref={scroller} onScroll={update} className="flex items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    {main.map((item) =>
+                        item.children.length > 0 ? (
+                            <Dropdown key={item.url + item.label} label={item.label} items={item.children} active={item.children.some((child) => isActive(url, child))} />
+                        ) : (
+                            <li key={item.url + item.label}>
+                                <SmartLink href={item.url} external={item.external} className={`${itemClass} ${isActive(url, item) ? 'text-primary' : 'text-ink'}`}>
+                                    {item.label}
+                                </SmartLink>
+                            </li>
+                        ),
+                    )}
+                </ul>
+                {canScroll.right && <ScrollButton direction="right" onClick={() => scrollBy(1)} />}
+            </div>
+            <span className="h-6 w-px shrink-0 bg-line" aria-hidden />
+            <MagazineButton href={magazineUrl} className="mr-2.5" />
         </nav>
     );
 }
