@@ -122,3 +122,17 @@ test('public responses carry security headers', function () {
         ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
         ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
 });
+
+test('pages without their own image share the branded default Open Graph image as a large card', function () {
+    Article::factory()->published()->create(['slug' => 'tanpa-foto', 'featured_media_id' => null]);
+    $default = asset('images/og-default.png');
+
+    $this->get(route('home'))
+        ->assertSee('<meta data-inertia="og:image" property="og:image" content="'.$default.'">', false)
+        ->assertSee('<meta data-inertia="twitter:card" name="twitter:card" content="summary_large_image">', false);
+
+    $this->get(route('articles.show', 'tanpa-foto'))
+        ->assertInertia(fn (Assert $page) => $page->where('seo.image', $default));
+
+    expect(public_path('images/og-default.png'))->toBeFile();
+});

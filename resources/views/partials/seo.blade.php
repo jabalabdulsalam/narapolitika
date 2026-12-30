@@ -11,13 +11,11 @@
 <meta data-inertia="og:description" property="og:description" content="{{ $seo->description }}">
 <meta data-inertia="og:url" property="og:url" content="{{ $seo->canonical }}">
 <meta data-inertia="og:locale" property="og:locale" content="id_ID">
-<meta data-inertia="twitter:card" name="twitter:card" content="{{ $seo->image ? 'summary_large_image' : 'summary' }}">
+<meta data-inertia="twitter:card" name="twitter:card" content="summary_large_image">
 <meta data-inertia="twitter:title" name="twitter:title" content="{{ $seo->title }}">
 <meta data-inertia="twitter:description" name="twitter:description" content="{{ $seo->description }}">
-@if ($seo->image)
-    <meta data-inertia="og:image" property="og:image" content="{{ $seo->image }}">
-    <meta data-inertia="twitter:image" name="twitter:image" content="{{ $seo->image }}">
-@endif
+<meta data-inertia="og:image" property="og:image" content="{{ $seo->image }}">
+<meta data-inertia="twitter:image" name="twitter:image" content="{{ $seo->image }}">
 @if ($seo->publishedTime)
     <meta data-inertia="article:published_time" property="article:published_time" content="{{ $seo->publishedTime }}">
 @endif

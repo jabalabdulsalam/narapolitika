@@ -41,7 +41,6 @@ class SeoService
             description: $this->defaultDescription(),
             canonical: route('home'),
             siteName: $site->name,
-            image: $site->logoUrl,
             jsonLd: [
                 $this->organization(),
                 [

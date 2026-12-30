@@ -27,11 +27,11 @@ export default function Seo({ seo, fallbackTitle }: { seo?: SeoData | null; fall
             <meta head-key="og:description" property="og:description" content={seo.description} />
             <meta head-key="og:url" property="og:url" content={seo.canonical} />
             <meta head-key="og:locale" property="og:locale" content="id_ID" />
-            <meta head-key="twitter:card" name="twitter:card" content={seo.image ? 'summary_large_image' : 'summary'} />
+            <meta head-key="twitter:card" name="twitter:card" content="summary_large_image" />
             <meta head-key="twitter:title" name="twitter:title" content={seo.title} />
             <meta head-key="twitter:description" name="twitter:description" content={seo.description} />
-            {seo.image && <meta head-key="og:image" property="og:image" content={seo.image} />}
-            {seo.image && <meta head-key="twitter:image" name="twitter:image" content={seo.image} />}
+            <meta head-key="og:image" property="og:image" content={seo.image} />
+            <meta head-key="twitter:image" name="twitter:image" content={seo.image} />
             {seo.publishedTime && <meta head-key="article:published_time" property="article:published_time" content={seo.publishedTime} />}
             {seo.modifiedTime && <meta head-key="article:modified_time" property="article:modified_time" content={seo.modifiedTime} />}
             {seo.jsonLd.length > 0 && (
