@@ -1,7 +1,7 @@
 <div class="grid gap-6">
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-semibold tracking-tight">Beranda</h1>
+            <h1 class="text-2xl font-semibold tracking-tight">Tata Letak Beranda</h1>
             <p class="text-muted-foreground">Section kategori yang tampil di beranda setelah slider, Berita Terkini, Trending, dan Kabar Terkini.</p>
         </div>
         <x-ui.button wire:click="create">
