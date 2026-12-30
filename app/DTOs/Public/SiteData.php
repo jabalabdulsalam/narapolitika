@@ -8,6 +8,7 @@ final readonly class SiteData
      * @param  array<string, string|null>  $contact
      * @param  array<string, string|null>  $socials
      * @param  array<string, string|null>  $publisher
+     * @param  array<string, string>  $footerTitles
      */
     public function __construct(
         public string $name,
@@ -16,6 +17,7 @@ final readonly class SiteData
         public array $contact,
         public array $socials,
         public array $publisher,
+        public array $footerTitles,
         public string $today,
         public int $year,
         public string $homeUrl,

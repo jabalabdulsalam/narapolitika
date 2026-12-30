@@ -22,7 +22,7 @@
                     'bg-background shadow-sm' => $location === $locationOption->value,
                     'text-muted-foreground hover:text-foreground' => $location !== $locationOption->value,
                 ])
-            >{{ $locationOption->label() }}</button>
+            >{{ isset($footerTitles[$locationOption->value]) ? 'Footer: '.$footerTitles[$locationOption->value] : $locationOption->label() }}</button>
         @endforeach
     </div>
 

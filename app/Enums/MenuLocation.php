@@ -22,4 +22,25 @@ enum MenuLocation: string
             self::FooterNetwork => 'Footer: Jaringan Media',
         };
     }
+
+    /**
+     * @return list<self>
+     */
+    public static function footer(): array
+    {
+        return [self::FooterInfo, self::FooterService, self::FooterNetwork];
+    }
+
+    /**
+     * Footer column heading used until an admin sets one in Pengaturan.
+     */
+    public function defaultFooterTitle(): ?string
+    {
+        return match ($this) {
+            self::FooterInfo => 'Informasi',
+            self::FooterService => 'Layanan',
+            self::FooterNetwork => 'Jaringan Media',
+            default => null,
+        };
+    }
 }

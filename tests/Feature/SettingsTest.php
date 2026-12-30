@@ -5,6 +5,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Services\SettingService;
 use Database\Seeders\SettingSeeder;
+use Inertia\Testing\AssertableInertia;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -44,4 +45,24 @@ test('settings reject keys outside the known fields', function () {
         ->assertHasErrors('socials');
 
     expect(Setting::firstWhere('key', 'socials')->value)->not->toHaveKey('evil');
+});
+
+test('admins can rename the footer menu columns and blank ones fall back to the defaults', function () {
+    Livewire::actingAs($this->admin)
+        ->test(Index::class)
+        ->set('footerTitles.footer_info', 'Tentang Kami')
+        ->set('footerTitles.footer_service', '')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $this->get(route('home'))->assertInertia(fn (AssertableInertia $page) => $page
+        ->where('layout.site.footerTitles', ['footer_info' => 'Tentang Kami', 'footer_service' => 'Layanan', 'footer_network' => 'Jaringan Media']));
+});
+
+test('footer menu column titles are limited in length', function () {
+    Livewire::actingAs($this->admin)
+        ->test(Index::class)
+        ->set('footerTitles.footer_info', str_repeat('a', 41))
+        ->call('save')
+        ->assertHasErrors(['footerTitles.footer_info']);
 });
