@@ -103,3 +103,13 @@ test('seeder creates menus in every location, sections, editorial groups, and se
         expect(Menu::where('location', $location)->exists())->toBeTrue("Missing {$location->value} menu");
     }
 });
+
+test('article seeder only downloads images from the narapolitika.net uploads folder', function () {
+    $seeder = app(ArticleSeeder::class);
+    $download = fn (string $url) => (new ReflectionMethod($seeder, 'downloadUpload'))->invoke($seeder, $url, sys_get_temp_dir().'/never-written.jpg');
+    $copy = fn (string $url) => (new ReflectionMethod($seeder, 'copyUpload'))->invoke($seeder, $url);
+
+    expect($download('https://evil.test/x?u=https://narapolitika.net/wp-content/uploads/a.jpg'))->toBeFalse()
+        ->and($copy('https://narapolitika.net/wp-content/uploads/../../.env.jpg'))->toBeNull()
+        ->and($copy('https://narapolitika.net/wp-content/uploads/2026/12/shell.php'))->toBeNull();
+});

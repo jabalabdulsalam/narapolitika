@@ -9,6 +9,7 @@ use App\Models\Article;
 use App\Models\ArticleStatusLog;
 use App\Models\Category;
 use App\Models\Media;
+use App\Models\SlugRedirect;
 use App\Models\Tag;
 use App\Models\User;
 use App\Services\ContentSanitizer;
@@ -32,6 +33,10 @@ class ArticleSeeder extends Seeder
 
     private const UPLOADS_URL_PATTERN = '#https?://narapolitika\.net/wp-content/uploads/[^"\'\s]+#';
 
+    private const DOWNLOADABLE_URL_PATTERN = '#^https?://narapolitika\.net/wp-content/uploads/[^?\#]+$#';
+
+    private const IMAGE_PATH_PATTERN = '#^[\w./-]+\.(jpe?g|png|gif|webp)$#i';
+
     public function __construct(private ContentSanitizer $sanitizer) {}
 
     public function run(): void
@@ -42,10 +47,13 @@ class ArticleSeeder extends Seeder
         $categories = Category::all()->keyBy('slug');
         $tags = Tag::all()->keyBy('slug');
         $attachments = $export->attachments();
-        $isFreshImport = ! Article::withTrashed()->exists();
+        $existingSlugs = Article::withTrashed()->pluck('slug')
+            ->merge(SlugRedirect::pluck('old_slug'))
+            ->flip();
+        $isFreshImport = $existingSlugs->isEmpty();
 
         foreach ($export->posts() as $post) {
-            if (Article::withTrashed()->where('slug', $post['slug'])->exists()) {
+            if ($existingSlugs->has($post['slug'])) {
                 continue;
             }
 
@@ -147,6 +155,12 @@ class ArticleSeeder extends Seeder
         $path = 'media/wp/'.$relativePath;
         $disk = Storage::disk(self::DISK);
 
+        if (str_contains($relativePath, '..') || ! preg_match(self::IMAGE_PATH_PATTERN, $relativePath)) {
+            $this->command?->warn("Gambar ditolak: {$relativePath}");
+
+            return null;
+        }
+
         if ($disk->exists($path)) {
             return $path;
         }
@@ -167,11 +181,11 @@ class ArticleSeeder extends Seeder
      */
     private function downloadUpload(string $url, string $source): bool
     {
-        if (! preg_match(self::UPLOADS_URL_PATTERN, $url) || str_contains($url, '..')) {
+        if (! preg_match(self::DOWNLOADABLE_URL_PATTERN, $url)) {
             return false;
         }
 
-        $response = Http::timeout(30)->get($url);
+        $response = Http::withoutRedirecting()->timeout(30)->get($url);
 
         if (! $response->successful() || ! str_starts_with((string) $response->header('Content-Type'), 'image/')) {
             return false;
