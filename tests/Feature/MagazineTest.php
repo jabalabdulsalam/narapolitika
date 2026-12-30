@@ -145,6 +145,7 @@ test('editors can choose a page layout and a cover, and the public reader receiv
 
     $this->get(route('magazines.show', $issue->slug))->assertInertia(fn (Assert $page) => $page
         ->where('issue.cover.large', $cover->variantUrl('large'))
+        ->where('seo.image', $cover->variantUrl('large'))
         ->where('issue.pages.0.layout', MagazineLayout::PhotoTwoColumns->value)
         ->where('issue.pages.1.layout', MagazineLayout::PhotoTop->value));
 });
@@ -207,4 +208,13 @@ test('the migration turns legacy weekly issues into monthly ones, merging when t
         ->slug->toBe('2026-w49')
         ->title->toBe('E-Tabloid Desember 2026')
         ->periodLabel()->toBe('Desember 2026');
+});
+
+test('an issue without a cover is shared with its lead article photo', function () {
+    $issue = MagazineIssue::factory()->published()->create();
+    $lead = Article::factory()->published()->create(['featured_media_id' => Media::factory()]);
+    $issue->articles()->attach($lead->id, ['position' => 1]);
+
+    $this->get(route('magazines.show', $issue->slug))
+        ->assertSee('property="og:image" content="'.$lead->featuredMedia->variantUrl('large').'"', false);
 });
