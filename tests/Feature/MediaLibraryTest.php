@@ -2,6 +2,7 @@
 
 use App\Livewire\Dashboard\Media\Index;
 use App\Livewire\Dashboard\Media\Picker;
+use App\Models\Article;
 use App\Models\Media;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -27,6 +28,8 @@ test('uploading an image stores it under a random name and generates WebP varian
         ->width->toBe(1600)
         ->height->toBe(900)
         ->path->not->toContain('foto-saya')
+        ->path->toEndWith('.webp')
+        ->mime->toBe('image/webp')
         ->and(array_keys($media->variants))->toEqualCanonicalizing(['large', 'landscape', 'square', 'portrait']);
 
     Storage::disk('public')->assertExists([$media->path, ...array_values($media->variants)]);
@@ -114,4 +117,25 @@ test('the library can be searched by alt text and filtered to images missing alt
         ->set('missingAlt', true)
         ->assertSee('Tanpa teks alternatif')
         ->assertDontSee('Pasar murah');
+});
+
+test('the convert command replaces non-WebP originals and rewrites inline references to them', function () {
+    $image = UploadedFile::fake()->image('lama.jpg', 800, 600);
+    Storage::disk('public')->put('media/wp/lama.jpg', file_get_contents($image->getRealPath()));
+    $media = Media::factory()->create(['path' => 'media/wp/lama.jpg', 'mime' => 'image/jpeg']);
+    $sharingFile = Media::factory()->create(['path' => 'media/wp/lama.jpg', 'mime' => 'image/jpeg']);
+    $missing = Media::factory()->create(['path' => 'media/wp/hilang.png', 'mime' => 'image/png']);
+    $article = Article::factory()->create(['content' => '<p><img src="/storage/media/wp/lama.jpg"></p>']);
+
+    $this->artisan('media:convert-webp')->assertSuccessful();
+
+    expect($media->fresh())
+        ->path->toBe('media/wp/lama.webp')
+        ->mime->toBe('image/webp')
+        ->width->toBe(800)
+        ->and($sharingFile->fresh()->path)->toBe('media/wp/lama.webp')
+        ->and($missing->fresh()->path)->toBe('media/wp/hilang.png')
+        ->and($article->fresh()->content)->toBe('<p><img src="/storage/media/wp/lama.webp"></p>');
+    expect(getimagesizefromstring(Storage::disk('public')->get('media/wp/lama.webp'))['mime'])->toBe('image/webp');
+    Storage::disk('public')->assertMissing('media/wp/lama.jpg');
 });

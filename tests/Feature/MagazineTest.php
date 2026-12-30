@@ -173,3 +173,22 @@ test('old /majalah links redirect permanently to the e-tabloid', function () {
     $this->get('/majalah')->assertRedirect('/e-tabloid')->assertStatus(301);
     $this->get('/majalah/2026-12')->assertRedirect('/e-tabloid/2026-12')->assertStatus(301);
 });
+
+test('the migration turns legacy weekly issues into monthly ones, merging when the month already has an issue', function () {
+    $november = MagazineIssue::factory()->create(['title' => 'E-Tabloid November 2026', 'slug' => '2026-11', 'week_start' => '2026-11-01', 'period_end' => '2026-11-30']);
+    $inNovember = Article::factory()->published()->create();
+    $november->articles()->attach($inNovember->id, ['position' => 1]);
+    $mergedWeek = MagazineIssue::factory()->create(['slug' => '2026-w46', 'week_start' => '2026-11-09', 'period_end' => '2026-11-15']);
+    $moved = Article::factory()->published()->create();
+    $mergedWeek->articles()->attach([$inNovember->id => ['position' => 1], $moved->id => ['position' => 2]]);
+    $decemberWeek = MagazineIssue::factory()->published()->create(['title' => 'E-Tabloid 30 Nov – 06 Des 2026', 'slug' => '2026-w49', 'week_start' => '2026-11-30', 'period_end' => '2026-12-06']);
+
+    (require database_path('migrations/2026_12_30_225605_convert_legacy_weekly_magazine_issues_to_monthly.php'))->up();
+
+    expect(MagazineIssue::find($mergedWeek->id))->toBeNull()
+        ->and($november->articles()->orderBy('position')->pluck('articles.id')->all())->toBe([$inNovember->id, $moved->id])
+        ->and($decemberWeek->fresh())
+        ->slug->toBe('2026-w49')
+        ->title->toBe('E-Tabloid Desember 2026')
+        ->periodLabel()->toBe('Desember 2026');
+});
