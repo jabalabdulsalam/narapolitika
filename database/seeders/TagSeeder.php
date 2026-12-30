@@ -10,7 +10,7 @@ class TagSeeder extends Seeder
     public function run(): void
     {
         foreach ((new WordPressExport)->tags() as $slug => $name) {
-            Tag::create(['name' => $name, 'slug' => $slug]);
+            Tag::firstOrCreate(['slug' => $slug], ['name' => $name]);
         }
     }
 }

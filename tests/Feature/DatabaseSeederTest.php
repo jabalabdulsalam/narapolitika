@@ -13,6 +13,8 @@ use App\Models\Menu;
 use App\Models\Page;
 use App\Models\Setting;
 use App\Models\User;
+use Database\Seeders\ArticleSeeder;
+use Database\Seeders\TagSeeder;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 
@@ -30,7 +32,7 @@ test('seeder creates an admin, active authors, and an inactive author', function
 test('seeder imports every titled WordPress post with its author, category, tags, views, and date', function () {
     $article = Article::firstWhere('slug', 'bersih-bersih-60-warga-tanjung-priok-ikuti-program-padat-karya');
 
-    expect(Article::where('status', ArticleStatus::Published)->count())->toBe(162)
+    expect(Article::where('status', ArticleStatus::Published)->count())->toBe(177)
         ->and($article->author->username)->toBe('narapolitika')
         ->and($article->category->slug)->toBe('berita')
         ->and($article->tags->pluck('slug')->all())->toEqualCanonicalizing(['dki-jakarta', 'tag-berita'])
@@ -56,6 +58,19 @@ test('seeder makes the newest illustrated articles the five headlines', function
         ->and(Article::where('is_headline', true)->whereNull('featured_media_id')->exists())->toBeFalse()
         ->and(Article::where('is_headline', true)->min('published_at'))
         ->toBeGreaterThanOrEqual(Article::where('is_headline', false)->whereNotNull('featured_media_id')->max('published_at'));
+});
+
+test('re-running the article seeder imports only posts that are not in the database yet and keeps the headlines', function () {
+    $oldest = Article::whereNotNull('published_at')->oldest('published_at')->first();
+    $oldest->forceDelete();
+    $headlineIds = Article::where('is_headline', true)->pluck('id')->all();
+    $total = Article::count();
+
+    $this->seed([TagSeeder::class, ArticleSeeder::class]);
+
+    expect(Article::count())->toBe($total + 1)
+        ->and(Article::where('slug', $oldest->slug)->exists())->toBeTrue()
+        ->and(Article::where('is_headline', true)->pluck('id')->all())->toEqualCanonicalizing($headlineIds);
 });
 
 test('seeder files posts with only the fallback category under it and others under their specific category', function () {

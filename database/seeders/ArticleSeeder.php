@@ -40,8 +40,13 @@ class ArticleSeeder extends Seeder
         $categories = Category::all()->keyBy('slug');
         $tags = Tag::all()->keyBy('slug');
         $attachments = $export->attachments();
+        $isFreshImport = ! Article::withTrashed()->exists();
 
         foreach ($export->posts() as $post) {
+            if (Article::withTrashed()->where('slug', $post['slug'])->exists()) {
+                continue;
+            }
+
             $author = $authors[Str::slug($post['author'])] ?? $admin;
             $categorySlugs = array_values(array_filter($post['categories'], fn (string $slug) => $categories->has($slug)));
             $primarySlug = collect($categorySlugs)->first(fn (string $slug) => $slug !== WordPressExport::FALLBACK_CATEGORY)
@@ -73,6 +78,11 @@ class ArticleSeeder extends Seeder
                     'to_status' => ArticleStatus::Published,
                 ]);
             }
+        }
+
+        // Headlines are only picked on a fresh import so editors' choices survive re-runs.
+        if (! $isFreshImport) {
+            return;
         }
 
         Article::where('status', ArticleStatus::Published)
