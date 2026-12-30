@@ -9,21 +9,17 @@ use Illuminate\Support\Facades\DB;
 class SortOrder
 {
     /**
-     * Swap the item with its previous (-1) or next (+1) sibling and renumber the siblings from 0.
+     * Move the item to a zero-based position among its siblings and renumber the siblings from 0.
      *
      * @param  Collection<int, covariant Model>  $siblings  Siblings in their current display order, including the item.
      */
-    public function move(Collection $siblings, Model $item, int $direction, string $column = 'sort_order'): void
+    public function moveTo(Collection $siblings, Model $item, int $position, string $column = 'sort_order'): void
     {
-        $ordered = $siblings->values()->all();
-        $index = collect($ordered)->search(fn (Model $sibling): bool => $sibling->is($item));
-        $targetIndex = $index === false ? null : $index + ($direction < 0 ? -1 : 1);
+        $ordered = self::reposition($siblings->values()->all(), fn (Model $sibling): bool => $sibling->is($item), $position);
 
-        if ($targetIndex === null || ! isset($ordered[$targetIndex])) {
+        if ($ordered === null) {
             return;
         }
-
-        [$ordered[$index], $ordered[$targetIndex]] = [$ordered[$targetIndex], $ordered[$index]];
 
         DB::transaction(function () use ($ordered, $column): void {
             foreach ($ordered as $position => $sibling) {
@@ -32,5 +28,28 @@ class SortOrder
                 }
             }
         });
+    }
+
+    /**
+     * Return the list with the matching item moved to the position (clamped to the list), or null when it is missing.
+     *
+     * @template T
+     *
+     * @param  list<T>  $items
+     * @param  callable(T): bool  $isItem
+     * @return list<T>|null
+     */
+    public static function reposition(array $items, callable $isItem, int $position): ?array
+    {
+        $index = collect($items)->search($isItem);
+
+        if ($index === false) {
+            return null;
+        }
+
+        [$item] = array_splice($items, $index, 1);
+        array_splice($items, max(0, min($position, count($items))), 0, [$item]);
+
+        return $items;
     }
 }

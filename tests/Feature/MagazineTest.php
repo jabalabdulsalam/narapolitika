@@ -48,7 +48,7 @@ test('editors can reorder, remove, and publish articles in an issue', function (
 
     Livewire::actingAs(User::factory()->editor()->create())
         ->test(Edit::class, ['issue' => $issue])
-        ->call('move', $third->id, -1)
+        ->call('move', $third->id, 1)
         ->call('remove', $first->id)
         ->call('togglePublished')
         ->assertDispatched('toast', type: 'success');
@@ -86,4 +86,35 @@ test('the public sees only published issues and only published articles in them'
         ->has('issue.sections', 0));
 
     $this->get(route('magazines.show', $draft->slug))->assertNotFound();
+});
+
+test('editors can add a published article to an issue once', function () {
+    $issue = MagazineIssue::factory()->create();
+    $existing = Article::factory()->published()->create();
+    $issue->articles()->attach($existing->id, ['position' => 1]);
+    $article = Article::factory()->published()->create();
+
+    $component = Livewire::actingAs(User::factory()->editor()->create())
+        ->test(Edit::class, ['issue' => $issue])
+        ->dispatch('article-selected', id: $article->id, title: $article->title, url: '/news/x', target: 'magazine')
+        ->assertDispatched('toast', type: 'success');
+
+    expect($issue->fresh()->articles->pluck('pivot.position', 'id')->all())->toBe([$existing->id => 1, $article->id => 2]);
+
+    $component->dispatch('article-selected', id: $article->id, title: $article->title, url: '/news/x', target: 'magazine')
+        ->assertDispatched('toast', type: 'error');
+
+    expect($issue->fresh()->articles)->toHaveCount(2);
+});
+
+test('only published articles can be added to an issue', function () {
+    $issue = MagazineIssue::factory()->create();
+    $draft = Article::factory()->create();
+
+    Livewire::actingAs(User::factory()->editor()->create())
+        ->test(Edit::class, ['issue' => $issue])
+        ->dispatch('article-selected', id: $draft->id, title: $draft->title, url: '/news/x', target: 'magazine')
+        ->assertNotFound();
+
+    expect($issue->fresh()->articles)->toBeEmpty();
 });

@@ -1,4 +1,4 @@
-<div class="grid gap-6">
+<div class="grid grid-cols-1 gap-6">
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-semibold tracking-tight">Menu</h1>
@@ -29,42 +29,20 @@
     @if ($this->items->isEmpty())
         <x-ui.empty-state icon="menu" title="Belum ada menu di lokasi ini" />
     @else
-        <div class="grid gap-2">
+        <div wire:sort="move" class="grid grid-cols-1 gap-2">
             @foreach ($this->items as $item)
-                @foreach ([$item, ...$item->children] as $menu)
-                    @php($siblings = $menu->parent_id ? $item->children : $this->items)
-                    <div wire:key="menu-{{ $menu->id }}" @class(['flex items-center gap-3 rounded-md border bg-card p-2 text-sm', 'ml-8' => $menu->parent_id])>
-                        @if ($menu->parent_id)
-                            <x-ui.icon name="corner-down-right" class="text-muted-foreground" />
-                        @endif
-                        <div class="min-w-0 flex-1">
-                            <p class="truncate font-medium">{{ $menu->label }}</p>
-                            <p class="truncate text-muted-foreground">
-                                @if ($menu->category)
-                                    Kategori: {{ $menu->category->name }}
-                                @elseif ($menu->page)
-                                    Halaman: {{ $menu->page->title }}
-                                @else
-                                    {{ $menu->url }}
-                                @endif
-                            </p>
+                <div wire:key="menu-{{ $item->id }}" wire:sort:item="{{ $item->id }}" class="grid grid-cols-1 gap-2">
+                    <x-dashboard.menu-row :menu="$item" :index="$loop->index" :count="$loop->count" />
+                    @if ($item->children->isNotEmpty())
+                        <div wire:sort="move" class="ml-8 grid grid-cols-1 gap-2">
+                            @foreach ($item->children as $child)
+                                <div wire:key="menu-{{ $child->id }}" wire:sort:item="{{ $child->id }}">
+                                    <x-dashboard.menu-row :menu="$child" :index="$loop->index" :count="$loop->count" />
+                                </div>
+                            @endforeach
                         </div>
-                        <div class="flex shrink-0 gap-1">
-                            <x-ui.button variant="ghost" size="icon" class="size-8" wire:click="move({{ $menu->id }}, -1)" :disabled="$siblings->first()->is($menu)" aria-label="Naikkan {{ $menu->label }}">
-                                <x-ui.icon name="arrow-up" />
-                            </x-ui.button>
-                            <x-ui.button variant="ghost" size="icon" class="size-8" wire:click="move({{ $menu->id }}, 1)" :disabled="$siblings->last()->is($menu)" aria-label="Turunkan {{ $menu->label }}">
-                                <x-ui.icon name="arrow-down" />
-                            </x-ui.button>
-                            <x-ui.button variant="ghost" size="icon" class="size-8" wire:click="edit({{ $menu->id }})" aria-label="Edit {{ $menu->label }}">
-                                <x-ui.icon name="pencil" />
-                            </x-ui.button>
-                            <x-ui.button variant="ghost" size="icon" class="size-8 text-destructive" wire:click="delete({{ $menu->id }})" wire:confirm="Hapus menu {{ $menu->label }}{{ $menu->parent_id ? '' : ' beserta sub-menunya' }}?" aria-label="Hapus {{ $menu->label }}">
-                                <x-ui.icon name="trash" />
-                            </x-ui.button>
-                        </div>
-                    </div>
-                @endforeach
+                    @endif
+                </div>
             @endforeach
         </div>
     @endif

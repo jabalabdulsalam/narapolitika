@@ -1,7 +1,7 @@
 @use('App\Livewire\Dashboard\Settings\Index')
 
-<form wire:submit="save" class="grid max-w-3xl gap-6">
-    <div class="sticky top-14 z-30 -mx-4 -mt-4 flex flex-wrap items-center justify-between gap-4 border-b bg-background/95 px-4 py-4 backdrop-blur md:-mx-6 md:-mt-6 md:px-6">
+<form wire:submit="save" class="grid max-w-3xl grid-cols-1 gap-6">
+    <x-dashboard.sticky-header>
         <div>
             <h1 class="text-2xl font-semibold tracking-tight">Pengaturan</h1>
             <p class="text-muted-foreground">Identitas, kontak, media sosial, penerbit, dan footer.</p>
@@ -13,7 +13,7 @@
                 Simpan
             </x-ui.button>
         </div>
-    </div>
+    </x-dashboard.sticky-header>
 
     <x-ui.card>
         <x-ui.card.header><x-ui.card.title>Identitas</x-ui.card.title></x-ui.card.header>

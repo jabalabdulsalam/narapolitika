@@ -1,4 +1,4 @@
-<div class="grid gap-6">
+<div class="grid grid-cols-1 gap-6">
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-semibold tracking-tight">Kategori</h1>
@@ -13,61 +13,22 @@
     @if ($this->tree->isEmpty())
         <x-ui.empty-state icon="folder" title="Belum ada kategori" />
     @else
-        <x-ui.table>
-            <thead>
-                <tr>
-                    <th>Nama</th>
-                    <th>Slug</th>
-                    <th>Artikel</th>
-                    <th>Status</th>
-                    <th class="w-40"><span class="sr-only">Aksi</span></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($this->tree as $parent)
-                    @foreach ([$parent, ...$parent->children] as $category)
-                        @php($siblings = $category->parent_id ? $parent->children : $this->tree)
-                        <tr wire:key="category-{{ $category->id }}">
-                            <td>
-                                <span @class(['flex items-center gap-2', 'pl-6 text-muted-foreground' => $category->parent_id])>
-                                    @if ($category->parent_id)
-                                        <x-ui.icon name="corner-down-right" />
-                                    @endif
-                                    @if ($category->color)
-                                        <span class="size-3 shrink-0 rounded-full" style="background-color: {{ $category->color }}"></span>
-                                    @endif
-                                    <span class="font-medium text-foreground">{{ $category->name }}</span>
-                                </span>
-                            </td>
-                            <td class="text-muted-foreground">{{ $category->slug }}</td>
-                            <td>{{ $category->articles_count }}</td>
-                            <td>
-                                <x-ui.badge :variant="$category->is_active ? 'success' : 'secondary'">{{ $category->is_active ? 'Aktif' : 'Nonaktif' }}</x-ui.badge>
-                                @if ($category->is_open_to_contributors)
-                                    <x-ui.badge variant="outline">Kontributor</x-ui.badge>
-                                @endif
-                            </td>
-                            <td>
-                                <div class="flex justify-end gap-1">
-                                    <x-ui.button variant="ghost" size="icon" class="size-8" wire:click="move({{ $category->id }}, -1)" :disabled="$siblings->first()->is($category)" aria-label="Naikkan {{ $category->name }}">
-                                        <x-ui.icon name="arrow-up" />
-                                    </x-ui.button>
-                                    <x-ui.button variant="ghost" size="icon" class="size-8" wire:click="move({{ $category->id }}, 1)" :disabled="$siblings->last()->is($category)" aria-label="Turunkan {{ $category->name }}">
-                                        <x-ui.icon name="arrow-down" />
-                                    </x-ui.button>
-                                    <x-ui.button variant="ghost" size="icon" class="size-8" wire:click="edit({{ $category->id }})" aria-label="Edit {{ $category->name }}">
-                                        <x-ui.icon name="pencil" />
-                                    </x-ui.button>
-                                    <x-ui.button variant="ghost" size="icon" class="size-8 text-destructive" wire:click="delete({{ $category->id }})" wire:confirm="Hapus kategori {{ $category->name }}?" aria-label="Hapus {{ $category->name }}">
-                                        <x-ui.icon name="trash" />
-                                    </x-ui.button>
+        <div wire:sort="move" class="grid grid-cols-1 gap-2">
+            @foreach ($this->tree as $parent)
+                <div wire:key="category-{{ $parent->id }}" wire:sort:item="{{ $parent->id }}" class="grid grid-cols-1 gap-2">
+                    <x-dashboard.category-row :category="$parent" :index="$loop->index" :count="$loop->count" />
+                    @if ($parent->children->isNotEmpty())
+                        <div wire:sort="move" class="ml-8 grid grid-cols-1 gap-2">
+                            @foreach ($parent->children as $child)
+                                <div wire:key="category-{{ $child->id }}" wire:sort:item="{{ $child->id }}">
+                                    <x-dashboard.category-row :category="$child" :index="$loop->index" :count="$loop->count" />
                                 </div>
-                            </td>
-                        </tr>
-                    @endforeach
-                @endforeach
-            </tbody>
-        </x-ui.table>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            @endforeach
+        </div>
     @endif
 
     <x-ui.dialog name="category-form" :title="$editingId ? 'Edit kategori' : 'Tambah kategori'">

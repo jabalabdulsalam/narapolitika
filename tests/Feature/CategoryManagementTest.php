@@ -68,14 +68,18 @@ test('a category that still has articles cannot be deleted', function () {
     expect($category->fresh())->not->toBeNull();
 });
 
-test('moving a category swaps it with its neighbour', function () {
+test('moving a category to a position shifts its siblings and clamps out-of-range positions', function () {
     $first = Category::factory()->create(['parent_id' => null, 'sort_order' => 0]);
     $second = Category::factory()->create(['parent_id' => null, 'sort_order' => 1]);
+    $third = Category::factory()->create(['parent_id' => null, 'sort_order' => 2]);
 
-    Livewire::actingAs(User::factory()->admin()->create())
+    $component = Livewire::actingAs(User::factory()->admin()->create())
         ->test(Index::class)
-        ->call('move', $second->id, -1);
+        ->call('move', $third->id, 0);
 
-    expect($second->fresh()->sort_order)->toBe(0)
-        ->and($first->fresh()->sort_order)->toBe(1);
+    expect([$third->fresh()->sort_order, $first->fresh()->sort_order, $second->fresh()->sort_order])->toBe([0, 1, 2]);
+
+    $component->call('move', $third->id, 99);
+
+    expect([$first->fresh()->sort_order, $second->fresh()->sort_order, $third->fresh()->sort_order])->toBe([0, 1, 2]);
 });

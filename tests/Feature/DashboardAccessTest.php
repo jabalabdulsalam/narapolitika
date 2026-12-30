@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Article;
+use App\Models\ContactMessage;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -41,4 +43,20 @@ test('admins can open admin only routes', function () {
         ->get('/_test/admin-only')
         ->assertOk()
         ->assertSee('admin area');
+});
+
+test('the sidebar counts pending reviews and unread messages for admins only', function () {
+    Article::factory()->pending()->create();
+    ContactMessage::factory()->count(2)->create(['read_at' => null]);
+    ContactMessage::factory()->create(['read_at' => now()]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('dashboard.index'))
+        ->assertSee('1 artikel menunggu tinjauan')
+        ->assertSee('2 pesan belum dibaca');
+
+    $this->actingAs(User::factory()->reporter()->create())
+        ->get(route('dashboard.index'))
+        ->assertDontSee('menunggu tinjauan</span>', false)
+        ->assertDontSee('pesan belum dibaca');
 });

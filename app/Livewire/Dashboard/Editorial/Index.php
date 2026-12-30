@@ -78,12 +78,12 @@ class Index extends Component
         $this->dispatch('toast', message: 'Grup tersimpan.', type: 'success');
     }
 
-    public function moveGroup(int $id, int $direction, EditorialService $editorial): void
+    public function moveGroup(int $id, int $position, EditorialService $editorial): void
     {
         $group = EditorialGroup::findOrFail($id);
         $this->authorize('update', $group);
 
-        $editorial->moveGroup($group, $direction);
+        $editorial->moveGroup($group, $position);
     }
 
     public function deleteGroup(int $id, EditorialService $editorial): void
@@ -174,12 +174,12 @@ class Index extends Component
         $this->dispatch('toast', message: 'Anggota tersimpan.', type: 'success');
     }
 
-    public function moveMember(int $id, int $direction, EditorialService $editorial): void
+    public function moveMember(int $id, int $position, EditorialService $editorial): void
     {
         $member = EditorialMember::findOrFail($id);
         $this->authorize('update', $member);
 
-        $editorial->moveMember($member, $direction);
+        $editorial->moveMember($member, $position);
     }
 
     public function deleteMember(int $id, EditorialService $editorial): void

@@ -22,6 +22,11 @@
     ];
     $classes = 'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-loading:opacity-60 '
         .$variants[$variant].' '.$sizes[$size];
+
+    // Icon-only buttons get their accessible name as a hover tooltip too.
+    if ($size === 'icon' && $attributes->has('aria-label') && ! $attributes->has('title')) {
+        $attributes = $attributes->merge(['title' => $attributes->get('aria-label')]);
+    }
 @endphp
 
 @if ($href)

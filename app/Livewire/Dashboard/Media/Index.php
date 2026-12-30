@@ -13,6 +13,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
@@ -26,12 +27,28 @@ class Index extends Component
     /** @var list<UploadedFile> */
     public array $uploads = [];
 
+    #[Url(except: '')]
+    public string $search = '';
+
+    #[Url(except: false)]
+    public bool $missingAlt = false;
+
     #[Locked]
     public ?int $editingId = null;
 
     public string $alt = '';
 
     public string $credit = '';
+
+    public function updatedSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedMissingAlt(): void
+    {
+        $this->resetPage();
+    }
 
     public function updatedUploads(MediaService $mediaService): void
     {
@@ -100,7 +117,14 @@ class Index extends Component
     #[Computed]
     public function items(): LengthAwarePaginator
     {
-        return $this->query()->with('user:id,name')->latest()->paginate(24);
+        return $this->query()
+            ->with('user:id,name')
+            ->when($this->search !== '', fn (Builder $query) => $query->where(fn (Builder $query) => $query
+                ->where('alt', 'like', '%'.$this->search.'%')
+                ->orWhere('credit', 'like', '%'.$this->search.'%')))
+            ->when($this->missingAlt, fn (Builder $query) => $query->where(fn (Builder $query) => $query->whereNull('alt')->orWhere('alt', '')))
+            ->latest()
+            ->paginate(24);
     }
 
     public function render(): View

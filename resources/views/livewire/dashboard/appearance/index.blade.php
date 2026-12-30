@@ -1,6 +1,6 @@
 @use('App\Enums\ThemeOptionType')
 
-<div class="grid max-w-3xl gap-6">
+<div class="grid max-w-3xl grid-cols-1 gap-6">
     <div>
         <h1 class="text-2xl font-semibold tracking-tight">Tampilan</h1>
         <p class="text-muted-foreground">Pilih tema situs publik dan atur warna, font, serta tata letaknya.</p>
@@ -9,7 +9,7 @@
     <x-ui.card>
         <x-ui.card.header>
             <x-ui.card.title>Tema</x-ui.card.title>
-            <x-ui.card.description>Tema baru dibuat sebagai folder di <code>resources/js/themes</code>.</x-ui.card.description>
+            <x-ui.card.description>Tema yang aktif dipakai di seluruh situs publik.</x-ui.card.description>
         </x-ui.card.header>
         <x-ui.card.content class="grid gap-3">
             <x-ui.field-error for="theme" />

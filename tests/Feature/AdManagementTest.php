@@ -54,3 +54,17 @@ test('the end of the schedule must come after the start', function () {
         ->call('save')
         ->assertHasErrors(['endsAt' => 'after']);
 });
+
+test('the ad list shows status from the active flag and the run dates', function () {
+    Ad::factory()->create(['name' => 'Iklan Lewat', 'is_active' => true, 'ends_at' => now()->subDay()]);
+    Ad::factory()->create(['name' => 'Iklan Nanti', 'is_active' => true, 'starts_at' => now()->addDay()]);
+    Ad::factory()->create(['name' => 'Iklan Mati', 'is_active' => false]);
+    Ad::factory()->create(['name' => 'Iklan Tayang', 'is_active' => true, 'starts_at' => null, 'ends_at' => null]);
+
+    Livewire::actingAs($this->admin)
+        ->test(Index::class)
+        ->assertSeeInOrder(['Iklan Lewat', 'Kedaluwarsa'])
+        ->assertSeeInOrder(['Iklan Nanti', 'Terjadwal'])
+        ->assertSeeInOrder(['Iklan Mati', 'Nonaktif'])
+        ->assertSeeInOrder(['Iklan Tayang', 'Aktif']);
+});

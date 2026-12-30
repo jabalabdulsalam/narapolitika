@@ -52,22 +52,15 @@ class HeadlineService
     }
 
     /**
-     * Swap the headline with the previous (-1) or next (+1) one.
+     * Move the headline to a zero-based position in the slider.
      */
-    public function move(Article $article, int $direction): void
+    public function move(Article $article, int $position): void
     {
-        $headlines = $this->current()->values();
-        $index = $headlines->search(fn (Article $headline): bool => $headline->is($article));
-        $targetIndex = $index === false ? null : $index + ($direction < 0 ? -1 : 1);
+        $ordered = SortOrder::reposition($this->current()->values()->all(), fn (Article $headline): bool => $headline->is($article), $position);
 
-        if ($targetIndex === null || ! $headlines->has($targetIndex)) {
-            return;
+        if ($ordered !== null) {
+            DB::transaction(fn () => $this->renumber(collect($ordered)));
         }
-
-        $ordered = $headlines->all();
-        [$ordered[$index], $ordered[$targetIndex]] = [$ordered[$targetIndex], $ordered[$index]];
-
-        DB::transaction(fn () => $this->renumber(collect($ordered)));
     }
 
     /**

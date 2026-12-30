@@ -120,12 +120,12 @@ class Index extends Component
         $this->dispatch('toast', message: 'Menu tersimpan.', type: 'success');
     }
 
-    public function move(int $id, int $direction, MenuService $menus): void
+    public function move(int $id, int $position, MenuService $menus): void
     {
         $menu = Menu::findOrFail($id);
         $this->authorize('update', $menu);
 
-        $menus->move($menu, $direction);
+        $menus->move($menu, $position);
     }
 
     public function delete(int $id, MenuService $menus): void

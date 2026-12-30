@@ -29,6 +29,19 @@ class Ad extends Model
     }
 
     /**
+     * Status as the public site sees it: the active flag combined with the run dates.
+     */
+    public function displayStatus(): string
+    {
+        return match (true) {
+            ! $this->is_active => 'Nonaktif',
+            $this->ends_at?->isPast() ?? false => 'Kedaluwarsa',
+            $this->starts_at?->isFuture() ?? false => 'Terjadwal',
+            default => 'Aktif',
+        };
+    }
+
+    /**
      * @return BelongsTo<Media, $this>
      */
     public function media(): BelongsTo

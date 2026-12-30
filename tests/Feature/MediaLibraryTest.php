@@ -98,3 +98,20 @@ test('the picker cannot select another user\'s media', function () {
         ->assertNotFound()
         ->assertNotDispatched('media-selected');
 });
+
+test('the library can be searched by alt text and filtered to images missing alt text', function () {
+    $admin = User::factory()->admin()->create();
+    Media::factory()->create(['alt' => 'Bupati meresmikan jembatan']);
+    Media::factory()->create(['alt' => 'Pasar murah']);
+    Media::factory()->create(['alt' => null, 'credit' => 'Foto tanpa alt']);
+
+    Livewire::actingAs($admin)
+        ->test(Index::class)
+        ->set('search', 'jembatan')
+        ->assertSee('Bupati meresmikan jembatan')
+        ->assertDontSee('Pasar murah')
+        ->set('search', '')
+        ->set('missingAlt', true)
+        ->assertSee('Tanpa teks alternatif')
+        ->assertDontSee('Pasar murah');
+});

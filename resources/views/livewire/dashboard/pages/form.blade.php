@@ -1,14 +1,15 @@
-<form wire:submit="save" class="grid gap-6">
-    <div class="flex flex-wrap items-center justify-between gap-4">
+<form wire:submit="save" class="grid grid-cols-1 gap-6">
+    <x-dashboard.sticky-header>
         <h1 class="text-2xl font-semibold tracking-tight">{{ $page ? 'Edit halaman' : 'Tambah halaman' }}</h1>
-        <div class="flex gap-2">
+        <div class="flex items-center gap-2">
+            <span wire:dirty class="text-sm text-muted-foreground">Belum disimpan</span>
             <x-ui.button variant="outline" :href="route('dashboard.pages.index')" wire:navigate>Batal</x-ui.button>
             <x-ui.button type="submit">
                 <x-ui.icon name="loader" class="animate-spin" wire:loading wire:target="save" />
                 Simpan
             </x-ui.button>
         </div>
-    </div>
+    </x-dashboard.sticky-header>
 
     <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div class="grid gap-6">

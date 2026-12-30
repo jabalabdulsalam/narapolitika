@@ -1,5 +1,5 @@
 <div>
-    <x-ui.dialog name="article-picker" :title="$target === 'read-also' ? 'Sisipkan Baca Juga' : 'Tautkan berita'" description="Cari berita yang sudah terbit berdasarkan judul." class="max-w-xl">
+    <x-ui.dialog name="article-picker" :title="match ($target) { 'read-also' => 'Sisipkan Baca Juga', 'magazine' => 'Tambah artikel ke edisi', default => 'Tautkan berita' }" description="Cari berita yang sudah terbit berdasarkan judul." class="max-w-xl">
         <div class="grid gap-4">
             <div class="relative">
                 <x-ui.icon name="search" class="absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground" />

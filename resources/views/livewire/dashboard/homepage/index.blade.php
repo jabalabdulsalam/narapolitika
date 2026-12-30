@@ -1,4 +1,4 @@
-<div class="grid gap-6">
+<div class="grid grid-cols-1 gap-6">
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-semibold tracking-tight">Tata Letak Beranda</h1>
@@ -16,30 +16,30 @@
         <x-ui.table>
             <thead>
                 <tr>
+                    <th class="w-10"><span class="sr-only">Urutan</span></th>
                     <th>Judul</th>
                     <th>Kategori</th>
                     <th>Tata letak</th>
                     <th>Jumlah</th>
-                    <th>Status</th>
                     <th class="w-40"><span class="sr-only">Aksi</span></th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody wire:sort="move">
                 @foreach ($this->sections as $section)
-                    <tr wire:key="section-{{ $section->id }}">
-                        <td class="font-medium">{{ $section->title }}</td>
+                    <tr wire:key="section-{{ $section->id }}" wire:sort:item="{{ $section->id }}">
+                        <td class="w-10 !pr-0"><x-dashboard.sort-handle /></td>
+                        <td class="font-medium">
+                            {{ $section->title }}
+                            @unless ($section->is_active)
+                                <x-ui.badge variant="secondary" class="ml-1">Nonaktif</x-ui.badge>
+                            @endunless
+                        </td>
                         <td class="text-muted-foreground">{{ $section->category?->name }}</td>
                         <td>{{ $section->layout->label() }}</td>
                         <td>{{ $section->item_limit }}</td>
-                        <td><x-ui.badge :variant="$section->is_active ? 'success' : 'secondary'">{{ $section->is_active ? 'Aktif' : 'Nonaktif' }}</x-ui.badge></td>
                         <td>
                             <div class="flex justify-end gap-1">
-                                <x-ui.button variant="ghost" size="icon" class="size-8" wire:click="move({{ $section->id }}, -1)" :disabled="$loop->first" aria-label="Naikkan {{ $section->title }}">
-                                    <x-ui.icon name="arrow-up" />
-                                </x-ui.button>
-                                <x-ui.button variant="ghost" size="icon" class="size-8" wire:click="move({{ $section->id }}, 1)" :disabled="$loop->last" aria-label="Turunkan {{ $section->title }}">
-                                    <x-ui.icon name="arrow-down" />
-                                </x-ui.button>
+                                <x-dashboard.sort-buttons :id="$section->id" :index="$loop->index" :count="$loop->count" :label="$section->title" />
                                 <x-ui.button variant="ghost" size="icon" class="size-8" wire:click="edit({{ $section->id }})" aria-label="Edit {{ $section->title }}">
                                     <x-ui.icon name="pencil" />
                                 </x-ui.button>

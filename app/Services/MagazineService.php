@@ -62,6 +62,20 @@ class MagazineService
         $issue->update(['published_at' => $published ? ($issue->published_at ?? now()) : null]);
     }
 
+    /**
+     * Appends the article to the end of the issue; returns false when it is already in it.
+     */
+    public function add(MagazineIssue $issue, Article $article): bool
+    {
+        if ($issue->articles()->where('articles.id', $article->id)->exists()) {
+            return false;
+        }
+
+        $issue->articles()->attach($article->id, ['position' => $issue->articles()->count() + 1]);
+
+        return true;
+    }
+
     public function remove(MagazineIssue $issue, Article $article): void
     {
         DB::transaction(function () use ($issue, $article): void {
@@ -71,21 +85,15 @@ class MagazineService
     }
 
     /**
-     * Swaps the article with the previous (-1) or next (+1) one.
+     * Moves the article to a zero-based position in the issue.
      */
-    public function move(MagazineIssue $issue, Article $article, int $direction): void
+    public function move(MagazineIssue $issue, Article $article, int $position): void
     {
-        $ids = $issue->articles()->pluck('articles.id')->all();
-        $index = array_search($article->id, $ids, true);
-        $target = $index === false ? null : $index + ($direction < 0 ? -1 : 1);
+        $ids = SortOrder::reposition($issue->articles()->pluck('articles.id')->all(), fn (int|string $id): bool => (int) $id === $article->id, $position);
 
-        if ($target === null || ! isset($ids[$target])) {
-            return;
+        if ($ids !== null) {
+            DB::transaction(fn () => $this->renumber($issue, $ids));
         }
-
-        [$ids[$index], $ids[$target]] = [$ids[$target], $ids[$index]];
-
-        DB::transaction(fn () => $this->renumber($issue, $ids));
     }
 
     /**

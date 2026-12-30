@@ -1,4 +1,4 @@
-<div class="grid gap-6">
+<div class="grid grid-cols-1 gap-6">
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-semibold tracking-tight">Iklan</h1>
@@ -33,7 +33,7 @@
                         <td class="whitespace-nowrap text-muted-foreground">
                             {{ $ad->starts_at?->translatedFormat('d M Y') ?? 'Sekarang' }} – {{ $ad->ends_at?->translatedFormat('d M Y') ?? 'seterusnya' }}
                         </td>
-                        <td><x-ui.badge :variant="$ad->is_active ? 'success' : 'secondary'">{{ $ad->is_active ? 'Aktif' : 'Nonaktif' }}</x-ui.badge></td>
+                        <td><x-ui.badge :variant="match ($ad->displayStatus()) { 'Aktif' => 'success', 'Terjadwal' => 'outline', default => 'secondary' }">{{ $ad->displayStatus() }}</x-ui.badge></td>
                         <td>
                             <div class="flex justify-end gap-1">
                                 <x-ui.button variant="ghost" size="icon" class="size-8" wire:click="edit({{ $ad->id }})" aria-label="Edit {{ $ad->name }}">
