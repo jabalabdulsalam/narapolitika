@@ -85,6 +85,11 @@ class MagazineService
         $issue->update(['cover_media_id' => $cover?->id]);
     }
 
+    public function delete(MagazineIssue $issue): void
+    {
+        $issue->delete();
+    }
+
     public function setPublished(MagazineIssue $issue, bool $published): void
     {
         $issue->update(['published_at' => $published ? ($issue->published_at ?? now()) : null]);

@@ -2,6 +2,7 @@
 
 use App\Enums\MagazineLayout;
 use App\Livewire\Dashboard\Magazines\Edit;
+use App\Livewire\Dashboard\Magazines\Index;
 use App\Models\Article;
 use App\Models\MagazineIssue;
 use App\Models\Media;
@@ -172,4 +173,19 @@ test('editions are numbered within their year, oldest first', function () {
 test('old /majalah links redirect permanently to the e-tabloid', function () {
     $this->get('/majalah')->assertRedirect('/e-tabloid')->assertStatus(301);
     $this->get('/majalah/2026-12')->assertRedirect('/e-tabloid/2026-12')->assertStatus(301);
+});
+
+test('editors can delete an issue without deleting its articles', function () {
+    $issue = MagazineIssue::factory()->published()->create();
+    $article = Article::factory()->published()->create();
+    $issue->articles()->attach($article->id, ['position' => 1]);
+
+    Livewire::actingAs(User::factory()->editor()->create())
+        ->test(Index::class)
+        ->assertSee(route('magazines.show', $issue->slug))
+        ->call('delete', $issue->id)
+        ->assertDispatched('toast');
+
+    expect(MagazineIssue::count())->toBe(0)
+        ->and($article->fresh())->not->toBeNull();
 });
