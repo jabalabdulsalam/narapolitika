@@ -15,7 +15,7 @@ function isActive(currentUrl: string, item: MenuItem): boolean {
     return currentUrl.startsWith(path);
 }
 
-const itemClass = 'flex h-11 items-center px-2.5 text-[17px] font-bold whitespace-nowrap hover:text-primary';
+const itemClass = 'flex h-11 items-center px-2.5 text-[15px] font-bold whitespace-nowrap hover:text-primary';
 
 function Dropdown({ label, items, active }: { label: string; items: MenuItem[]; active: boolean }) {
     const [position, setPosition] = useState<CSSProperties>({});
