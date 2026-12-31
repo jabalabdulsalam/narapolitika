@@ -230,12 +230,19 @@ export interface MagazineIssueCard {
     title: string;
     headline: string | null;
     url: string;
+    readUrl: string;
     edition: number;
     year: number;
     period: string;
     publishedDate: string;
     articleCount: number;
     cover: ImageData | null;
+}
+
+export interface MagazineIssueDetail {
+    issue: MagazineIssueCard;
+    contents: { id: number; title: string; category: string | null }[];
+    others: MagazineIssueCard[];
 }
 
 export type MagazineLayout =

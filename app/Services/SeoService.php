@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\DTOs\Public\MagazineIssueData;
+use App\DTOs\Public\MagazineIssueCardData;
 use App\DTOs\Public\SeoData;
 use App\DTOs\Public\SiteData;
 use App\Models\Article;
@@ -210,18 +210,16 @@ class SeoService
     }
 
     /**
-     * Shares show the cover, or the lead article's photo while the issue has none.
+     * Shares show the cover (or the lead article's photo while the issue has none) and point at the issue's landing page.
      */
-    public function magazineIssue(MagazineIssueData $issue, string $url): SeoData
+    public function magazineIssue(MagazineIssueCardData $issue): SeoData
     {
-        $image = $issue->cover ?? ($issue->pages[0]['article']->image ?? null);
-
         return new SeoData(
             title: $this->title($issue->title),
-            description: $this->describe("{$issue->title} dari {$this->site()->name}: ".count($issue->pages)." berita pilihan {$issue->period} dalam format tabloid digital."),
-            canonical: $url,
+            description: $this->describe("{$issue->title} dari {$this->site()->name}: {$issue->articleCount} berita pilihan {$issue->period} dalam format tabloid digital."),
+            canonical: url($issue->url),
             siteName: $this->site()->name,
-            image: $image?->large,
+            image: $issue->cover?->large,
         );
     }
 

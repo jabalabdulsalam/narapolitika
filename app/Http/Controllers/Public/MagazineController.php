@@ -20,12 +20,23 @@ class MagazineController extends Controller
 
     public function show(string $slug, MagazineService $magazines, SeoService $seo): Response
     {
-        $issue = $magazines->publishedIssue($slug);
+        $detail = $magazines->issueDetail($slug);
+
+        return Inertia::render('Magazine/Detail', [
+            'detail' => $detail,
+            'indexUrl' => route('magazines.index', absolute: false),
+            'seo' => $seo->magazineIssue($detail->issue),
+        ]);
+    }
+
+    public function read(string $slug, MagazineService $magazines, SeoService $seo): Response
+    {
+        $detail = $magazines->issueDetail($slug);
 
         return Inertia::render('Magazine/Show', [
-            'issue' => $issue,
-            'indexUrl' => route('magazines.index', absolute: false),
-            'seo' => $seo->magazineIssue($issue, route('magazines.show', $slug)),
+            'issue' => $magazines->publishedIssue($slug),
+            'closeUrl' => $detail->issue->url,
+            'seo' => $seo->magazineIssue($detail->issue),
         ]);
     }
 }
