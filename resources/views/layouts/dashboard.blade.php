@@ -19,7 +19,8 @@
         @endif
         @vite(['resources/css/dashboard.css', 'resources/js/dashboard.js'])
         @if ($brandColor)
-            <style>:root, :root.dark { --chart-1: {!! $brandColor !!}; }</style>
+            {{-- After the dashboard stylesheet so buttons, links, and focus rings follow the brand color, like the login page. --}}
+            <style>:root, :root.dark { --primary: {!! $brandColor !!}; --primary-foreground: #ffffff; --ring: {!! $brandColor !!}; --chart-1: {!! $brandColor !!}; }</style>
         @endif
         @livewireStyles
     </head>
