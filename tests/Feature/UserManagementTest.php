@@ -3,6 +3,7 @@
 use App\Enums\UserRole;
 use App\Livewire\Dashboard\Users\Index;
 use App\Models\Article;
+use App\Models\Media;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
@@ -87,4 +88,18 @@ test('admins cannot delete their own account', function () {
         ->test(Index::class)
         ->call('delete', $this->admin->id)
         ->assertForbidden();
+});
+
+test('admins can delete a user who uploaded media, keeping the media', function () {
+    $author = User::factory()->reporter()->create();
+    $avatar = Media::factory()->create(['user_id' => $author->id]);
+    $author->update(['avatar_id' => $avatar->id]);
+
+    Livewire::actingAs($this->admin)
+        ->test(Index::class)
+        ->call('delete', $author->id)
+        ->assertDispatched('toast', type: 'success');
+
+    expect($author->fresh())->toBeNull()
+        ->and($avatar->fresh())->user_id->toBeNull();
 });
