@@ -133,7 +133,7 @@
         {{ $this->articles->links('components.ui.pagination') }}
     @endif
 
-    <x-ui.dialog name="delete-selected" title="Hapus artikel terpilih?" description="Artikel yang sudah terjadwal atau dipublikasikan tidak akan ikut dihapus.">
+    <x-ui.dialog name="delete-selected" title="Hapus artikel terpilih?" description="Hanya artikel berstatus draf yang akan dihapus.">
         <div class="flex justify-end gap-2">
             <x-ui.button variant="outline" x-on:click="$dispatch('close-dialog', 'delete-selected')">Batal</x-ui.button>
             <x-ui.button variant="destructive" wire:click="deleteSelected">Hapus</x-ui.button>

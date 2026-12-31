@@ -60,7 +60,7 @@ test('bulk delete skips articles the author may no longer change', function () {
         ->and($foreign->fresh()->trashed())->toBeFalse();
 });
 
-test('a contributor can withdraw their own article under review but not a scheduled or published one', function (string $state, bool $deletable) {
+test('a contributor can delete their own draft but not an article in the editorial workflow', function (string $state, bool $deletable) {
     $contributor = User::factory()->contributor()->create();
     $article = Article::factory()->{$state}()->for($contributor, 'author')->create();
 
@@ -69,7 +69,9 @@ test('a contributor can withdraw their own article under review but not a schedu
     $deletable ? $component->assertOk() : $component->assertForbidden();
     expect($article->fresh()->trashed())->toBe($deletable);
 })->with([
-    'dalam review' => ['pending', true],
+    'draf' => ['draft', true],
+    'perlu revisi' => ['rejected', false],
+    'dalam review' => ['pending', false],
     'terjadwal' => ['scheduled', false],
     'dipublikasikan' => ['published', false],
 ]);

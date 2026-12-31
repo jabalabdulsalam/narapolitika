@@ -38,15 +38,21 @@ class ArticlePolicy
     }
 
     /**
-     * Authors may also withdraw an article still under review; once scheduled or live it belongs to the editors.
+     * Authors may delete only their drafts; once submitted the article is part of the editorial workflow.
      */
     public function delete(User $user, Article $article): Response
     {
-        if ($article->status === ArticleStatus::Pending && $this->owns($user, $article)) {
+        if ($user->isAdmin()) {
             return Response::allow();
         }
 
-        return $this->authorCanModify($user, $article);
+        if (! $this->owns($user, $article)) {
+            return Response::denyAsNotFound();
+        }
+
+        return $article->status === ArticleStatus::Draft
+            ? Response::allow()
+            : Response::deny('Hanya artikel berstatus draf yang dapat dihapus.');
     }
 
     public function submit(User $user, Article $article): Response
