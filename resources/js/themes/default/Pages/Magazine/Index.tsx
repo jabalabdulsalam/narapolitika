@@ -15,7 +15,7 @@ export default function Index({ issues }: { issues: MagazineIssueCard[] }) {
     return (
         <>
             {/* Full-bleed band breaking out of the layout container; PublicLayout clips the horizontal overflow. */}
-            <section className="-mt-6 mb-10 mx-[calc(50%-50vw)] bg-neutral-900 text-white dark:border-b dark:border-line">
+            <section className="-mt-6 mb-10 mx-[calc(50%-50vw)] bg-primary bg-[linear-gradient(to_right,rgb(255_255_255/0.1)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.1)_1px,transparent_1px)] bg-size-[40px_40px] border-t border-black/20 text-white dark:border-b dark:border-line">
                 <div className="container-site grid items-center gap-10 py-12 md:grid-cols-[minmax(0,1fr)_320px] md:py-16">
                     <div className="grid content-start justify-items-start gap-5">
                         <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-sm text-white/70">
