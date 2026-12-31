@@ -185,3 +185,24 @@ test('a headline longer than the maximum cannot be saved', function () {
         ->call('save')
         ->assertHasErrors(['form.title' => 'max']);
 });
+
+test('an autosave and a submit racing on a new article produce one article', function (string $first, string $second) {
+    $author = User::factory()->contributor()->create();
+    $category = Category::factory()->create(['is_open_to_contributors' => true]);
+
+    $component = Livewire::actingAs($author)
+        ->test(Form::class)
+        ->set('form.title', 'Opini tentang pemilu')
+        ->set('form.content', '<p>Isi opini.</p>')
+        ->set('form.categoryId', (string) $category->id);
+
+    // Both requests leave the browser before either response returns, so both carry a snapshot without the article.
+    $stale = clone $component;
+    $component->call($first);
+    $stale->call($second);
+
+    expect(Article::sole()->status)->toBe(ArticleStatus::Pending);
+})->with([
+    'autosave lands first' => ['autosave', 'submit'],
+    'submit lands first' => ['submit', 'autosave'],
+]);
