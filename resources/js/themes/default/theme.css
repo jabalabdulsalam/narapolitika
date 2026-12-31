@@ -142,8 +142,10 @@
     .magazine-head__media img { aspect-ratio: 320 / 222; }
     .magazine-head--photo_2 .magazine-head__media { grid-template-columns: 1fr 1fr; }
     .magazine-head--photo_3 .magazine-head__media { grid-template-columns: minmax(0, 1fr) 536px; }
-    .magazine-head--flip .magazine-head__side { order: 2; }
-    .magazine-head--photo_3.magazine-head--flip .magazine-head__media { grid-template-columns: 536px minmax(0, 1fr); }
+    .magazine-head__media--left .magazine-head__side { order: 2; }
+    .magazine-head--photo_3 .magazine-head__media--left { grid-template-columns: 536px minmax(0, 1fr); }
+    .magazine-head__media--column { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .magazine-head__media--column img { aspect-ratio: 320 / 450; }
 
     /* Sized by the photo beside it (contain: size keeps its own text out of the row height); overflow moves on to the main columns. */
     /* Keeps its own line height so vertical justification of the page only loosens the main columns. */

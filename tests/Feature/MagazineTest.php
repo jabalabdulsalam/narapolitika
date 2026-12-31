@@ -139,7 +139,7 @@ test('editors can choose a page layout and a cover, and the public reader receiv
 
     Livewire::actingAs(User::factory()->editor()->create())
         ->test(Edit::class, ['issue' => $issue])
-        ->call('setLayout', $second->id, MagazineLayout::PhotoTop->value)
+        ->call('setLayout', $second->id, MagazineLayout::PhotoOneColumnThird->value)
         ->dispatch('media-selected', id: $cover->id, target: 'magazine-cover')
         ->assertDispatched('toast', type: 'success');
 
@@ -147,7 +147,7 @@ test('editors can choose a page layout and a cover, and the public reader receiv
         ->where('issue.cover.large', $cover->variantUrl('large'))
         ->where('seo.image', $cover->variantUrl('large'))
         ->where('issue.pages.0.layout', MagazineLayout::PhotoTwoColumns->value)
-        ->where('issue.pages.1.layout', MagazineLayout::PhotoTop->value));
+        ->where('issue.pages.1.layout', MagazineLayout::PhotoOneColumnThird->value));
 });
 
 test('automatic layouts vary by position and articles without a photo are text only', function () {

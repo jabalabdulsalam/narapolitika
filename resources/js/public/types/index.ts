@@ -238,7 +238,17 @@ export interface MagazineIssueCard {
     cover: ImageData | null;
 }
 
-export type MagazineLayout = 'photo_1' | 'photo_2' | 'photo_3' | 'photo_top' | 'text';
+export type MagazineLayout =
+    | 'photo_1'
+    | 'photo_1_col2'
+    | 'photo_1_col3'
+    | 'photo_1_col4'
+    | 'photo_2_left'
+    | 'photo_2'
+    | 'photo_3_left'
+    | 'photo_3'
+    | 'photo_top'
+    | 'text';
 
 export interface MagazineIssue {
     title: string;
