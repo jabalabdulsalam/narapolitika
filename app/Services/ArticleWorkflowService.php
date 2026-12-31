@@ -7,8 +7,11 @@ use App\Exceptions\InvalidArticleTransition;
 use App\Models\Article;
 use App\Models\User;
 use App\Notifications\ArticleStatusChanged;
+use App\Notifications\ArticleSubmittedForReview;
 use Carbon\CarbonInterface;
+use Closure;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class ArticleWorkflowService
@@ -142,7 +145,7 @@ class ArticleWorkflowService
     }
 
     /**
-     * Email contributors when their article enters review, needs revision, or goes live.
+     * Email contributors when their article enters review, needs revision, or goes live; editors hear about new submissions.
      */
     private function notifyContributor(Article $article, ?string $note): void
     {
@@ -151,10 +154,21 @@ class ArticleWorkflowService
             return;
         }
 
+        $this->sendQuietly(fn () => $article->author->notify(new ArticleStatusChanged($article, $note)));
+
+        if ($article->status === ArticleStatus::Pending) {
+            $this->sendQuietly(fn () => Notification::route('mail', config('mail.editorial_address'))->notify(new ArticleSubmittedForReview($article)));
+        }
+    }
+
+    /**
+     * The status change is already saved; a mail outage must not undo it.
+     */
+    private function sendQuietly(Closure $send): void
+    {
         try {
-            $article->author->notify(new ArticleStatusChanged($article, $note));
+            $send();
         } catch (TransportExceptionInterface $exception) {
-            // The status change is already saved; a mail outage must not undo it.
             report($exception);
         }
     }
