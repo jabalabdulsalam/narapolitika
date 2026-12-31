@@ -46,16 +46,30 @@ test('an author cannot delete another author\'s article by id', function () {
 test('bulk delete skips articles the author may no longer change', function () {
     $author = User::factory()->reporter()->create();
     $draft = Article::factory()->draft()->for($author, 'author')->create();
-    $pending = Article::factory()->pending()->for($author, 'author')->create();
+    $published = Article::factory()->published()->for($author, 'author')->create();
     $foreign = Article::factory()->draft()->create();
 
     Livewire::actingAs($author)
         ->test(Index::class)
-        ->set('selected', [(string) $draft->id, (string) $pending->id, (string) $foreign->id])
+        ->set('selected', [(string) $draft->id, (string) $published->id, (string) $foreign->id])
         ->call('deleteSelected')
         ->assertDispatched('toast', message: '1 artikel dihapus, 2 dilewati karena tidak dapat dihapus.');
 
     expect($draft->fresh()->trashed())->toBeTrue()
-        ->and($pending->fresh()->trashed())->toBeFalse()
+        ->and($published->fresh()->trashed())->toBeFalse()
         ->and($foreign->fresh()->trashed())->toBeFalse();
 });
+
+test('a contributor can withdraw their own article under review but not a scheduled or published one', function (string $state, bool $deletable) {
+    $contributor = User::factory()->contributor()->create();
+    $article = Article::factory()->{$state}()->for($contributor, 'author')->create();
+
+    $component = Livewire::actingAs($contributor)->test(Index::class)->call('delete', $article->id);
+
+    $deletable ? $component->assertOk() : $component->assertForbidden();
+    expect($article->fresh()->trashed())->toBe($deletable);
+})->with([
+    'dalam review' => ['pending', true],
+    'terjadwal' => ['scheduled', false],
+    'dipublikasikan' => ['published', false],
+]);

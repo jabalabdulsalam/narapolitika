@@ -37,8 +37,15 @@ class ArticlePolicy
         return $user->isEditorialStaff() ? Response::allow() : $this->authorCanModify($user, $article);
     }
 
+    /**
+     * Authors may also withdraw an article still under review; once scheduled or live it belongs to the editors.
+     */
     public function delete(User $user, Article $article): Response
     {
+        if ($article->status === ArticleStatus::Pending && $this->owns($user, $article)) {
+            return Response::allow();
+        }
+
         return $this->authorCanModify($user, $article);
     }
 
