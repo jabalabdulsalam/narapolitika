@@ -73,3 +73,20 @@ test('a contributor can withdraw their own article under review but not a schedu
     'terjadwal' => ['scheduled', false],
     'dipublikasikan' => ['published', false],
 ]);
+
+test('authors see action buttons that match what they may do with each article', function (string $role) {
+    $author = User::factory()->{$role}()->create();
+    Article::factory()->draft()->for($author, 'author')->create(['title' => 'Tulisan draf']);
+    Article::factory()->published()->for($author, 'author')->create(['title' => 'Tulisan terbit']);
+
+    Livewire::actingAs($author)
+        ->test(Index::class)
+        ->assertSeeHtml('aria-label="Pratinjau Tulisan draf"')
+        ->assertSeeHtml('aria-label="Edit Tulisan draf"')
+        ->assertSeeHtml('aria-label="Ajukan Tulisan draf untuk ditinjau"')
+        ->assertSeeHtml('aria-label="Hapus Tulisan draf"')
+        ->assertSeeHtml('aria-label="Pratinjau Tulisan terbit"')
+        ->assertDontSeeHtml('aria-label="Edit Tulisan terbit"')
+        ->assertDontSeeHtml('aria-label="Hapus Tulisan terbit"')
+        ->assertDontSeeHtml('aria-label="Tarik Tulisan terbit ke draf"');
+})->with(['contributor', 'reporter']);
