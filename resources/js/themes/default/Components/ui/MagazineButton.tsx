@@ -13,7 +13,7 @@ export default function MagazineButton({ href, className = '', onClick }: { href
             href={href}
             onClick={onClick}
             aria-current={active ? 'page' : undefined}
-            className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-accent px-4 text-[15px] font-bold whitespace-nowrap text-white hover:brightness-95 aria-[current=page]:ring-2 aria-[current=page]:ring-ink aria-[current=page]:ring-offset-2 aria-[current=page]:ring-offset-surface ${className}`}
+            className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-accent px-4 text-sm font-bold whitespace-nowrap text-white hover:brightness-95 aria-[current=page]:ring-2 aria-[current=page]:ring-ink aria-[current=page]:ring-offset-2 aria-[current=page]:ring-offset-surface ${className}`}
         >
             <Newspaper className="size-4" aria-hidden />
             E-Tabloid
