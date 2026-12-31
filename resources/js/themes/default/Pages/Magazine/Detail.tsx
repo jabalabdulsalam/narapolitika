@@ -3,14 +3,27 @@ import { BookOpen, ChevronRight } from 'lucide-react';
 import { type ReactNode, useEffect } from 'react';
 import ArticleImage from '../../Components/article/ArticleImage';
 import IssueCard from '../../Components/magazine/IssueCard';
+import { usePaginatedIssue } from '../../Components/magazine/usePaginatedIssue';
 import SectionTitle from '../../Components/ui/SectionTitle';
 import PublicLayout from '../../Layouts/PublicLayout';
-import type { MagazineIssueDetail, SharedProps } from '@/types';
+import type { MagazineIssue, MagazineIssueDetail, SharedProps } from '@/types';
 
-export default function Detail({ detail, indexUrl }: { detail: MagazineIssueDetail; indexUrl: string }) {
+export default function Detail({ detail, issue: fullIssue, indexUrl }: { detail: MagazineIssueDetail; issue?: MagazineIssue; indexUrl: string }) {
     const { site } = usePage<SharedProps>().props.layout;
     const { issue, contents, others } = detail;
     const edition = `Edisi ${issue.edition} · ${issue.year}`;
+    const { pages, measurer } = usePaginatedIssue(fullIssue);
+    const startPage = new Map<number, number>();
+
+    for (const page of pages ?? []) {
+        for (const article of page.kind === 'article' ? page.heads : []) {
+            if (!startPage.has(article.id)) {
+                startPage.set(article.id, page.number);
+            }
+        }
+    }
+
+    const pending = <span className="inline-block h-3.5 w-14 animate-pulse rounded bg-soft align-middle" aria-hidden />;
 
     // Links shared before this page existed pointed at the reader with "#hal-N"; keep them opening that page.
     useEffect(() => {
@@ -44,7 +57,7 @@ export default function Detail({ detail, indexUrl }: { detail: MagazineIssueDeta
                     </p>
                     <h1 className="text-3xl leading-tight font-extrabold tracking-tight md:text-4xl">{issue.headline ?? issue.title}</h1>
                     <p className="text-sm text-muted">
-                        Terbit {issue.publishedDate} · {issue.articleCount} berita · {issue.period}
+                        Terbit {issue.publishedDate} · {pages ? `${pages.length} halaman` : pending} · {issue.articleCount} berita
                     </p>
                     <div>
                         <Link href={issue.readUrl} className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 font-bold text-white hover:brightness-95">
@@ -57,10 +70,12 @@ export default function Detail({ detail, indexUrl }: { detail: MagazineIssueDeta
                         <section className="mt-4">
                             <h2 className="mb-2 text-lg font-bold">Di edisi ini</h2>
                             <ol className="divide-y divide-line border-y border-line">
-                                {contents.map((article, index) => (
+                                {contents.map((article) => (
                                     <li key={article.id}>
                                         <Link href={`${issue.readUrl}#artikel-${article.id}`} className="flex gap-4 py-3 hover:text-primary">
-                                            <span className="w-6 shrink-0 text-sm font-bold text-muted tabular-nums">{index + 1}</span>
+                                            <span className="w-16 shrink-0 pt-0.5 text-xs font-bold text-muted uppercase tabular-nums">
+                                                {pages ? (startPage.has(article.id) ? `Hal. ${startPage.get(article.id)}` : null) : pending}
+                                            </span>
                                             <span className="grid gap-0.5">
                                                 {article.category && <span className="text-xs font-bold text-primary uppercase">{article.category}</span>}
                                                 <span className="font-semibold leading-snug">{article.title}</span>
@@ -92,6 +107,8 @@ export default function Detail({ detail, indexUrl }: { detail: MagazineIssueDeta
                     </ul>
                 </section>
             )}
+
+            {measurer}
         </div>
     );
 }

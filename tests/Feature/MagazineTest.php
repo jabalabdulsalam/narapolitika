@@ -240,5 +240,7 @@ test('the issue page lists its published articles in order and links other issue
         ])
         ->has('detail.others', 1)
         ->where('detail.others.0.url', route('magazines.show', $older->slug, absolute: false))
-        ->where('seo.canonical', route('magazines.show', $issue->slug)));
+        ->where('seo.canonical', route('magazines.show', $issue->slug))
+        ->missing('issue')
+        ->loadDeferredProps(fn (Assert $reload) => $reload->where('issue.pages.0.article.id', $lead->id)));
 });
