@@ -15,6 +15,7 @@ use App\Services\ArticleService;
 use App\Services\ArticleWorkflowService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
@@ -237,7 +238,34 @@ class Form extends Component
             ->title($this->article ? 'Edit artikel' : 'Tulis artikel');
     }
 
+    /**
+     * Autosave and a button click can leave a new form at the same time, both without an article;
+     * the first creates it and the others reuse it instead of creating a duplicate.
+     */
     private function persist(ArticleService $articles): void
+    {
+        if ($this->article) {
+            $this->write($articles);
+
+            return;
+        }
+
+        $key = 'article-form:'.$this->getId();
+
+        Cache::lock($key.':lock', 10)->block(5, function () use ($articles, $key): void {
+            $this->article = Article::find(Cache::get($key));
+
+            // Already submitted by the other request; saving again would edit a locked article.
+            if ($this->article && ! in_array($this->article->status, [ArticleStatus::Draft, ArticleStatus::Rejected], true)) {
+                return;
+            }
+
+            $this->write($articles);
+            Cache::put($key, $this->article->id, now()->addHour());
+        });
+    }
+
+    private function write(ArticleService $articles): void
     {
         if ($this->article) {
             $this->authorize('update', $this->article);
