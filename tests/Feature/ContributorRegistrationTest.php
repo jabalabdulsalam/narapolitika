@@ -29,10 +29,14 @@ function registrationPayload(array $overrides = []): array
     ];
 }
 
-test('the registration page renders', function () {
+test('the registration page renders and links to the published submission terms page', function () {
+    $termsUrl = route('pages.show', 'ketentuan-kiriman-tulisan');
+
     $this->get(route('contributors.register'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('Contributor/Register'));
+        ->assertInertia(fn (Assert $page) => $page->component('Contributor/Register')->where('termsUrl', $termsUrl));
+
+    $this->get($termsUrl)->assertOk()->assertSee('Ketentuan Kiriman Tulisan');
 });
 
 test('a visitor can register as a contributor and receives a verification email', function () {

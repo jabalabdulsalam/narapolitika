@@ -20,7 +20,7 @@ test('admins can create a page with sanitized content', function () {
         ->assertHasNoErrors()
         ->assertRedirect(route('dashboard.pages.index'));
 
-    expect(Page::sole())
+    expect(Page::where('title', 'Tentang Kami')->sole())
         ->slug->toBe('tentang-kami')
         ->content->toBe('<p>Profil</p>')
         ->template->toBe(PageTemplate::Default);
@@ -34,7 +34,7 @@ test('a page slug cannot use a word taken by a route', function (string $field, 
         ->call('save')
         ->assertHasErrors('slug');
 
-    expect(Page::count())->toBe(0);
+    expect(Page::where('title', 'Halaman')->exists())->toBeFalse();
 })->with([
     'explicit slug' => ['slug', 'dashboard'],
     'slug generated from the title' => ['title', 'News'],

@@ -21,7 +21,7 @@ class ContributorRegistrationController extends Controller
     {
         return Inertia::render('Contributor/Register', [
             'action' => route('contributors.store'),
-            'termsUrl' => route('pages.redaksi'),
+            'termsUrl' => route('pages.show', 'ketentuan-kiriman-tulisan'),
             'seo' => $seo->contributor('Daftar Kontributor', route('contributors.register')),
         ]);
     }
