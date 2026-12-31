@@ -39,14 +39,8 @@ Route::middleware([HandleInertiaRequests::class, CountSiteVisit::class])->group(
     Route::controller(ContributorRegistrationController::class)->prefix('daftar-kontributor')->name('contributors.')->group(function () {
         Route::get('/', 'create')->middleware('guest')->name('register');
         Route::post('/', 'store')->middleware(['guest', 'throttle:contributor-registration'])->name('store');
-        Route::get('/terkirim', 'registered')->name('verification.resend-form');
-        Route::post('/kirim-ulang', 'resend')->middleware('throttle:verification-resend')->name('verification.resend');
+        Route::get('/terkirim', 'registered')->name('registered');
     });
-
-    // Named like Laravel's default so the built-in VerifyEmail notification links here.
-    Route::get('/daftar-kontributor/verifikasi/{id}/{hash}', [ContributorRegistrationController::class, 'verify'])
-        ->middleware(['signed', 'throttle:6,1'])
-        ->name('verification.verify');
 });
 
 Route::get('/feed', [FeedController::class, 'rss'])->name('feed');

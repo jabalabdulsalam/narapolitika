@@ -30,7 +30,7 @@ class Index extends Component
     public string $search = '';
 
     /**
-     * '' for every account, 'pending' for verified applicants, 'unverified' for applicants without a verified email.
+     * '' for every account, 'pending' for applicants awaiting approval.
      */
     #[Url(except: '')]
     public string $status = '';
@@ -183,7 +183,6 @@ class Index extends Component
         return User::query()
             ->withCount('articles')
             ->when($this->status === 'pending', fn (Builder $query) => $query->awaitingApproval())
-            ->when($this->status === 'unverified', fn (Builder $query) => $query->unverifiedApplicants())
             ->when($this->search !== '', fn (Builder $query) => $query->where(fn (Builder $query) => $query
                 ->where('name', 'like', '%'.$this->search.'%')
                 ->orWhere('username', 'like', '%'.$this->search.'%')

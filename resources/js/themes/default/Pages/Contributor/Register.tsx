@@ -30,7 +30,7 @@ export default function Register({ action, termsUrl }: { action: string; termsUr
             </p>
 
             <section aria-label="Formulir pendaftaran" className="rounded-lg border border-line bg-surface p-5 sm:p-8">
-                <Form action={action} method="post" options={{ preserveScroll: true }} resetOnError={['password', 'password_confirmation']} className="grid gap-8">
+                <Form action={action} method="post" options={{ preserveScroll: 'errors' }} resetOnError={['password', 'password_confirmation']} className="grid gap-8">
                     {({ errors, processing }) => (
                         <>
                             <Group title="Akun">

@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 class EnsureUserIsActive
 {
     /**
-     * Log out users who lost dashboard access (deactivated, unverified, or unapproved) while their session was still open.
+     * Log out users who lost dashboard access (deactivated or unapproved) while their session was still open.
      *
      * @param  Closure(Request): (Response)  $next
      */
