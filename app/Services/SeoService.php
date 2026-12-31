@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\DTOs\Public\MagazineIssueData;
 use App\DTOs\Public\SeoData;
 use App\DTOs\Public\SiteData;
 use App\Models\Article;
@@ -205,6 +206,22 @@ class SeoService
             description: $this->describe($page?->meta_description ?: ($page ? $page->content : '') ?: $this->defaultDescription()),
             canonical: $url,
             siteName: $this->site()->name,
+        );
+    }
+
+    /**
+     * Shares show the cover, or the lead article's photo while the issue has none.
+     */
+    public function magazineIssue(MagazineIssueData $issue, string $url): SeoData
+    {
+        $image = $issue->cover ?? ($issue->pages[0]['article']->image ?? null);
+
+        return new SeoData(
+            title: $this->title($issue->title),
+            description: $this->describe("{$issue->title} dari {$this->site()->name}: ".count($issue->pages)." berita pilihan {$issue->period} dalam format tabloid digital."),
+            canonical: $url,
+            siteName: $this->site()->name,
+            image: $image?->large,
         );
     }
 
