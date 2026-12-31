@@ -15,14 +15,14 @@
             ['Pembaca artikel', $kpis['readers'], 'Artikel Anda yang dibuka'],
             ['Artikel terbit', $kpis['published'], 'Dalam periode ini'],
             ['Total dibaca', ['current' => $this->stats['views']], 'Sepanjang masa'],
-            ['Menunggu tinjauan', ['current' => $this->stats['pending']], 'Artikel Anda'],
+            ['Dalam review redaksi', ['current' => $this->stats['pending']], 'Artikel Anda'],
         ];
 
     $statuses = [
-        ['Terbit', $this->stats['published'], 'bg-success'],
-        ['Menunggu tinjauan', $this->stats['pending'], 'bg-chart-1'],
+        ['Dipublikasikan', $this->stats['published'], 'bg-success'],
+        ['Dalam review redaksi', $this->stats['pending'], 'bg-chart-1'],
         ['Terjadwal', $this->stats['scheduled'], 'bg-muted-foreground/60'],
-        ['Draf & ditolak', $this->stats['draft'], 'bg-muted-foreground/30'],
+        ['Draf & perlu revisi', $this->stats['draft'], 'bg-muted-foreground/30'],
     ];
     $statusTotal = max(1, array_sum(array_column($statuses, 1)));
 @endphp

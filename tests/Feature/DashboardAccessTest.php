@@ -52,11 +52,11 @@ test('the sidebar counts pending reviews and unread messages for admins only', f
 
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('dashboard.index'))
-        ->assertSee('1 artikel menunggu tinjauan')
+        ->assertSee('1 artikel dalam review redaksi')
         ->assertSee('2 pesan belum dibaca');
 
     $this->actingAs(User::factory()->reporter()->create())
         ->get(route('dashboard.index'))
-        ->assertDontSee('menunggu tinjauan</span>', false)
+        ->assertDontSee('dalam review redaksi</span>', false)
         ->assertDontSee('pesan belum dibaca');
 });

@@ -15,10 +15,10 @@ enum ArticleStatus: string
     {
         return match ($this) {
             self::Draft => 'Draf',
-            self::Pending => 'Menunggu Tinjauan',
+            self::Pending => 'Dalam Review Redaksi',
             self::Scheduled => 'Terjadwal',
-            self::Published => 'Terbit',
-            self::Rejected => 'Ditolak',
+            self::Published => 'Dipublikasikan',
+            self::Rejected => 'Perlu Revisi',
             self::Archived => 'Diarsipkan',
         };
     }

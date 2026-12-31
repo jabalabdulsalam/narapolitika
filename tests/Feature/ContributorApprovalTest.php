@@ -56,7 +56,11 @@ test('admins approve applicants and the applicant is emailed', function () {
         ->call('approve', $applicant->id);
 
     expect($applicant->fresh()->isApproved())->toBeTrue();
-    Notification::assertSentTo($applicant, ContributorApproved::class);
+    Notification::assertSentTo($applicant, ContributorApproved::class, function (ContributorApproved $notification) use ($applicant) {
+        $mail = implode("\n", $notification->toMail($applicant)->introLines);
+
+        return str_contains($mail, $applicant->email) && str_contains($mail, $applicant->username);
+    });
 });
 
 test('approving and rejecting still work when the email cannot be sent', function () {

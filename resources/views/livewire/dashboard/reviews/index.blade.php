@@ -7,7 +7,7 @@
     <div class="grid items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
         <div class="grid gap-6">
             <section class="grid gap-2" aria-labelledby="pending-heading">
-                <h2 id="pending-heading" class="text-sm font-medium text-muted-foreground">Menunggu tinjauan ({{ $this->pending->count() }})</h2>
+                <h2 id="pending-heading" class="text-sm font-medium text-muted-foreground">Dalam review redaksi ({{ $this->pending->count() }})</h2>
                 @forelse ($this->pending as $article)
                     <button
                         type="button"
@@ -61,8 +61,8 @@
                                 </x-ui.button>
                             </form>
                             <x-ui.button variant="destructive" class="ml-auto" x-on:click="$dispatch('open-dialog', 'reject-article')">
-                                <x-ui.icon name="x" />
-                                Tolak
+                                <x-ui.icon name="pencil" />
+                                Minta revisi
                             </x-ui.button>
                         </div>
                         <x-ui.field-error for="scheduledAt" />
@@ -90,7 +90,7 @@
                     @endif
                 </article>
 
-                <x-ui.dialog name="reject-article" title="Tolak artikel" description="Catatan akan ditampilkan kepada penulis di editor.">
+                <x-ui.dialog name="reject-article" title="Minta revisi" description="Catatan akan ditampilkan kepada penulis di editor dan dikirim lewat email.">
                     <form wire:submit="reject" class="grid gap-4">
                         <div class="grid gap-2">
                             <x-ui.label for="reject-note">Catatan</x-ui.label>
@@ -99,7 +99,7 @@
                         </div>
                         <div class="flex justify-end gap-2">
                             <x-ui.button variant="outline" x-on:click="$dispatch('close-dialog', 'reject-article')">Batal</x-ui.button>
-                            <x-ui.button type="submit" variant="destructive">Tolak artikel</x-ui.button>
+                            <x-ui.button type="submit" variant="destructive">Kirim permintaan revisi</x-ui.button>
                         </div>
                     </form>
                 </x-ui.dialog>

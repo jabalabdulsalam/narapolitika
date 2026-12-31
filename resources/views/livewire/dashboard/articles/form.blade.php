@@ -47,7 +47,7 @@
     </x-dashboard.sticky-header>
 
     @if ($this->rejection)
-        <x-ui.alert variant="destructive" title="Artikel ditolak{{ $this->rejection->user ? ' oleh '.$this->rejection->user->name : '' }}">
+        <x-ui.alert variant="destructive" title="Artikel perlu revisi{{ $this->rejection->user ? ' oleh '.$this->rejection->user->name : '' }}">
             <p class="whitespace-pre-line">{{ $this->rejection->note }}</p>
             <p class="mt-1">Perbaiki lalu ajukan kembali.</p>
         </x-ui.alert>

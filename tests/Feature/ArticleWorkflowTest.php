@@ -4,9 +4,12 @@ use App\Enums\ArticleStatus;
 use App\Exceptions\InvalidArticleTransition;
 use App\Models\Article;
 use App\Models\User;
+use App\Notifications\ArticleStatusChanged;
 use App\Services\ArticleWorkflowService;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Notification;
+use Symfony\Component\Mailer\Exception\TransportException;
 
 beforeEach(function () {
     $this->workflow = app(ArticleWorkflowService::class);
@@ -155,4 +158,45 @@ test('the scheduler command runs every minute', function () {
         ->first(fn ($event) => str_contains($event->command, 'articles:publish-scheduled'));
 
     expect($event?->expression)->toBe('* * * * *');
+});
+
+test('contributors are emailed when their article is submitted, sent back, or published', function () {
+    Notification::fake();
+    $contributor = User::factory()->contributor()->create();
+    $article = Article::factory()->draft()->create(['author_id' => $contributor->id]);
+
+    $this->workflow->submit($article, $contributor);
+    $this->workflow->reject($article, $this->admin, 'Tambahkan sumber data.');
+    $this->workflow->submit($article, $contributor);
+    $this->workflow->publish($article, $this->admin);
+
+    $sent = Notification::sent($contributor, ArticleStatusChanged::class)
+        ->map(fn (ArticleStatusChanged $notification) => $notification->toMail($contributor)->subject);
+
+    expect($sent->all())->toBe([
+        'Tulisan Anda sedang ditinjau redaksi',
+        'Tulisan Anda perlu revisi',
+        'Tulisan Anda sedang ditinjau redaksi',
+        'Tulisan Anda telah dipublikasikan',
+    ]);
+    Notification::assertSentTo($contributor, ArticleStatusChanged::class, fn (ArticleStatusChanged $notification) => $notification->note === 'Tambahkan sumber data.');
+});
+
+test('staff authors are not emailed about their own article status', function () {
+    Notification::fake();
+    $reporter = User::factory()->reporter()->create();
+
+    $this->workflow->submit(Article::factory()->draft()->create(['author_id' => $reporter->id]), $reporter);
+
+    Notification::assertNothingSent();
+});
+
+test('a mail failure does not undo the status change', function () {
+    Notification::shouldReceive('send')->andThrow(new TransportException('SMTP down'));
+    $contributor = User::factory()->contributor()->create();
+    $article = Article::factory()->draft()->create(['author_id' => $contributor->id]);
+
+    $this->workflow->submit($article, $contributor);
+
+    expect($article->fresh()->status)->toBe(ArticleStatus::Pending);
 });
