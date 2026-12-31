@@ -15,23 +15,30 @@ use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
 describe('articles', function () {
-    test('authors can modify and submit their own draft or rejected articles', function (string $state) {
+    test('authors can edit and submit their own draft or rejected articles', function (string $state) {
         $author = User::factory()->reporter()->create();
         $article = Article::factory()->{$state}()->for($author, 'author')->create();
 
-        foreach (['view', 'update', 'delete', 'submit'] as $ability) {
+        foreach (['view', 'update', 'submit'] as $ability) {
             expect($author->can($ability, $article))->toBeTrue("{$ability} on {$state}");
         }
     })->with(['draft', 'rejected']);
 
-    test('authors cannot modify their own articles once pending, scheduled, published, or archived, but may withdraw a pending one', function (string $state) {
+    test('authors can delete only their own drafts', function (string $state) {
+        $author = User::factory()->reporter()->create();
+        $article = Article::factory()->{$state}()->for($author, 'author')->create();
+
+        expect($author->can('delete', $article))->toBe($state === 'draft');
+    })->with(['draft', 'rejected', 'pending', 'scheduled', 'published', 'archived']);
+
+    test('authors cannot modify their own articles once pending, scheduled, published, or archived', function (string $state) {
         $author = User::factory()->reporter()->create();
         $article = Article::factory()->{$state}()->for($author, 'author')->create();
 
         expect($author->can('view', $article))->toBeTrue();
 
         foreach (['update', 'delete', 'submit'] as $ability) {
-            expect($author->can($ability, $article))->toBe($ability === 'delete' && $state === 'pending', "{$ability} on {$state}");
+            expect($author->can($ability, $article))->toBeFalse("{$ability} on {$state}");
         }
     })->with(['pending', 'scheduled', 'published', 'archived']);
 
