@@ -4,7 +4,7 @@
         <p class="text-muted-foreground">Artikel yang diajukan penulis, diurutkan dari yang paling lama menunggu.</p>
     </div>
 
-    <div class="grid items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
+    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
         <div class="grid gap-6">
             <section class="grid gap-2" aria-labelledby="pending-heading">
                 <h2 id="pending-heading" class="text-sm font-medium text-muted-foreground">Dalam review redaksi ({{ $this->pending->count() }})</h2>

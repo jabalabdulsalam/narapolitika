@@ -1,3 +1,5 @@
+@props(['badges'])
+
 @php
     /** @var array<string, list<array{route: string, label: string, icon: string, admin?: bool, staff?: bool}>> $groups */
     $groups = [
@@ -32,12 +34,6 @@
     $groups = array_filter(array_map(fn (array $items): array => array_filter($items, fn (array $item): bool => Route::has($item['route'])
         && (empty($item['admin']) || $user->isAdmin())
         && (empty($item['staff']) || $user->isEditorialStaff())), $groups));
-    /** @var array<string, array{0: int, 1: string}> $badges count and screen-reader suffix per route */
-    $badges = [
-        'dashboard.reviews.index' => [$user->isEditorialStaff() ? App\Models\Article::query()->where('status', App\Enums\ArticleStatus::Pending)->count() : 0, 'artikel dalam review redaksi'],
-        'dashboard.users.index' => [$user->isAdmin() ? App\Models\User::query()->awaitingApproval()->count() : 0, 'akun menunggu persetujuan'],
-        'dashboard.messages.index' => [$user->isAdmin() ? App\Models\ContactMessage::query()->whereNull('read_at')->count() : 0, 'pesan belum dibaca'],
-    ];
 @endphp
 
 <nav aria-label="Navigasi dasbor" class="flex flex-col gap-1">

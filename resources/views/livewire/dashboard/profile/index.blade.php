@@ -25,7 +25,7 @@
                     @endif
                 </div>
                 <x-ui.field-error for="avatarId" />
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div class="grid gap-2">
                         <x-ui.label for="profile-name">Nama</x-ui.label>
                         <x-ui.input id="profile-name" wire:model="name" :invalid="$errors->has('name')" />
@@ -42,7 +42,7 @@
                     <x-ui.textarea id="profile-bio" wire:model="bio" rows="4" :invalid="$errors->has('bio')" />
                     <x-ui.field-error for="bio" />
                 </div>
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     @foreach (Index::SOCIAL_FIELDS as $key => $label)
                         <div class="grid gap-2" wire:key="social-{{ $key }}">
                             <x-ui.label for="social-{{ $key }}">{{ $label }}</x-ui.label>

@@ -44,7 +44,7 @@
             <x-ui.card.header>
                 <x-ui.card.title>Pengaturan tema {{ $activeTheme->name }}</x-ui.card.title>
             </x-ui.card.header>
-            <x-ui.card.content class="grid gap-4 sm:grid-cols-2">
+            <x-ui.card.content class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 @forelse ($activeTheme->options as $option)
                     <div class="grid content-start gap-2" wire:key="option-{{ $activeTheme->slug }}-{{ $option->key }}">
                         @switch($option->type)

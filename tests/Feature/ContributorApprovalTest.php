@@ -9,7 +9,9 @@ use App\Notifications\ContributorApproved;
 use App\Services\UserService;
 use Illuminate\Contracts\Notifications\Dispatcher;
 use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 use Symfony\Component\Mailer\Exception\TransportException;
 
@@ -61,6 +63,16 @@ test('admins approve applicants and the applicant is emailed', function () {
 
         return str_contains($mail, $applicant->email) && str_contains($mail, $applicant->username);
     });
+});
+
+test('approval queues the email instead of sending it during the request', function () {
+    Queue::fake();
+    $applicant = User::factory()->contributor()->pendingApproval()->create();
+
+    app(UserService::class)->approve($applicant);
+
+    expect($applicant->fresh()->isApproved())->toBeTrue();
+    Queue::assertPushed(SendQueuedNotifications::class, fn (SendQueuedNotifications $job): bool => $job->notification instanceof ContributorApproved);
 });
 
 test('approving and rejecting still work when the email cannot be sent', function () {

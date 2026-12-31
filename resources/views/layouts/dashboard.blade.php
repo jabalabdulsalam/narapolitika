@@ -5,6 +5,13 @@
     $siteName = $settings->get('site_name', config('app.name'));
     $faviconId = $settings->get('favicon_media_id');
     $favicon = $faviconId ? App\Models\Media::find($faviconId) : null;
+    $user = auth()->user();
+    /** @var array<string, array{0: int, 1: string}> $navBadges count and screen-reader suffix per route, shared by the desktop and mobile nav */
+    $navBadges = [
+        'dashboard.reviews.index' => [$user->isEditorialStaff() ? App\Models\Article::query()->where('status', App\Enums\ArticleStatus::Pending)->count() : 0, 'artikel dalam review redaksi'],
+        'dashboard.users.index' => [$user->isAdmin() ? App\Models\User::query()->awaitingApproval()->count() : 0, 'akun menunggu persetujuan'],
+        'dashboard.messages.index' => [$user->isAdmin() ? App\Models\ContactMessage::query()->whereNull('read_at')->count() : 0, 'pesan belum dibaca'],
+    ];
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -39,13 +46,13 @@
                     </a>
                 </div>
                 <div class="flex-1 overflow-y-auto p-3">
-                    <x-dashboard.sidebar-nav />
+                    <x-dashboard.sidebar-nav :badges="$navBadges" />
                 </div>
             </aside>
 
-            <x-ui.sheet name="sidebar" title="Navigasi" class="p-3 pt-14">
-                <div x-data="{ collapsed: false }">
-                    <x-dashboard.sidebar-nav />
+            <x-ui.sheet name="sidebar" title="Navigasi" class="pt-14">
+                <div x-data="{ collapsed: false }" class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
+                    <x-dashboard.sidebar-nav :badges="$navBadges" />
                 </div>
             </x-ui.sheet>
 
