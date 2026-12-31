@@ -24,6 +24,8 @@ class MagazineController extends Controller
 
         return Inertia::render('Magazine/Detail', [
             'detail' => $detail,
+            // Only needed to lay the pages out in the browser for their page numbers, so it loads after the first paint.
+            'issue' => Inertia::defer(fn () => $magazines->publishedIssue($slug)),
             'indexUrl' => route('magazines.index', absolute: false),
             'seo' => $seo->magazineIssue($detail->issue),
         ]);

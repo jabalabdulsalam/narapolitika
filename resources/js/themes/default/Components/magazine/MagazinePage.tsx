@@ -12,11 +12,6 @@ export type PageSpec = { kind: 'cover'; number: 1 } | { kind: 'article'; number:
 const BASE_LEADING = 112;
 const MAX_LEADING = 130;
 
-export interface TocEntry {
-    page: number;
-    article: ArticleCard;
-}
-
 export interface FlowArticle {
     article: ArticleCard;
     content: string;

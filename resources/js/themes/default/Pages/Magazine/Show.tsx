@@ -1,15 +1,14 @@
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, ChevronLeft, ChevronRight, FileText, LayoutGrid, List, Maximize, Rows3, Scan, X, ZoomIn, ZoomOut } from 'lucide-react';
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import MagazinePage, { MAGAZINE_FONTS_URL, PAGE_HEIGHT, PAGE_WIDTH, type PageSpec, type TocEntry, paginateIssue } from '../../Components/magazine/MagazinePage';
+import { BookOpen, ChevronLeft, ChevronRight, FileText, Maximize, Rows3, Scan, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import MagazinePage, { PAGE_HEIGHT, PAGE_WIDTH, type PageSpec } from '../../Components/magazine/MagazinePage';
+import { usePaginatedIssue } from '../../Components/magazine/usePaginatedIssue';
 import Seo from '../../Components/layout/Seo';
 import type { MagazineIssue, SeoData, SharedProps } from '@/types';
 
 type Mode = 'spread' | 'single' | 'scroll';
 
 const ZOOM_LEVELS = [1, 1.25, 1.5, 2, 3];
-const GRID_SCALE = 0.18;
-const PAGE_FONTS = ['400 19px "Libre Caslon Text"', '700 40px "Libre Caslon Text"', 'italic 400 15px "PT Serif"', '400 11px "PT Serif"', '700 11px "PT Serif"', 'italic 400 11px "PT Serif"', '400 10px "Roboto Condensed"', '700 10px "Roboto Condensed"'];
 
 const iconButton = 'inline-flex size-9 items-center justify-center rounded-full hover:bg-soft disabled:pointer-events-none disabled:opacity-30';
 
@@ -28,27 +27,6 @@ function pagesInView(page: number, mode: Mode, total: number): number[] {
     return left + 1 <= total ? [left, left + 1] : [left];
 }
 
-/** Resolves once the page fonts are usable (or failed to load), so pagination measures the final text size. */
-async function loadPageFonts(): Promise<void> {
-    let link = document.querySelector<HTMLLinkElement>(`link[href="${MAGAZINE_FONTS_URL}"]`);
-
-    if (!link) {
-        link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: MAGAZINE_FONTS_URL });
-        document.head.append(link);
-    }
-
-    const stylesheet = link;
-
-    if (!stylesheet.sheet) {
-        await new Promise((resolve) => {
-            stylesheet.addEventListener('load', resolve, { once: true });
-            stylesheet.addEventListener('error', resolve, { once: true });
-        });
-    }
-
-    await Promise.all(PAGE_FONTS.map((font) => document.fonts.load(font))).catch(() => undefined);
-}
-
 function Scaled({ scale, children }: { scale: number; children: ReactNode }) {
     return (
         <div className="relative shrink-0 overflow-hidden" style={{ width: PAGE_WIDTH * scale, height: PAGE_HEIGHT * scale }}>
@@ -59,47 +37,27 @@ function Scaled({ scale, children }: { scale: number; children: ReactNode }) {
 
 export default function Show({ issue, seo, closeUrl }: { issue: MagazineIssue; seo: SeoData; closeUrl: string }) {
     const { site } = usePage<SharedProps>().props.layout;
-    const measure = useRef<HTMLDivElement>(null);
     const viewport = useRef<HTMLDivElement>(null);
-    const [pages, setPages] = useState<PageSpec[] | null>(null);
+    const { pages, measurer } = usePaginatedIssue(issue);
     const [requested, setRequested] = useState(1);
     const [mode, setMode] = useState<Mode>('spread');
     const [zoomIndex, setZoomIndex] = useState(0);
-    const [panel, setPanel] = useState<'toc' | 'grid' | null>(null);
     const [area, setArea] = useState({ width: 0, height: 0 });
 
     const total = pages?.length ?? 1;
     const current = Math.min(Math.max(requested, 1), total);
     const view = pagesInView(current, mode, total);
-    const toc: TocEntry[] = (pages ?? []).flatMap((page) => (page.kind === 'article' ? page.heads.map((article) => ({ page: page.number, article })) : []));
 
-    useLayoutEffect(() => {
-        let cancelled = false;
+    useEffect(() => {
+        // "#artikel-{id}" from the issue page: open where that article starts, once its page number is known.
+        const articleId = Number(/^#artikel-(\d+)$/.exec(window.location.hash)?.[1]);
+        const start = articleId ? pages?.find((page) => page.kind === 'article' && page.heads.some((article) => article.id === articleId)) : undefined;
 
-        void loadPageFonts().then(() => {
-            if (cancelled || !measure.current) {
-                return;
-            }
-
-            const body = measure.current.querySelector<HTMLElement>('[data-body]') as HTMLElement;
-
-            const articlePages = paginateIssue(issue.pages, body, 2);
-            setPages([{ kind: 'cover', number: 1 }, ...articlePages]);
-
-            // "#artikel-{id}" from the issue page: open where that article starts, once its page number is known.
-            const articleId = Number(/^#artikel-(\d+)$/.exec(window.location.hash)?.[1]);
-            const start = articleId ? articlePages.find((page) => page.heads.some((article) => article.id === articleId)) : undefined;
-
-            if (start) {
-                window.history.replaceState(window.history.state, '', `#hal-${start.number}`);
-                setRequested(start.number);
-            }
-        });
-
-        return () => {
-            cancelled = true;
-        };
-    }, [issue]);
+        if (start) {
+            window.history.replaceState(window.history.state, '', `#hal-${start.number}`);
+            setRequested(start.number);
+        }
+    }, [pages]);
 
     useEffect(() => {
         if (window.innerWidth < 1024) {
@@ -145,8 +103,6 @@ export default function Show({ issue, seo, closeUrl }: { issue: MagazineIssue; s
                 next();
             } else if (event.key === 'ArrowLeft') {
                 previous();
-            } else if (event.key === 'Escape') {
-                setPanel(null);
             }
         };
         window.addEventListener('keydown', onKey);
@@ -222,12 +178,6 @@ export default function Show({ issue, seo, closeUrl }: { issue: MagazineIssue; s
                             </button>
                         ))}
                     </div>
-                    <button type="button" onClick={() => setPanel(panel === 'toc' ? null : 'toc')} className={iconButton} aria-label="Daftar isi" title="Daftar isi">
-                        <List className="size-5" />
-                    </button>
-                    <button type="button" onClick={() => setPanel(panel === 'grid' ? null : 'grid')} className={iconButton} aria-label="Semua halaman" title="Semua halaman">
-                        <LayoutGrid className="size-5" />
-                    </button>
                     <button
                         type="button"
                         onClick={() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())}
@@ -291,56 +241,6 @@ export default function Show({ issue, seo, closeUrl }: { issue: MagazineIssue; s
                         </button>
                     </>
                 )}
-
-                {panel === 'toc' && (
-                    <nav aria-label="Daftar isi" className="absolute inset-y-0 right-0 z-10 w-80 max-w-full overflow-y-auto border-l border-line bg-surface p-4 shadow-xl">
-                        <h2 className="mb-3 font-bold">Di edisi ini</h2>
-                        <ol className="grid gap-1">
-                            {[{ page: 1, title: 'Sampul' }, ...toc.map((entry) => ({ page: entry.page, title: entry.article.title }))].map((entry) => (
-                                <li key={entry.page}>
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            goTo(entry.page);
-                                            setPanel(null);
-                                        }}
-                                        aria-current={view.includes(entry.page) ? 'page' : undefined}
-                                        className="flex w-full gap-3 rounded-md px-2 py-1.5 text-left text-sm hover:bg-soft aria-[current=page]:font-bold aria-[current=page]:text-primary"
-                                    >
-                                        <span className="w-12 shrink-0 text-muted">Hal. {entry.page}</span>
-                                        <span className="line-clamp-2">{entry.title}</span>
-                                    </button>
-                                </li>
-                            ))}
-                        </ol>
-                    </nav>
-                )}
-
-                {panel === 'grid' && pages && (
-                    <div className="absolute inset-0 z-10 overflow-y-auto bg-soft p-6">
-                        <ul className="mx-auto grid max-w-6xl grid-cols-[repeat(auto-fill,minmax(150px,1fr))] justify-items-center gap-6">
-                            {pages.map((page) => (
-                                <li key={page.number}>
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            goTo(page.number);
-                                            setPanel(null);
-                                        }}
-                                        aria-label={`Hal. ${page.number}`}
-                                        aria-current={view.includes(page.number) ? 'page' : undefined}
-                                        className="group grid gap-2 text-sm text-muted aria-[current=page]:font-bold aria-[current=page]:text-primary"
-                                    >
-                                        <span className="shadow-md ring-primary ring-offset-2 group-aria-[current=page]:ring-2">
-                                            <Scaled scale={GRID_SCALE}>{renderPage(page)}</Scaled>
-                                        </span>
-                                        Hal. {page.number}
-                                    </button>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                )}
             </div>
 
             <footer className="flex h-14 shrink-0 items-center gap-3 border-t border-line bg-surface px-3">
@@ -376,11 +276,7 @@ export default function Show({ issue, seo, closeUrl }: { issue: MagazineIssue; s
                 </div>
             </footer>
 
-            {!pages && (
-                <div ref={measure} className="pointer-events-none invisible fixed top-0 left-[-99999px]" aria-hidden>
-                    <MagazinePage page={{ kind: 'article', number: 2, html: '', rubric: '', heads: [], leading: null }} issue={issue} site={site} />
-                </div>
-            )}
+            {measurer}
         </div>
     );
 }
