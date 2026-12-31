@@ -42,6 +42,8 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'layout' => fn () => app(PublicLayoutService::class)->layoutData(),
             'theme' => fn () => app(ThemeService::class)->activeForPublic(),
+            // Per request, never in the cached layout data: it switches the header button and hides sign-up prompts.
+            'authenticated' => fn (): bool => $request->user() !== null,
         ];
     }
 }

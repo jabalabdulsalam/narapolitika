@@ -112,6 +112,7 @@ export interface SharedProps {
     layout: LayoutData;
     theme: ActiveTheme;
     seo?: SeoData | null;
+    authenticated: boolean;
     [key: string]: unknown;
 }
 
