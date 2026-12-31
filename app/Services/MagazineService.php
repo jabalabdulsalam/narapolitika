@@ -4,12 +4,14 @@ namespace App\Services;
 
 use App\DTOs\Public\MagazineIssueCardData;
 use App\DTOs\Public\MagazineIssueData;
+use App\DTOs\Public\MagazineIssueDetailData;
 use App\Enums\MagazineLayout;
 use App\Models\Article;
 use App\Models\MagazineIssue;
 use App\Models\Media;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -155,6 +157,27 @@ class MagazineService
         });
 
         return $issues->map(fn (MagazineIssue $issue): MagazineIssueCardData => MagazineIssueCardData::fromModel($issue, $editions[$issue->id]))->all();
+    }
+
+    public const OTHER_ISSUES = 4;
+
+    /**
+     * Published issue for its landing page, with the newest other issues beside it.
+     */
+    public function issueDetail(string $slug): MagazineIssueDetailData
+    {
+        $cards = collect($this->publishedIssues());
+        $url = route('magazines.show', $slug, absolute: false);
+        $card = $cards->firstWhere('url', $url) ?? throw (new ModelNotFoundException)->setModel(MagazineIssue::class, [$slug]);
+
+        $articles = MagazineIssue::query()->where('slug', $slug)->sole()
+            ->articles()->published()->with('category')->get(['articles.id', 'articles.title', 'articles.category_id']);
+
+        return new MagazineIssueDetailData(
+            issue: $card,
+            contents: $articles->map(fn (Article $article): array => ['id' => $article->id, 'title' => $article->title, 'category' => $article->category?->name])->all(),
+            others: $cards->reject(fn (MagazineIssueCardData $other): bool => $other->url === $url)->take(self::OTHER_ISSUES)->values()->all(),
+        );
     }
 
     public function publishedIssue(string $slug): MagazineIssueData

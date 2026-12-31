@@ -57,7 +57,7 @@ function Scaled({ scale, children }: { scale: number; children: ReactNode }) {
     );
 }
 
-export default function Show({ issue, seo, indexUrl }: { issue: MagazineIssue; seo: SeoData; indexUrl: string }) {
+export default function Show({ issue, seo, closeUrl }: { issue: MagazineIssue; seo: SeoData; closeUrl: string }) {
     const { site } = usePage<SharedProps>().props.layout;
     const measure = useRef<HTMLDivElement>(null);
     const viewport = useRef<HTMLDivElement>(null);
@@ -83,7 +83,17 @@ export default function Show({ issue, seo, indexUrl }: { issue: MagazineIssue; s
 
             const body = measure.current.querySelector<HTMLElement>('[data-body]') as HTMLElement;
 
-            setPages([{ kind: 'cover', number: 1 }, ...paginateIssue(issue.pages, body, 2)]);
+            const articlePages = paginateIssue(issue.pages, body, 2);
+            setPages([{ kind: 'cover', number: 1 }, ...articlePages]);
+
+            // "#artikel-{id}" from the issue page: open where that article starts, once its page number is known.
+            const articleId = Number(/^#artikel-(\d+)$/.exec(window.location.hash)?.[1]);
+            const start = articleId ? articlePages.find((page) => page.heads.some((article) => article.id === articleId)) : undefined;
+
+            if (start) {
+                window.history.replaceState(window.history.state, '', `#hal-${start.number}`);
+                setRequested(start.number);
+            }
         });
 
         return () => {
@@ -189,7 +199,7 @@ export default function Show({ issue, seo, indexUrl }: { issue: MagazineIssue; s
             <Seo seo={seo} fallbackTitle={site.name} />
 
             <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-surface px-3">
-                <Link href={indexUrl} className={iconButton} aria-label="Tutup pembaca">
+                <Link href={closeUrl} className={iconButton} aria-label="Tutup pembaca">
                     <X className="size-5" />
                 </Link>
                 <div className="min-w-0 leading-tight">

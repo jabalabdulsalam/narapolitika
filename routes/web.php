@@ -29,6 +29,7 @@ Route::middleware([HandleInertiaRequests::class, CountSiteVisit::class])->group(
     Route::get('/search', SearchController::class)->middleware('throttle:search')->name('search');
     Route::get('/e-tabloid', [MagazineController::class, 'index'])->name('magazines.index');
     Route::get('/e-tabloid/{slug}', [MagazineController::class, 'show'])->name('magazines.show');
+    Route::get('/e-tabloid/{slug}/baca', [MagazineController::class, 'read'])->name('magazines.read');
     Route::permanentRedirect('/majalah', '/e-tabloid');
     Route::permanentRedirect('/majalah/{slug}', '/e-tabloid/{slug}');
     Route::get('/redaksi', [PageController::class, 'redaksi'])->name('pages.redaksi');

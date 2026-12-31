@@ -90,14 +90,16 @@ test('the public sees only published issues and only published articles in them'
         ->where('issues.0.edition', 1)
         ->where('issues.0.headline', $lead->title));
 
-    $this->get(route('magazines.show', $issue->slug))->assertInertia(fn (Assert $page) => $page
+    $this->get(route('magazines.read', $issue->slug))->assertInertia(fn (Assert $page) => $page
         ->component('Magazine/Show')
+        ->where('closeUrl', route('magazines.show', $issue->slug, absolute: false))
         ->where('issue.pages.0.article.id', $lead->id)
         ->has('issue.pages', 1)
         ->where('issue.pages.0.number', 2)
         ->where('issue.pages.0.content', $lead->content));
 
     $this->get(route('magazines.show', $draft->slug))->assertNotFound();
+    $this->get(route('magazines.read', $draft->slug))->assertNotFound();
 });
 
 test('editors can add a published article to an issue once', function () {
@@ -143,7 +145,7 @@ test('editors can choose a page layout and a cover, and the public reader receiv
         ->dispatch('media-selected', id: $cover->id, target: 'magazine-cover')
         ->assertDispatched('toast', type: 'success');
 
-    $this->get(route('magazines.show', $issue->slug))->assertInertia(fn (Assert $page) => $page
+    $this->get(route('magazines.read', $issue->slug))->assertInertia(fn (Assert $page) => $page
         ->where('issue.cover.large', $cover->variantUrl('large'))
         ->where('seo.image', $cover->variantUrl('large'))
         ->where('issue.pages.0.layout', MagazineLayout::PhotoTwoColumns->value)
@@ -217,4 +219,26 @@ test('an issue without a cover is shared with its lead article photo', function 
 
     $this->get(route('magazines.show', $issue->slug))
         ->assertSee('property="og:image" content="'.$lead->featuredMedia->variantUrl('large').'"', false);
+});
+
+test('the issue page lists its published articles in order and links other issues', function () {
+    $older = MagazineIssue::factory()->published()->create(['week_start' => '2026-11-01', 'slug' => '2026-11']);
+    $issue = MagazineIssue::factory()->published()->create(['week_start' => '2026-12-01', 'slug' => '2026-12']);
+    $draft = MagazineIssue::factory()->create(['week_start' => '2027-01-01', 'slug' => '2027-01']);
+    [$lead, $second] = Article::factory()->published()->count(2)->create();
+    $withdrawn = Article::factory()->archived()->create();
+    $issue->articles()->attach([$second->id => ['position' => 2], $lead->id => ['position' => 1], $withdrawn->id => ['position' => 3]]);
+
+    $this->get(route('magazines.show', $issue->slug))->assertInertia(fn (Assert $page) => $page
+        ->component('Magazine/Detail')
+        ->where('detail.issue.edition', 2)
+        ->where('detail.issue.headline', $lead->title)
+        ->where('detail.issue.readUrl', route('magazines.read', $issue->slug, absolute: false))
+        ->where('detail.contents', [
+            ['id' => $lead->id, 'title' => $lead->title, 'category' => $lead->category?->name],
+            ['id' => $second->id, 'title' => $second->title, 'category' => $second->category?->name],
+        ])
+        ->has('detail.others', 1)
+        ->where('detail.others.0.url', route('magazines.show', $older->slug, absolute: false))
+        ->where('seo.canonical', route('magazines.show', $issue->slug)));
 });
