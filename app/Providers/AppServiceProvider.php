@@ -12,11 +12,9 @@ use App\Models\Page;
 use App\Models\User;
 use App\Services\PublicCacheService;
 use App\Services\ThemeService;
-use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -39,15 +37,6 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('search', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
         RateLimiter::for('contact', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
         RateLimiter::for('contributor-registration', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
-        RateLimiter::for('verification-resend', fn (Request $request) => Limit::perMinute(3)->by($request->ip()));
-
-        VerifyEmail::toMailUsing(fn (object $notifiable, string $url): MailMessage => (new MailMessage)
-            ->subject('Verifikasi email kontributor')
-            ->greeting("Halo, {$notifiable->name}!")
-            ->line('Klik tombol di bawah untuk memverifikasi email Anda. Tautan berlaku 60 menit.')
-            ->action('Verifikasi email', $url)
-            ->line('Setelah email terverifikasi, akun Anda akan ditinjau admin sebelum bisa dipakai.')
-            ->line('Abaikan email ini jika Anda tidak merasa mendaftar.'));
 
         Model::preventLazyLoading(! $this->app->isProduction());
 

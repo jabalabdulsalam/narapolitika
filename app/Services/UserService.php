@@ -8,8 +8,10 @@ use App\Enums\UserRole;
 use App\Models\User;
 use App\Notifications\ContributorApplicationRejected;
 use App\Notifications\ContributorApproved;
+use Closure;
 use DomainException;
 use Illuminate\Support\Facades\Notification;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class UserService
 {
@@ -24,7 +26,7 @@ class UserService
             'password' => $data->password,
         ]);
 
-        // Admin-created accounts skip email verification and approval.
+        // Admin-created accounts skip approval.
         $user->forceFill(['email_verified_at' => now(), 'approved_at' => now()])->save();
 
         return $user;
@@ -36,12 +38,8 @@ class UserService
             throw new DomainException('Akun ini sudah disetujui.');
         }
 
-        if (! $user->hasVerifiedEmail()) {
-            throw new DomainException('Email pendaftar belum diverifikasi.');
-        }
-
         $user->forceFill(['approved_at' => now()])->save();
-        $user->notify(new ContributorApproved);
+        $this->sendQuietly(fn () => $user->notify(new ContributorApproved));
     }
 
     /**
@@ -53,7 +51,7 @@ class UserService
             throw new DomainException('Akun yang sudah disetujui tidak dapat ditolak sebagai pendaftaran.');
         }
 
-        Notification::route('mail', $user->email)->notify(new ContributorApplicationRejected($user->name));
+        $this->sendQuietly(fn () => Notification::route('mail', $user->email)->notify(new ContributorApplicationRejected($user->name)));
         $user->delete();
     }
 
@@ -99,6 +97,18 @@ class UserService
     public function updatePassword(User $user, string $password): void
     {
         $user->update(['password' => $password]);
+    }
+
+    /**
+     * Email may not be set up yet (no SMTP): a failed notice must not undo an approval or block a rejection.
+     */
+    private function sendQuietly(Closure $send): void
+    {
+        try {
+            $send();
+        } catch (TransportExceptionInterface $exception) {
+            report($exception);
+        }
     }
 
     /**

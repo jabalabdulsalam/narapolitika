@@ -7,11 +7,13 @@ use App\Models\User;
 use App\Notifications\ContributorApplicationRejected;
 use App\Notifications\ContributorApproved;
 use App\Services\UserService;
+use Illuminate\Contracts\Notifications\Dispatcher;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
+use Symfony\Component\Mailer\Exception\TransportException;
 
-test('login is refused with a specific message until the account is verified and approved', function (string $state, string $message) {
+test('login is refused with a specific message until the account is approved', function (string $state, string $message) {
     $user = User::factory()->contributor()->{$state}()->create(['password' => 'password']);
 
     Livewire::test(Login::class)
@@ -22,7 +24,6 @@ test('login is refused with a specific message until the account is verified and
 
     $this->assertGuest();
 })->with([
-    'unverified' => ['unverified', 'Email Anda belum diverifikasi. Cek kotak masuk Anda atau kirim ulang tautan verifikasi.'],
     'awaiting approval' => ['pendingApproval', 'Akun Anda sedang menunggu persetujuan admin.'],
 ]);
 
@@ -46,7 +47,7 @@ test('an open session is ended when the account is no longer approved', function
     $this->assertGuest();
 });
 
-test('admins approve verified applicants and the applicant is emailed', function () {
+test('admins approve applicants and the applicant is emailed', function () {
     Notification::fake();
     $applicant = User::factory()->contributor()->pendingApproval()->create();
 
@@ -58,9 +59,19 @@ test('admins approve verified applicants and the applicant is emailed', function
     Notification::assertSentTo($applicant, ContributorApproved::class);
 });
 
-test('unverified applicants cannot be approved', function () {
-    app(UserService::class)->approve(User::factory()->contributor()->pendingApproval()->unverified()->create());
-})->throws(DomainException::class, 'Email pendaftar belum diverifikasi.');
+test('approving and rejecting still work when the email cannot be sent', function () {
+    $dispatcher = Mockery::mock(Dispatcher::class);
+    $dispatcher->shouldReceive('send')->andThrow(new TransportException('SMTP belum diatur'));
+    app()->instance(Dispatcher::class, $dispatcher);
+    $approved = User::factory()->contributor()->pendingApproval()->unverified()->create();
+    $rejected = User::factory()->contributor()->pendingApproval()->unverified()->create();
+
+    app(UserService::class)->approve($approved);
+    app(UserService::class)->rejectApplication($rejected);
+
+    expect($approved->fresh()->isApproved())->toBeTrue();
+    $this->assertModelMissing($rejected);
+});
 
 test('rejecting an application deletes the account and emails the applicant', function () {
     Notification::fake();
@@ -87,26 +98,17 @@ test('editors cannot open the user page to approve applicants', function () {
         ->assertForbidden();
 });
 
-test('the pending filter lists only verified applicants awaiting approval', function () {
+test('the pending filter lists every applicant awaiting approval, including ones who signed up before email verification was dropped', function () {
     User::factory()->contributor()->pendingApproval()->create(['name' => 'Calon Menunggu']);
-    User::factory()->contributor()->pendingApproval()->unverified()->create(['name' => 'Calon Belum Verifikasi']);
+    User::factory()->contributor()->pendingApproval()->unverified()->create(['name' => 'Calon Lama']);
+    User::factory()->contributor()->create(['name' => 'Kontributor Aktif']);
 
     Livewire::actingAs(User::factory()->admin()->create())
         ->test(UsersIndex::class)
         ->set('status', 'pending')
         ->assertSee('Calon Menunggu')
-        ->assertDontSee('Calon Belum Verifikasi');
-});
-
-test('the unverified filter lists only applicants who have not verified their email', function () {
-    User::factory()->contributor()->pendingApproval()->create(['name' => 'Calon Menunggu']);
-    User::factory()->contributor()->pendingApproval()->unverified()->create(['name' => 'Calon Belum Verifikasi']);
-
-    Livewire::actingAs(User::factory()->admin()->create())
-        ->test(UsersIndex::class)
-        ->set('status', 'unverified')
-        ->assertSee('Calon Belum Verifikasi')
-        ->assertDontSee('Calon Menunggu');
+        ->assertSee('Calon Lama')
+        ->assertDontSee('Kontributor Aktif');
 });
 
 test('accounts created by an admin are verified and approved immediately', function () {

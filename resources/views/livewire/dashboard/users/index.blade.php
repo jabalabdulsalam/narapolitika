@@ -18,7 +18,6 @@
         <x-ui.select wire:model.live="status" class="w-auto" aria-label="Filter status akun">
             <option value="">Semua akun</option>
             <option value="pending">Menunggu persetujuan</option>
-            <option value="unverified">Belum verifikasi email</option>
         </x-ui.select>
     </div>
 
@@ -45,7 +44,7 @@
                     <td>{{ $user->articles_count }}</td>
                     <td>
                         @if (! $user->isApproved())
-                            <x-ui.badge variant="outline">{{ $user->hasVerifiedEmail() ? 'Menunggu persetujuan' : 'Belum verifikasi email' }}</x-ui.badge>
+                            <x-ui.badge variant="outline">Menunggu persetujuan</x-ui.badge>
                         @else
                             <x-ui.badge :variant="$user->is_active ? 'success' : 'secondary'">{{ $user->is_active ? 'Aktif' : 'Nonaktif' }}</x-ui.badge>
                         @endif
@@ -53,11 +52,9 @@
                     <td>
                         <div class="flex justify-end gap-1">
                             @if (! $user->isApproved())
-                                @if ($user->hasVerifiedEmail())
-                                    <x-ui.button variant="ghost" size="icon" class="size-8" wire:click="approve({{ $user->id }})" aria-label="Setujui {{ $user->name }}" title="Setujui">
-                                        <x-ui.icon name="check" />
-                                    </x-ui.button>
-                                @endif
+                                <x-ui.button variant="ghost" size="icon" class="size-8" wire:click="approve({{ $user->id }})" aria-label="Setujui {{ $user->name }}" title="Setujui">
+                                    <x-ui.icon name="check" />
+                                </x-ui.button>
                                 <x-ui.button variant="ghost" size="icon" class="size-8 text-destructive" wire:click="rejectApplication({{ $user->id }})" wire:confirm="Tolak pendaftaran {{ $user->name }}? Akunnya akan dihapus." aria-label="Tolak pendaftaran {{ $user->name }}" title="Tolak pendaftaran">
                                     <x-ui.icon name="x" />
                                 </x-ui.button>
