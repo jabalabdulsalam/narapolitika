@@ -27,7 +27,7 @@ export default function SiteHeader({ layout }: { layout: LayoutData }) {
                     <button type="button" onClick={() => setMenuOpen(true)} className="-ml-2 rounded-md p-2 hover:bg-soft md:hidden" aria-label="Buka menu">
                         <Menu className="size-6" aria-hidden />
                     </button>
-                    <SiteLogo site={site} className="h-9 md:h-12 dark:rounded-md dark:bg-white dark:p-1" />
+                    <SiteLogo site={site} className="h-9 md:h-12 dark:max-md:brightness-0 dark:max-md:invert dark:md:rounded-md dark:md:bg-white dark:md:p-1" />
                     <div className="mx-auto hidden w-full max-w-xl lg:block">
                         <SearchForm action={site.searchUrl} id="header-search" />
                     </div>
