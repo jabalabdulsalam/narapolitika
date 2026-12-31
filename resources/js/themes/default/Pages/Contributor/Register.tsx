@@ -1,5 +1,5 @@
 import { Form } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import ContentWithSidebar from '../../Components/layout/ContentWithSidebar';
 import PageHeading from '../../Components/ui/PageHeading';
 import PublicLayout from '../../Layouts/PublicLayout';
@@ -22,6 +22,8 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export default function Register({ action, termsUrl }: { action: string; termsUrl: string }) {
+    const [agreed, setAgreed] = useState(false);
+
     return (
         <ContentWithSidebar>
             <PageHeading title="Daftar Kontributor" />
@@ -87,7 +89,16 @@ export default function Register({ action, termsUrl }: { action: string; termsUr
                             <div className="grid gap-4 border-t border-line pt-6 sm:flex sm:items-center sm:justify-between">
                                 <div className="grid gap-1">
                                     <label className="flex items-start gap-2 text-sm">
-                                        <input name="terms" type="checkbox" value="1" required className="checkbox mt-0.5" aria-invalid={!!errors.terms} />
+                                        <input
+                                            name="terms"
+                                            type="checkbox"
+                                            value="1"
+                                            required
+                                            checked={agreed}
+                                            onChange={(event) => setAgreed(event.target.checked)}
+                                            className="checkbox mt-0.5"
+                                            aria-invalid={!!errors.terms}
+                                        />
                                         <span>
                                             Saya setuju dengan{' '}
                                             <a href={termsUrl} target="_blank" rel="noopener" className="text-primary underline underline-offset-2">
@@ -98,7 +109,12 @@ export default function Register({ action, termsUrl }: { action: string; termsUr
                                     </label>
                                     <FieldError message={errors.terms} />
                                 </div>
-                                <button type="submit" disabled={processing} className="h-11 shrink-0 rounded-full bg-primary px-8 font-semibold text-white hover:brightness-95 disabled:opacity-60">
+                                <button
+                                    type="submit"
+                                    disabled={!agreed || processing}
+                                    title={agreed ? undefined : 'Centang persetujuan ketentuan terlebih dahulu'}
+                                    className="h-11 shrink-0 rounded-full bg-primary px-8 font-semibold text-white hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+                                >
                                     {processing ? 'Mendaftar…' : 'Daftar sebagai kontributor'}
                                 </button>
                             </div>
