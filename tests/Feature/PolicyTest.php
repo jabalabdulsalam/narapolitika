@@ -24,14 +24,14 @@ describe('articles', function () {
         }
     })->with(['draft', 'rejected']);
 
-    test('authors cannot modify their own articles once pending, scheduled, published, or archived', function (string $state) {
+    test('authors cannot modify their own articles once pending, scheduled, published, or archived, but may withdraw a pending one', function (string $state) {
         $author = User::factory()->reporter()->create();
         $article = Article::factory()->{$state}()->for($author, 'author')->create();
 
         expect($author->can('view', $article))->toBeTrue();
 
         foreach (['update', 'delete', 'submit'] as $ability) {
-            expect($author->can($ability, $article))->toBeFalse("{$ability} on {$state}");
+            expect($author->can($ability, $article))->toBe($ability === 'delete' && $state === 'pending', "{$ability} on {$state}");
         }
     })->with(['pending', 'scheduled', 'published', 'archived']);
 
