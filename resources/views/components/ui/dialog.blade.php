@@ -17,7 +17,7 @@
                 x-trap.noscroll.inert="open"
                 role="dialog"
                 aria-modal="true"
-                {{ $attributes->except('wire:key')->class(['relative z-50 grid w-full gap-4', 'rounded-lg border bg-background p-6 shadow-lg', 'max-w-lg' => ! str_contains((string) $attributes->get('class'), 'max-w-')]) }}
+                {{ $attributes->except('wire:key')->class(['relative z-50 grid max-h-full w-full gap-4 overflow-y-auto overscroll-contain','rounded-lg border bg-background p-6 shadow-lg', 'max-w-lg' => ! str_contains((string) $attributes->get('class'), 'max-w-')]) }}
             >
                 @if ($title)
                     <div class="flex flex-col gap-2">

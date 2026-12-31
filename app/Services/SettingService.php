@@ -17,7 +17,7 @@ class SettingService
      */
     public function all(): array
     {
-        return Cache::rememberForever(self::CACHE_KEY, fn (): array => Setting::query()->pluck('value', 'key')->all());
+        return Cache::memo()->rememberForever(self::CACHE_KEY, fn (): array => Setting::query()->pluck('value', 'key')->all());
     }
 
     public function get(string $key, mixed $default = null): mixed
@@ -47,13 +47,13 @@ class SettingService
             }
         });
 
-        Cache::forget(self::CACHE_KEY);
+        Cache::memo()->forget(self::CACHE_KEY);
     }
 
     public function put(string $key, mixed $value): void
     {
         Setting::updateOrCreate(['key' => $key], ['value' => $value]);
 
-        Cache::forget(self::CACHE_KEY);
+        Cache::memo()->forget(self::CACHE_KEY);
     }
 }

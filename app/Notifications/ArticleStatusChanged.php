@@ -4,11 +4,20 @@ namespace App\Notifications;
 
 use App\Enums\ArticleStatus;
 use App\Models\Article;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class ArticleStatusChanged extends Notification
+class ArticleStatusChanged extends Notification implements ShouldQueue
 {
+    use Queueable;
+
+    /**
+     * The article may be deleted before the mail goes out.
+     */
+    public bool $deleteWhenMissingModels = true;
+
     public ArticleStatus $status;
 
     public function __construct(public Article $article, public ?string $note = null)

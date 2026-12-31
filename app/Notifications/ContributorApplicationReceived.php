@@ -3,11 +3,20 @@
 namespace App\Notifications;
 
 use App\Models\User;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class ContributorApplicationReceived extends Notification
+class ContributorApplicationReceived extends Notification implements ShouldQueue
 {
+    use Queueable;
+
+    /**
+     * The applicant may be rejected, and so deleted, before the mail goes out.
+     */
+    public bool $deleteWhenMissingModels = true;
+
     public function __construct(public User $applicant) {}
 
     /**

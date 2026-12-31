@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 Schedule::command('articles:publish-scheduled')->everyMinute()->withoutOverlapping();
 Schedule::command('magazine:generate')->monthlyOn(1, '06:00');
+
+// cPanel has no long-running worker; the per-minute cron drains the queue (mail, media variants).
+Schedule::command('queue:work --stop-when-empty --max-time=50 --tries=3')->everyMinute()->withoutOverlapping();

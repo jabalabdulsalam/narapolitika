@@ -17,7 +17,7 @@
 
     <x-ui.card>
         <x-ui.card.header><x-ui.card.title>Identitas</x-ui.card.title></x-ui.card.header>
-        <x-ui.card.content class="grid gap-4 sm:grid-cols-2">
+        <x-ui.card.content class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div class="grid gap-2">
                 <x-ui.label for="site-name">Nama situs</x-ui.label>
                 <x-ui.input id="site-name" wire:model="siteName" :invalid="$errors->has('siteName')" />
@@ -31,7 +31,7 @@
             @foreach (['logo' => ['Logo', $this->logo], 'favicon' => ['Favicon', $this->favicon]] as $target => [$label, $media])
                 <div class="grid gap-2" wire:key="setting-{{ $target }}">
                     <x-ui.label>{{ $label }}</x-ui.label>
-                    <div class="flex items-center gap-3">
+                    <div class="flex flex-wrap items-center gap-3">
                         @if ($media)
                             <img src="{{ $media->url() }}" alt="" class="h-10 max-w-40 rounded border object-contain p-1">
                         @endif

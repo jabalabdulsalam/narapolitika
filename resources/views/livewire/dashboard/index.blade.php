@@ -47,7 +47,7 @@
         </div>
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" wire:loading.class="opacity-60">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" wire:loading.class="opacity-60">
         @foreach ($cards as [$label, $kpi, $hint])
             <x-ui.card class="gap-2 py-5" wire:key="kpi-{{ $loop->index }}">
                 <x-ui.card.content class="grid gap-2">
@@ -71,7 +71,7 @@
         @endforeach
     </div>
 
-    <div class="grid gap-6 lg:grid-cols-3">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <x-ui.card class="lg:col-span-2">
             <x-ui.card.header>
                 <x-ui.card.title>{{ $siteWide ? 'Pembaca & pengunjung' : 'Pembaca artikel Anda' }}</x-ui.card.title>
@@ -138,7 +138,7 @@
         @endif
     @endcan
 
-    <div class="grid gap-6 lg:grid-cols-2">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <x-ui.card>
             <x-ui.card.header>
                 <x-ui.card.title>Artikel terpopuler</x-ui.card.title>

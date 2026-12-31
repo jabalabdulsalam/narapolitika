@@ -11,7 +11,7 @@
         </div>
     </x-dashboard.sticky-header>
 
-    <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div class="grid gap-6">
             <div class="grid gap-2">
                 <x-ui.label for="title">Judul</x-ui.label>

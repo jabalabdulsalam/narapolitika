@@ -53,7 +53,7 @@
         </x-ui.alert>
     @endif
 
-    <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div class="grid gap-6">
             <div class="grid gap-2" x-data="{ length: 0, ideal: {{ \App\Livewire\Forms\ArticleForm::TITLE_IDEAL_LENGTH }}, max: {{ \App\Livewire\Forms\ArticleForm::TITLE_MAX_LENGTH }} }" x-init="length = $refs.title.value.length">
                 <x-ui.label for="title">Judul</x-ui.label>
