@@ -67,7 +67,7 @@
                     @endif
                     <th>Status</th>
                     <th>Diperbarui</th>
-                    <th class="w-10"><span class="sr-only">Aksi</span></th>
+                    <th class="text-right!">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -88,48 +88,42 @@
                         <td><x-ui.badge :variant="$article->status->badgeVariant()">{{ $article->status->label() }}</x-ui.badge></td>
                         <td class="whitespace-nowrap text-muted-foreground">{{ $article->updated_at->translatedFormat('d M Y, H:i') }}</td>
                         <td>
-                            <x-ui.dropdown>
-                                <x-slot:trigger>
-                                    <x-ui.button variant="ghost" size="icon" aria-label="Aksi untuk {{ $article->title }}">
-                                        <x-ui.icon name="ellipsis" />
-                                    </x-ui.button>
-                                </x-slot:trigger>
-                                <x-ui.dropdown.item :href="route('dashboard.articles.preview', $article)" wire:navigate>
-                                    <x-ui.icon name="eye" /> Pratinjau
-                                </x-ui.dropdown.item>
+                            <div class="flex items-center justify-end gap-1">
+                                <x-ui.button variant="ghost" size="icon" class="size-8" :href="route('dashboard.articles.preview', $article)" wire:navigate title="Pratinjau" aria-label="Pratinjau {{ $article->title }}">
+                                    <x-ui.icon name="eye" />
+                                </x-ui.button>
                                 @can('update', $article)
-                                    <x-ui.dropdown.item :href="route('dashboard.articles.edit', $article)" wire:navigate>
-                                        <x-ui.icon name="pencil" /> Edit
-                                    </x-ui.dropdown.item>
+                                    <x-ui.button variant="ghost" size="icon" class="size-8" :href="route('dashboard.articles.edit', $article)" wire:navigate title="Edit" aria-label="Edit {{ $article->title }}">
+                                        <x-ui.icon name="pencil" />
+                                    </x-ui.button>
                                 @endcan
                                 @if (in_array($article->status, [ArticleStatus::Draft, ArticleStatus::Rejected], true))
                                     @can('submit', $article)
-                                        <x-ui.dropdown.item wire:click="submit({{ $article->id }})">
-                                            <x-ui.icon name="send" /> Ajukan untuk ditinjau
-                                        </x-ui.dropdown.item>
+                                        <x-ui.button variant="ghost" size="icon" class="size-8" wire:click="submit({{ $article->id }})" title="Ajukan untuk ditinjau" aria-label="Ajukan {{ $article->title }} untuk ditinjau">
+                                            <x-ui.icon name="send" />
+                                        </x-ui.button>
                                     @endcan
                                 @endif
                                 @can('review', Article::class)
                                     @if ($article->status === ArticleStatus::Pending)
-                                        <x-ui.dropdown.item :href="route('dashboard.reviews.index', ['article' => $article->id])" wire:navigate>
-                                            <x-ui.icon name="clipboard-check" /> Tinjau
-                                        </x-ui.dropdown.item>
+                                        <x-ui.button variant="ghost" size="icon" class="size-8" :href="route('dashboard.reviews.index', ['article' => $article->id])" wire:navigate title="Tinjau" aria-label="Tinjau {{ $article->title }}">
+                                            <x-ui.icon name="clipboard-check" />
+                                        </x-ui.button>
                                     @elseif ($article->status === ArticleStatus::Published)
-                                        <x-ui.dropdown.item wire:click="unpublish({{ $article->id }})" wire:confirm="Tarik artikel ini dari situs dan kembalikan ke draf?">
-                                            <x-ui.icon name="undo" /> Tarik ke draf
-                                        </x-ui.dropdown.item>
-                                        <x-ui.dropdown.item wire:click="archive({{ $article->id }})" wire:confirm="Arsipkan artikel ini? Artikel tidak lagi tampil di situs.">
-                                            <x-ui.icon name="archive" /> Arsipkan
-                                        </x-ui.dropdown.item>
+                                        <x-ui.button variant="ghost" size="icon" class="size-8" wire:click="unpublish({{ $article->id }})" wire:confirm="Tarik artikel ini dari situs dan kembalikan ke draf?" title="Tarik ke draf" aria-label="Tarik {{ $article->title }} ke draf">
+                                            <x-ui.icon name="undo" />
+                                        </x-ui.button>
+                                        <x-ui.button variant="ghost" size="icon" class="size-8" wire:click="archive({{ $article->id }})" wire:confirm="Arsipkan artikel ini? Artikel tidak lagi tampil di situs." title="Arsipkan" aria-label="Arsipkan {{ $article->title }}">
+                                            <x-ui.icon name="archive" />
+                                        </x-ui.button>
                                     @endif
                                 @endcan
                                 @can('delete', $article)
-                                    <x-ui.dropdown.separator />
-                                    <x-ui.dropdown.item variant="destructive" wire:click="delete({{ $article->id }})" wire:confirm="Hapus artikel ini?">
-                                        <x-ui.icon name="trash" /> Hapus
-                                    </x-ui.dropdown.item>
+                                    <x-ui.button variant="ghost" size="icon" class="size-8 text-destructive hover:text-destructive" wire:click="delete({{ $article->id }})" wire:confirm="Hapus artikel ini?" title="Hapus" aria-label="Hapus {{ $article->title }}">
+                                        <x-ui.icon name="trash" />
+                                    </x-ui.button>
                                 @endcan
-                            </x-ui.dropdown>
+                            </div>
                         </td>
                     </tr>
                 @endforeach
