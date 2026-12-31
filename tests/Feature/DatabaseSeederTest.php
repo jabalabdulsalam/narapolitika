@@ -87,7 +87,7 @@ test('seeded published articles are publicly visible and scheduled ones are not'
 });
 
 test('seeder creates every static page from the PRD with the right templates', function () {
-    $slugs = ['tentang-kami', 'redaksi', 'kode-etik', 'pedoman-media-siber', 'karir', 'info-iklan', 'pasang-iklan', 'media-partner', 'kontak'];
+    $slugs = ['tentang-kami', 'redaksi', 'kode-etik', 'pedoman-media-siber', 'karir', 'info-iklan', 'pasang-iklan', 'media-partner', 'kontak', 'ketentuan-kiriman-tulisan'];
 
     expect(Page::pluck('slug')->all())->toEqualCanonicalizing($slugs)
         ->and(Page::firstWhere('slug', 'redaksi')->template)->toBe(PageTemplate::Redaksi)
