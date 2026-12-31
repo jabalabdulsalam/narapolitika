@@ -1,7 +1,8 @@
-import { Check, ChevronDown, Crown, Globe, Moon, Sun, User } from 'lucide-react';
+import { usePage } from '@inertiajs/react';
+import { Check, ChevronDown, Crown, Globe, LayoutDashboard, Moon, Sun, User } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import SocialIcon, { type SocialNetwork } from '../ui/SocialIcon';
-import type { Site } from '@/types';
+import type { SharedProps, Site } from '@/types';
 
 function Dropdown({ button, buttonClass, label, children }: { button: ReactNode; buttonClass: string; label: string; children: ReactNode }) {
     const [open, setOpen] = useState(false);
@@ -114,10 +115,13 @@ export function SubscribeMenu({ site }: { site: Site }) {
  * The dashboard sends guests to the login page and signed-in users straight in. It is not an Inertia page, so this is a plain link.
  */
 export function LoginButton({ site, className = '' }: { site: Site; className?: string }) {
+    const { authenticated } = usePage<SharedProps>().props;
+    const Icon = authenticated ? LayoutDashboard : User;
+
     return (
         <a href={site.dashboardUrl} className={`flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold hover:border-primary hover:text-primary ${className}`}>
-            <User className="size-4" aria-hidden />
-            Masuk
+            <Icon className="size-4" aria-hidden />
+            {authenticated ? 'Dasbor' : 'Masuk'}
         </a>
     );
 }
