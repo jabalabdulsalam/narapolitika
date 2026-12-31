@@ -103,23 +103,36 @@ function photo(article: ArticleCard, className: string, variant: 'large' | 'land
 }
 
 /**
- * The article's opening block spanning all four columns, and the column-flow nodes after it. Side-photo layouts carry a
- * fixed-height text region (`data-side`) beside the photo that the paginator fills before returning to the main columns.
+ * The article's opening block spanning all four columns, and the column-flow nodes after it. Side-photo layouts carry
+ * fixed-height text regions (`data-side`) beside the photo that the paginator fills in order before returning to the main columns.
  * Built with DOM APIs so titles and captions are always escaped.
  */
 function articleNodes({ article, content, layout }: FlowArticle, index: number): ChildNode[] {
     const deck = article.excerpt && article.excerpt !== article.title ? article.excerpt : null;
-    const head = element('header', `magazine-head magazine-head--${layout} ${index % 2 ? 'magazine-head--flip' : ''}`);
+    const wide = /^photo_([23])(_left)?$/.exec(layout);
+    const placed = /^photo_1_col([234])$/.exec(layout);
+    const head = element('header', `magazine-head ${wide ? `magazine-head--photo_${wide[1]}` : `magazine-head--${layout}`}`);
     head.dataset.head = String(index);
     const title = element('h2', '', article.title);
     title.style.setProperty('--headline', `${headlineSize(article.title)}px`);
     head.append(title);
 
-    if (layout === 'photo_2' || layout === 'photo_3') {
-        const media = element('div', 'magazine-head__media');
-        const side = element('div', 'magazine-head__side');
-        side.dataset.side = '';
-        media.append(side, photo(article, 'magazine-head__photo', 'landscape'));
+    if (wide) {
+        const media = element('div', `magazine-head__media ${wide[2] ? 'magazine-head__media--left' : ''}`);
+        media.append(sideText(), photo(article, 'magazine-head__photo', 'landscape'));
+        head.append(media);
+    } else if (placed) {
+        // A one-column photo at column 2–4: text beside it on either side, filled left to right.
+        const column = Number(placed[1]);
+        const media = element('div', 'magazine-head__media magazine-head__media--column');
+        const figure = photo(article, 'magazine-head__photo', 'portrait');
+        figure.style.gridColumn = String(column);
+        media.append(sideText(1, column - 1), figure);
+
+        if (column < 4) {
+            media.append(sideText(column + 1, 4 - column));
+        }
+
         head.append(media);
     } else {
         if (deck) {
@@ -136,6 +149,19 @@ function articleNodes({ article, content, layout }: FlowArticle, index: number):
     const body = [...template.content.childNodes].filter((node) => node instanceof Element || node.textContent?.trim());
 
     return [head, ...(layout === 'photo_1' ? [photo(article, 'magazine-column-photo', 'portrait')] : []), ...body];
+}
+
+/** A fixed-height text region beside a head photo; `start`/`span` place it in the four-column grid of a column-photo layout. */
+function sideText(start?: number, span?: number): HTMLElement {
+    const side = element('div', 'magazine-head__side');
+    side.dataset.side = '';
+
+    if (start && span) {
+        side.style.gridColumn = `${start} / span ${span}`;
+        side.style.columns = String(span);
+    }
+
+    return side;
 }
 
 function fits(target: HTMLElement): boolean {
@@ -250,7 +276,7 @@ export function paginateIssue(articles: FlowArticle[], body: HTMLElement, firstP
     const pages: Extract<PageSpec, { kind: 'article' }>[] = [];
     let pageArticle = 0;
     let contentCount = 0;
-    let side: HTMLElement | null = null;
+    let sides: HTMLElement[] = [];
     type QueueItem = { node: ChildNode; article: number };
     const compactOriginals = new Map<HTMLElement, { head: QueueItem; photo: QueueItem | null; inserted: ChildNode | null }>();
 
@@ -321,20 +347,21 @@ export function paginateIssue(articles: FlowArticle[], body: HTMLElement, firstP
             leading: isLast ? null : justify(),
         });
         contentCount = 0;
-        side = null;
+        sides = [];
     };
 
     while (queue.length > 0) {
         const item = queue.shift()!;
 
-        if (side && isHead(item.node)) {
-            side = null;
+        if (isHead(item.node)) {
+            sides = [];
         }
 
         if (contentCount === 0) {
             startPage(item);
         }
 
+        const side: HTMLElement | undefined = sides[0];
         const target: HTMLElement = side ?? body;
         target.append(item.node);
 
@@ -342,7 +369,7 @@ export function paginateIssue(articles: FlowArticle[], body: HTMLElement, firstP
             contentCount++;
 
             if (isHead(item.node)) {
-                side = item.node.querySelector<HTMLElement>('[data-side]');
+                sides = [...item.node.querySelectorAll<HTMLElement>('[data-side]')];
             }
 
             continue;
@@ -351,7 +378,7 @@ export function paginateIssue(articles: FlowArticle[], body: HTMLElement, firstP
         item.node.remove();
 
         if (side) {
-            // The text beside the photo is full: fill it to the last word, then continue in the columns below.
+            // This region beside the photo is full: fill it to the last word, then continue in the next region or the columns below.
             const split = splitBlock(item.node, side, false);
             queue.unshift(...(split ? [{ node: split[1] as ChildNode, article: item.article }] : [item]));
 
@@ -359,7 +386,7 @@ export function paginateIssue(articles: FlowArticle[], body: HTMLElement, firstP
                 side.append(split[0]);
             }
 
-            side = null;
+            sides.shift();
             continue;
         }
 
