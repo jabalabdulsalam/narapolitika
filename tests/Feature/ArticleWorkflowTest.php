@@ -5,8 +5,10 @@ use App\Exceptions\InvalidArticleTransition;
 use App\Models\Article;
 use App\Models\User;
 use App\Notifications\ArticleStatusChanged;
+use App\Notifications\ArticleSubmittedForReview;
 use App\Services\ArticleWorkflowService;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Notification;
 use Symfony\Component\Mailer\Exception\TransportException;
@@ -199,4 +201,23 @@ test('a mail failure does not undo the status change', function () {
     $this->workflow->submit($article, $contributor);
 
     expect($article->fresh()->status)->toBe(ArticleStatus::Pending);
+});
+
+test('the editors are emailed each time a contributor submits an article', function () {
+    Notification::fake();
+    $contributor = User::factory()->contributor()->create();
+    $article = Article::factory()->draft()->create(['author_id' => $contributor->id]);
+
+    $this->workflow->submit($article, $contributor);
+    $this->workflow->reject($article, $this->admin, 'Tambahkan sumber data.');
+    $this->workflow->submit($article, $contributor);
+    $this->workflow->publish($article, $this->admin);
+
+    Notification::assertSentOnDemandTimes(ArticleSubmittedForReview::class, 2);
+    Notification::assertSentOnDemand(
+        ArticleSubmittedForReview::class,
+        fn (ArticleSubmittedForReview $notification, array $channels, AnonymousNotifiable $notifiable) => $notifiable->routes['mail'] === 'narapolitikadotnet@gmail.com'
+            && $notification->article->is($article)
+            && $notification->toMail($notifiable)->subject === "Tulisan kontributor masuk: {$article->title}",
+    );
 });
