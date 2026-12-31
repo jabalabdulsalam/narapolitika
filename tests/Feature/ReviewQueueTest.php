@@ -78,7 +78,7 @@ test('rejecting requires a note and the author sees it in the editor', function 
 
     Livewire::actingAs($author)
         ->test(Form::class, ['article' => $article->fresh()])
-        ->assertSee('Artikel ditolak oleh Redaktur Pelaksana')
+        ->assertSee('Artikel perlu revisi oleh Redaktur Pelaksana')
         ->assertSee('Tambahkan konfirmasi narasumber.');
 });
 

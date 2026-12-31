@@ -6,8 +6,10 @@ use App\Enums\ArticleStatus;
 use App\Exceptions\InvalidArticleTransition;
 use App\Models\Article;
 use App\Models\User;
+use App\Notifications\ArticleStatusChanged;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class ArticleWorkflowService
 {
@@ -136,6 +138,25 @@ class ArticleWorkflowService
         });
 
         $article->refresh();
+        $this->notifyContributor($article, $note);
+    }
+
+    /**
+     * Email contributors when their article enters review, needs revision, or goes live.
+     */
+    private function notifyContributor(Article $article, ?string $note): void
+    {
+        if (! in_array($article->status, [ArticleStatus::Pending, ArticleStatus::Rejected, ArticleStatus::Published], true)
+            || ! $article->author?->isContributor()) {
+            return;
+        }
+
+        try {
+            $article->author->notify(new ArticleStatusChanged($article, $note));
+        } catch (TransportExceptionInterface $exception) {
+            // The status change is already saved; a mail outage must not undo it.
+            report($exception);
+        }
     }
 
     private function ensureReviewer(User $actor): void

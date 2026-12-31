@@ -34,7 +34,7 @@
         && (empty($item['staff']) || $user->isEditorialStaff())), $groups));
     /** @var array<string, array{0: int, 1: string}> $badges count and screen-reader suffix per route */
     $badges = [
-        'dashboard.reviews.index' => [$user->isEditorialStaff() ? App\Models\Article::query()->where('status', App\Enums\ArticleStatus::Pending)->count() : 0, 'artikel menunggu tinjauan'],
+        'dashboard.reviews.index' => [$user->isEditorialStaff() ? App\Models\Article::query()->where('status', App\Enums\ArticleStatus::Pending)->count() : 0, 'artikel dalam review redaksi'],
         'dashboard.users.index' => [$user->isAdmin() ? App\Models\User::query()->awaitingApproval()->count() : 0, 'akun menunggu persetujuan'],
         'dashboard.messages.index' => [$user->isAdmin() ? App\Models\ContactMessage::query()->whereNull('read_at')->count() : 0, 'pesan belum dibaca'],
     ];

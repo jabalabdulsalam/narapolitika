@@ -115,4 +115,7 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    // Inbox that receives editorial alerts such as new contributor applications.
+    'editorial_address' => env('MAIL_EDITORIAL_ADDRESS', 'narapolitikadotnet@gmail.com'),
+
 ];

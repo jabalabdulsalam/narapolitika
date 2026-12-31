@@ -67,7 +67,7 @@ class Index extends Component
             attributes: ['note' => 'catatan'],
         );
 
-        $this->runTransition(fn (Article $article) => $workflow->reject($article, auth()->user(), $this->note), 'Artikel ditolak dan dikembalikan ke penulis.');
+        $this->runTransition(fn (Article $article) => $workflow->reject($article, auth()->user(), $this->note), 'Artikel dikembalikan ke penulis untuk direvisi.');
         $this->dispatch('close-dialog', name: 'reject-article');
     }
 

@@ -2,8 +2,10 @@
 
 use App\Enums\UserRole;
 use App\Models\User;
+use App\Notifications\ContributorApplicationReceived;
 use App\Services\PageService;
 use Database\Seeders\SettingSeeder;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -35,7 +37,7 @@ test('the registration page renders and links to the published submission terms 
     $this->get($termsUrl)->assertOk()->assertSee('Ketentuan Kiriman Tulisan');
 });
 
-test('a visitor can register as a contributor and waits for approval without any email', function () {
+test('a visitor can register as a contributor, waits for approval, and the editors are emailed', function () {
     Notification::fake();
 
     $this->post(route('contributors.store'), registrationPayload())
@@ -47,7 +49,12 @@ test('a visitor can register as a contributor and waits for approval without any
         ->and($user->isApproved())->toBeFalse()
         ->and(User::awaitingApproval()->pluck('id')->all())->toBe([$user->id])
         ->and($user->bio)->toBe('Guru di Banda Aceh.');
-    Notification::assertNothingSent();
+    Notification::assertSentOnDemandTimes(ContributorApplicationReceived::class, 1);
+    Notification::assertSentOnDemand(
+        ContributorApplicationReceived::class,
+        fn (ContributorApplicationReceived $notification, array $channels, AnonymousNotifiable $notifiable) => $notifiable->routes['mail'] === 'narapolitikadotnet@gmail.com'
+            && $notification->applicant->is($user),
+    );
     $this->assertGuest();
 
     $this->get(route('contributors.registered'))->assertOk()->assertInertia(fn (Assert $page) => $page->component('Contributor/Registered'));
