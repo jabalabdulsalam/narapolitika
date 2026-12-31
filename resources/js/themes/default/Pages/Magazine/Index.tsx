@@ -2,7 +2,6 @@ import { Link, usePage } from '@inertiajs/react';
 import { BookOpen, ChevronRight, Newspaper } from 'lucide-react';
 import type { ReactNode } from 'react';
 import ArticleImage from '../../Components/article/ArticleImage';
-import ContentWithSidebar from '../../Components/layout/ContentWithSidebar';
 import SectionTitle from '../../Components/ui/SectionTitle';
 import PublicLayout from '../../Layouts/PublicLayout';
 import type { MagazineIssueCard, SharedProps } from '@/types';
@@ -60,7 +59,7 @@ export default function Index({ issues }: { issues: MagazineIssueCard[] }) {
             </section>
 
             <div id="edisi" className="scroll-mt-24">
-                <ContentWithSidebar>
+                <div className="grid content-start gap-8">
                     {issues.length === 0 ? (
                         <p className="rounded-lg bg-surface p-8 text-center text-muted">Belum ada edisi e-tabloid.</p>
                     ) : (
@@ -71,7 +70,7 @@ export default function Index({ issues }: { issues: MagazineIssueCard[] }) {
                                 <section key={year}>
                                     <SectionTitle>Edisi {year}</SectionTitle>
                                     <p className="-mt-2 mb-4 text-right text-sm text-muted">{yearIssues.length} edisi</p>
-                                    <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
+                                    <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
                                         {yearIssues.map((issue) => (
                                             <li key={issue.url}>
                                                 <article className="group relative grid gap-1">
@@ -95,7 +94,7 @@ export default function Index({ issues }: { issues: MagazineIssueCard[] }) {
                             );
                         })
                     )}
-                </ContentWithSidebar>
+                </div>
             </div>
         </>
     );
