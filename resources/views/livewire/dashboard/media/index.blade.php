@@ -49,7 +49,7 @@
                                 <p class="truncate text-muted-foreground">{{ $media->user?->name }}</p>
                             @endif
                         </div>
-                        <x-ui.dropdown>
+                        <x-ui.dropdown width="w-40">
                             <x-slot:trigger>
                                 <x-ui.button variant="ghost" size="icon" class="size-7" aria-label="Aksi media">
                                     <x-ui.icon name="ellipsis" />
