@@ -79,7 +79,7 @@ jobs:
       - run: vendor/bin/pest --compact
 
   deploy:
-    name: Deploy ke cPanel
+    name: Deploy ke Easypanel
     needs: [lint, tests]
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
@@ -87,66 +87,13 @@ jobs:
     concurrency:
       group: deploy-production
       cancel-in-progress: false
-    env:
-      PHP_BIN: ${{ vars.PHP_BIN || 'php' }}
-      DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
     steps:
-      - uses: actions/checkout@v5
-
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ env.PHP_VERSION }}
-          coverage: none
-
-      - uses: actions/setup-node@v5
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-
-      - run: composer install --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader
-      - run: npm ci && npx vite build
-
-      - name: Siapkan SSH
+      # Easypanel rebuilds from master itself; CI only triggers it after lint and tests pass.
+      - name: Picu deploy
         env:
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
-          SSH_USER: ${{ secrets.SSH_USER }}
+          HOOK_APP: ${{ secrets.EASYPANEL_DEPLOY_HOOK_APP }}
+          HOOK_SCHEDULER: ${{ secrets.EASYPANEL_DEPLOY_HOOK_SCHEDULER }}
         run: |
-          install -m 700 -d ~/.ssh && mkdir -p ~/.local/bin
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy
-          chmod 600 ~/.ssh/id_deploy
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          printf 'Host deploy\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile ~/.ssh/id_deploy\n  StrictHostKeyChecking yes\n  ConnectTimeout 20\n  ServerAliveInterval 15\n  ServerAliveCountMax 4\n' \
-            "$SSH_HOST" "$SSH_PORT" "$SSH_USER" > ~/.ssh/config
-          # Retry only SSH connection failures (exit 255); real command failures still fail the deploy at once.
-          printf '%s\n' '#!/usr/bin/env bash' \
-            'for attempt in 1 2 3; do' \
-            '  "$@"; code=$?' \
-            '  [ "$code" -ne 255 ] && exit "$code"' \
-            '  [ "$attempt" -lt 3 ] && { echo "Koneksi SSH gagal, mencoba lagi ($attempt/3)..."; sleep $((attempt * 20)); }' \
-            'done' \
-            'exit 255' > ~/.local/bin/retry-ssh
-          chmod +x ~/.local/bin/retry-ssh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-
-      # Excluded paths are never deleted on the server, so .env and uploads survive --delete.
-      - name: Kirim file
-        run: |
-          retry-ssh rsync -az --delete \
-            --exclude='/.git/' --exclude='/.github/' --exclude='/node_modules/' --exclude='/tests/' \
-            --exclude='/.env' --exclude='/storage/' --exclude='/public/storage' \
-            --exclude='/bootstrap/cache/*.php' --exclude='/public/hot' \
-            ./ deploy:"$DEPLOY_PATH/"
-
-      - name: Migrasi & cache
-        run: |
-          retry-ssh ssh deploy "set -e
-            cd '$DEPLOY_PATH'
-            mkdir -p storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
-            test -f .env || { echo '.env belum ada di server'; exit 1; }
-            $PHP_BIN artisan migrate --force
-            $PHP_BIN artisan storage:link --force
-            $PHP_BIN artisan optimize
-            $PHP_BIN artisan queue:restart"
+          test -n "$HOOK_APP" || { echo 'Secret EASYPANEL_DEPLOY_HOOK_APP belum diisi'; exit 1; }
+          curl -fsS --retry 3 --retry-all-errors "$HOOK_APP"
+          if [ -n "$HOOK_SCHEDULER" ]; then curl -fsS --retry 3 --retry-all-errors "$HOOK_SCHEDULER"; fi
