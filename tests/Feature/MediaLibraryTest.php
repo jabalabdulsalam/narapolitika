@@ -139,3 +139,34 @@ test('the convert command replaces non-WebP originals and rewrites inline refere
     expect(getimagesizefromstring(Storage::disk('public')->get('media/wp/lama.webp'))['mime'])->toBe('image/webp');
     Storage::disk('public')->assertMissing('media/wp/lama.jpg');
 });
+
+test('uploads go to the configured media disk', function () {
+    config(['filesystems.media' => 'r2']);
+    Storage::fake('r2');
+
+    Livewire::actingAs(User::factory()->reporter()->create())
+        ->test(Index::class)
+        ->set('uploads', [UploadedFile::fake()->image('foto.jpg', 800, 600)])
+        ->assertHasNoErrors();
+
+    $media = Media::sole();
+    expect($media->disk)->toBe('r2');
+    Storage::disk('r2')->assertExists([$media->path, ...array_values($media->variants)]);
+});
+
+test('the move command copies every file to the new disk and rewrites media rows and inline references', function () {
+    Storage::fake('r2', ['url' => 'https://media.portal.test']);
+    Storage::disk('public')->put('media/wp/a.webp', 'a');
+    Storage::disk('public')->put('media/wp/tanpa-baris.jpg', 'b');
+    $media = Media::factory()->create(['disk' => 'public', 'path' => 'media/wp/a.webp']);
+    $absolute = Storage::disk('public')->url('media/wp/a.webp');
+    $article = Article::factory()->create(['content' => "<p><img src=\"/storage/media/wp/tanpa-baris.jpg\"><img src=\"{$absolute}\"><a href=\"https://luar.test/storage/x\">x</a></p>"]);
+
+    $this->artisan('media:move public r2')->assertSuccessful();
+
+    Storage::disk('r2')->assertExists(['media/wp/a.webp', 'media/wp/tanpa-baris.jpg']);
+    Storage::disk('public')->assertExists('media/wp/a.webp');
+    expect($media->fresh()->disk)->toBe('r2')
+        ->and($media->fresh()->url())->toBe('https://media.portal.test/media/wp/a.webp')
+        ->and($article->fresh()->content)->toBe('<p><img src="https://media.portal.test/media/wp/tanpa-baris.jpg"><img src="https://media.portal.test/media/wp/a.webp"><a href="https://luar.test/storage/x">x</a></p>');
+});

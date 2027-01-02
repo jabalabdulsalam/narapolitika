@@ -13,29 +13,28 @@ use Illuminate\Support\Str;
 
 class MediaService
 {
-    private const DISK = 'public';
-
     private const WEBP_QUALITY = 82;
 
     public function upload(UploadedFile $file, User $owner, MediaData $data): Media
     {
+        $disk = config('filesystems.media');
         $directory = 'media/'.now()->format('Y/m');
         $webp = $this->encodeWebp((string) file_get_contents($file->getRealPath()));
 
         if ($webp !== null) {
             $path = $directory.'/'.Str::random(40).'.webp';
-            Storage::disk(self::DISK)->put($path, $webp['data']);
+            Storage::disk($disk)->put($path, $webp['data']);
             [$mime, $size, $width, $height] = ['image/webp', strlen($webp['data']), $webp['width'], $webp['height']];
         } else {
             [$width, $height] = getimagesize($file->getRealPath()) ?: [null, null];
             $extension = $file->extension() === 'jpeg' ? 'jpg' : $file->extension();
-            $path = $file->storeAs($directory, Str::random(40).'.'.$extension, self::DISK);
+            $path = $file->storeAs($directory, Str::random(40).'.'.$extension, $disk);
             [$mime, $size] = [$file->getMimeType(), $file->getSize()];
         }
 
         $media = Media::create([
             'user_id' => $owner->id,
-            'disk' => self::DISK,
+            'disk' => $disk,
             'path' => $path,
             'mime' => $mime,
             'size' => $size,
