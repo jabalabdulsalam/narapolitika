@@ -35,8 +35,8 @@
     @else
         <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
             @foreach ($this->items as $media)
-                <div wire:key="media-{{ $media->id }}" class="group overflow-hidden rounded-lg border bg-card">
-                    <img src="{{ $media->variantUrl('square') }}" alt="{{ $media->alt }}" loading="lazy" class="aspect-square w-full object-cover">
+                <div wire:key="media-{{ $media->id }}" class="group rounded-lg border bg-card">
+                    <img src="{{ $media->variantUrl('square') }}" alt="{{ $media->alt }}" loading="lazy" class="aspect-square w-full rounded-t-lg object-cover">
                     <div class="flex items-start justify-between gap-2 p-2">
                         <div class="min-w-0 text-xs">
                             @if ($media->alt)
