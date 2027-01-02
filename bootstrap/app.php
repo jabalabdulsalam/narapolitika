@@ -25,6 +25,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'active' => EnsureUserIsActive::class,
         ]);
 
+        // Easypanel's Traefik terminates HTTPS in front of the container.
+        $middleware->trustProxies(at: '*');
+
         $middleware->web(append: [AddSecurityHeaders::class]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));
