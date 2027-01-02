@@ -16,6 +16,7 @@ class ContentSanitizer
     public function __construct(private LinkRelNormalizer $links = new LinkRelNormalizer)
     {
         $appHost = parse_url((string) config('app.url'), PHP_URL_HOST);
+        $mediaHost = parse_url((string) config('filesystems.disks.'.config('filesystems.media').'.url'), PHP_URL_HOST);
 
         $config = (new HtmlSanitizerConfig)
             ->allowElement('p')
@@ -46,7 +47,7 @@ class ContentSanitizer
             ->allowLinkSchemes(['https', 'http', 'mailto'])
             ->allowRelativeLinks()
             ->allowMediaSchemes(['https', 'http'])
-            ->allowMediaHosts(array_values(array_filter([$appHost, 'youtube.com', 'youtube-nocookie.com'])))
+            ->allowMediaHosts(array_values(array_unique(array_filter([$appHost, $mediaHost, 'youtube.com', 'youtube-nocookie.com']))))
             ->allowRelativeMedias()
             ->withAttributeSanitizer(new class(self::YOUTUBE_EMBED_PATTERN) implements AttributeSanitizerInterface
             {

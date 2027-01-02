@@ -56,6 +56,13 @@ test('it keeps images from the site and drops images from other hosts', function
         ->and(substr_count($clean, '<img'))->toBe(1);
 });
 
+test('it keeps images from the media disk host', function () {
+    config(['filesystems.media' => 'r2', 'filesystems.disks.r2.url' => 'https://media.portal.test']);
+
+    expect((new ContentSanitizer)->sanitize('<img src="https://media.portal.test/media/a.webp">'))
+        ->toBe('<img src="https://media.portal.test/media/a.webp" />');
+});
+
 test('internal links are followed and external links stay nofollow', function () {
     config(['app.url' => 'https://narapolitika.test']);
 
