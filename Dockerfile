@@ -10,7 +10,7 @@ FROM serversideup/php:8.4-fpm-nginx
 ENV PHP_OPCACHE_ENABLE=1
 
 USER root
-RUN install-php-extensions gd exif
+RUN install-php-extensions gd exif intl
 USER www-data
 
 COPY --chown=www-data:www-data composer.json composer.lock ./
